@@ -1,0 +1,834 @@
+CXProgVer:="2.2";
+WrittenByCXPVersion:="9.75";
+FileType:=1;
+Created:="4 11 2026 17 3 15";
+Modified:="4 11 2026 17 3 21";
+Name:="OmronTeachingExample";
+Core:=
+BEGIN
+ CDMPath:="";
+END;
+ResourceCount:=1;
+Resource[0]:=
+BEGIN
+ Name:="ExampleResource";
+ CJ2MSupportVersion:=256;
+ TCSettingBinary:=1;
+ FBMemory:=
+ BEGIN
+  BR[0]:="T3072,1024";
+  BR[1]:="C3072,1024";
+  BR[3]:="H512,896";
+  BR[4]:="H1408,128";
+  BR[5]:="A958,1";
+  BR[6]:="A959,1";
+  BR[7]:=",-1";
+  BR[8]:=",-1";
+  NumRegisters:=9;
+  StackSettings:=
+  BEGIN
+   StartAddress:="E0_0";
+   WordSize:=1472;
+   BitSize:=64;
+  END;
+  ShareSFCMemoryWithFBNonRetain:=true;
+ END;
+ SFCMemory:=
+ BEGIN
+  BR[0]:=",-1";
+  BR[1]:=",-1";
+  NumRegisters:=2;
+ END;
+ PLC:=
+ BEGIN
+  Name:="ExamplePLC";
+  ConnectedtoPLCName:="ExamplePLC";
+  Config:="[ADDRESS]PATH:BACKPLANE\0;[DEV]DEV:CJ2M;CLOCK:TRUE;CPU:CPU34;EM:E,0,32768,WORD,RW,4,RAM;GATE:FALSE;REMOTE:TRUE;UM:UM,0,104448,WORD,RW,1,RAM;[NET]FRAME:974;NET:CIPUSB;TMO:10000;";
+  IOTable:=
+  BEGIN
+   Data:=
+$?St$Bk?_#[1]
+5B 4F 4D 52 4F 4E 2E 49 4F 20 54 61 62 6C 65 2E 43 6F 6D 70 6F 6E 65 6E 74 5D 20 43 4A 32 4D 20
+43 50 55 33 34 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 49 C5 20 20 20 20
+20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 00 80 20 20 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 5A 5A 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00
+$?St$Bk?_#[1]
+   UnitSetup:=
+$?St$Bk?_#[2]
+00 06 78 40 91 A3 06 44 12 22 3D 44 4C 89 21 02 84 93 32 78 E8 EA 8B 19 36 9B 33 84 0E 11 BA AD
+C9 80 21 C3 46 8B 18 31 5A C0 A0 D9 94 26 6F C8 22 2C 71 12 A6 4D D9 A6 3E AB ED 63 3F 14 46 CD
+1B 39 56 CA C8 6D FD 76 34 49 E3 56 66 C0 10 E1 83 87 13 3A 77 8C B0 21 23 57 9B 25 43 C4 CB A6
+0C 79 D3 06 2E B1 64 E6 8F 8A C4 81 43 57 6F D4 84 4A FF A0 30 19 DA F2 13 92 90 29 E3 86 4E 1A
+33 79 2F A5 B6 57 9B 09 99 CC 74 33 39 3F C8 B0 71 D2 B6 85 21 4A 64 34 69 31 04 4A 95 99 4F AA
+42 C7 49 DD 97 D6 7A 4B 52 D6 D2 15 53 89 AB 65 CD 8D D9 66 C9 C5 26 87 4C 4C 72 3E C3 A8 F6 05
+CA 94 AF 44 6F BE 3E 47 C6 17 19 2E F0 B4 61 AB E5 6B 93 C4 C8 5C CD 81 9B 74 A8 FE C0 09 7F 8E
+D6 FE 65 11 9B 9E 69 F9 02 03 E6 07 B3 29 CC 58 D7 4A 46 4D 87 C2 4B 69 74 2B 50 C2 C8 09 D3 56
+FB 93 13 FE FE 6A 32 CB BA 24 74 CA CA BE 18 30 1B 44 24 CD 1C B8 2D 65 29 33 F7 C4 29 43 E7 68
+F7 5F FD 91 C6 D3 17 28 6F E4 D0 2D 30 D3 BF 3A 6E D2 8C 09 43 27 CD 1B B7 2F 6E CB CD D9 7A B3
+12 86 4D DD 27 C1 C0 03 33 45 46 E8 4F 4C 68 F4 F7 B2 95 85 B1 1F 32 A1 D1 0F A2 C5 22 8C 90 34
+74 E6 C2 D8 93 99 D0 E8 C9 14 3A 6F E0 C2 DC 13 9A D0 E8 E9 EF 2B 25 2F 8C 1D A9 09 8D 8E 08 09
+53 87 8C D4 02 14 CE D8 B0 09 91 D8 28 C3 26 4C 1E 2A 69 DA C2 D9 94 9B D0 68 4A 15 37 69 E8 AA
+8D 87 B1 2B 38 A1 12 C8 D5 41 67 28 BC 6E 23 27 34 9A 52 C4 0D 59 78 5B 22 13 22 26 94 D6 19 76
+93 21 13 22 26 53 CA 0D 7F 67 21 62 5A A4 94 19 53 26 8D 9D B2 31 3B 53 D2 E8 85 33 41 21 62 76
+9C 50 F9 C2 B4 98 AC 69 12 06 2F D9 95 98 88 5D 85 88 F9 2D 9A 75 F0 C6 6D 51 8C C3 7B 52 87 CE
+D5 22 31 06 2D BC 36 42 26 44 CC B8 DA 84 27 66 AE 36 87 CC 1C 2A 6F EB C2 0D 59 18 DB 0B 11 93
+67 B4 9D 36 61 E8 C2 D8 51 88 98 F9 76 D8 B0 29 43 36 E6 AF 2E 1C C6 E0 A5 1B AC BC 1C 1C 1F 0D
+14 24 48 90 90 64 B2 64 42 80 B3 D5 C6 67 DC 1B B7 33 EC A8 CC 59 91 24 50 63 7B 85 39 83 49 99
+32 98 94 19 8B 09 37 33 16 13 85 19 77 67 95 19 8B 89 C8 8C C9 C8 89 67 CA 66 C0 84 36 73 BE A8
+85 81 29 9B 11 13 B2 CC D9 4C D8 0D 76 D2 2A CD 99 3A 72 CD 6C E7 06 1D 39 6F D8 62 FC 10 4C 3D
+88 E6 22 66 C2 6E CC 92 56 72 01 60 B6 C0 28 8B ED 35 5A 8F 61 3E 88 58 47 D8 F5 32 AE 8E 08 B9
+14 13 96 EE 22 EB 5F 6C 24 16 7A 72 77 E4 11 A6 E8 D4 99 F3 25 68 33 C2 A2 67 2F 62 83 61 D7 C3
+FF 84 5E 7F 61 D7 5F 54 86 C2 EB 31 6E C2 D2 65 D8 59 39 23 49 9C 4C F9 52 85 28 64 DD 3B EC CC
+27 6D 75 E4 24 BE B3 68 5D A1 09 3B 53 92 B4 2B 08 19 32 72 EB 69 6E 8A 66 A7 8C 9C B9 A9 3F 02
+76 8A DE 62 D8 99 59 B4 FE 62 53 2B 26 3C D6 1E B1 ED B0 6B 49 38 DB 26 13 3A 6D 87 5D F3 C2 D9
+B6 99 D0 69 3B EC 5A 13 CE B6 D1 84 4E DB 61 A7 1B E1 6C 5B 4D E8 B4 1D 76 8D 0F 67 DB 6C 42 A7
+ED B0 AB 53 38 DB 76 13 3A 6D 87 5D 25 C3 D9 36 9C D0 69 3B EC 2A 1C CE B6 E5 84 4C DB 6A C2 AE
+44 61 D5 5C 30 A1 D3 77 10 50 CC D0 51 4E 35 A1 AF 9C 62 42 47 41 D5 84 BE 82 8A 09 1D 25 55 13
+FA 4A 2A 26 74 14 55 4D E8 2B AA 98 D0 51 56 35 A1 AF AC 62 42 47 61 D5 84 BE C2 8A 09 1D A5 55
+13 FA 4A 2B 26 74 14 57 4D E8 2B AE 98 D0 51 5E 36 A1 AF BC 64 42 47 79 D9 84 BE F2 92 09 1D E5
+65 13 04 48 57 E8 28 2F 9B D0 57 5E 32 A1 A3 BC 6C 42 5F 79 C9 84 8E F2 B2 09 7D E5 25 13 3A CA
+CB 26 F4 95 97 4C E8 28 2F 9B D0 57 5E 32 A1 A3 BC 6C 42 5F 79 C9 84 8E F2 B2 09 7D E5 25 13 3A
+CA EB 26 F4 95 D7 4C E8 28 AF 9B D0 57 5E 33 A1 A3 BC 6E 42 5F 79 CD 84 8E F2 BA 09 BB F2 36 E0
+8B CA 10 A8 F8 6E 7F 83 8E 9C 37 6C D1 5A 8E D8 6A D8 15 31 6D 15 94 37 72 E8 C2 0A 78 BB 09 BB
+02 94 DA B9 29 33 96 0B 0F 03 E0 4C 66 79 2A 63 16 B6 34 87 5D DD C3 D5 72 5C 30 DF 72 B2 E3 A8
+2D 87 5D B5 C3 D5 72 1C 2F 9A 96 C5 84 AD E5 B0 AB 71 B8 5A 8E E3 31 D3 32 99 B0 B5 1C 76 95 0D
+57 CB 71 BC 63 5A 36 13 AE 96 E1 84 5D 3D C3 D5 72 1C 4F 98 96 D1 84 AD E5 B0 AB 62 B8 5A 8E E3
+F7 D3 B2 9A B0 B5 1C 76 B5 0B 57 CB 71 7C 7C 5A 66 13 B6 96 C3 AE 62 E1 6A 39 8E 3F 4F CB 6E C2
+D6 72 D8 55 30 6C 9A 12 C7 7F A7 67 38 61 EB 39 C4 55 3F 82 FA 33 93 13 B6 9E 43 5B FD 63 01 8F
+E9 59 58 D8 7A 0E 6D 05 88 05 1C A6 67 62 61 EB 39 B4 95 20 16 E8 9F 9E 8D 85 AD E7 D0 56 84 58
+A0 7D 7A 46 16 AE 9E E5 84 B6 32 C4 02 DD D3 B3 B2 B0 F5 1C DA 0A 11 0B 34 27 05 5A 18 7A 0E 6D
+A5 88 05 7A C3 DB 73 68 2B 46 2C D0 1A DE 9E 43 5B 39 62 81 CE F0 F6 1C DA CA 11 0B 34 86 B7 E7
+10 27 1F 11 94 23 8C 3D 87 B6 72 C4 02 6D E1 ED 39 B4 95 23 16 E8 0A 6F CF A1 AD 1C B1 40 53 58
+7B 3E FE 09 ED A6 23 28 48 38 9B 0E 6D 25 89 05 6A C2 DC 74 68 2B 4A 2C 90 12 E6 A6 43 5B 59 62
+81 8E 30 37 1D DA 0A 13 0B 44 84 B9 E9 D0 56 9A 58 A0 20 CC 4D 87 B6 E2 C4 02 FB 61 6E 3A EC CA
+23 69 97 94 37 75 CB 97 9B B3 65 2C 8C 18 36 65 71 79 8B 00 68 86 A9 DD B0 2B 4A 84 76 E3 72 15
+22 ED 86 5D 29 22 B4 1B 27 7E A1 D1 AE 98 B0 AB 7F 84 76 E3 44 2D 44 DA 0D BB 9A 47 68 37 4E AC
+42 A4 DD B0 AB 73 84 76 E3 C4 27 44 DA 0D BB DA 46 68 37 4E 4C 42 A4 DD B0 AB 67 84 76 E3 C4 21
+44 DA 0D BB 1A 32 42 B5 BF 69 72 EC 76 E3 75 F4 37 E8 C8 79 C3 16 AD FB A8 DD 86 5D D5 A6 5B 50
+DE C8 A1 8B EF 2A 6A 47 61 D7 EE 64 FD AA CC 7D 62 BE C2 DC 5D D8 35 33 42 77 AB 6A CE 9C BB 45
+8C 2C CC 1D 86 5D CB 4C 71 7A 8B 86 B0 49 53 C6 0D 5D A8 06 80 4C D8 B5 8C 53 48 04 80 4C D8 75
+9E 53 22 89 82 90 21 23 B7 8E E6 42 A0 E2 B0 EB 6D B2 3F 48 DE CC A1 0B 01 1F 24 13 76 9D 8B A9
+DE 98 B1 17 EF 8B D4 FA 92 93 E7 0B 95 B4 F5 27 17 02 19 09 BB 8E 09 52 87 CE DB 93 48 4D DD 33
+31 ED 85 40 77 61 D7 8F D0 6A 2C EC 86 6C 8A 93 26 50 21 EB 64 61 D7 91 EE 33 04 1C 2D EC 46 9F
+4B 47 27 CC 18 3A 5F 92 16 BE 15 A0 AD 33 10 E6 0E 43 C0 E8 DF 21 26 6F C6 6A BA 42 A6 45 33 61
+37 E2 6E 71 9C 0D DC C2 C9 6D BB 1C 79 5F E1 24 83 6C 76 DD EC A9 61 43 86 8D 31 36 72 D8 98 89
+5A 42 D8 75 31 0C 25 84 93 4C 87 B9 84 B0 6B 45 97 80 6A 0D C1 85 AA A3 98 09 BB 46 25 9A 0D BF
+F3 98 09 BB 16 C4 65 22 92 4F 88 09 BD 18 84 5D 03 23 35 1F 17 FC F0 37 EF A5 BB FF C7 AA 68 03
+C7 47 03 05 09 12 B6 54 24 0E 1C BA 72 C4 08 1B 32 72 5B 9A 92 67 EE DD 9B AB F5 A1 A9 DB E4 A8
+FD 36 E0 1F
+$?St$Bk?_#[2]
+  END;
+  ProgramCheckOptions:=
+  BEGIN
+   CheckLevel:=0;
+   DuplicatedOutputBit:=true;
+   DuplicatedOutputWord:=true;
+   DuplicatedTIMCNT:=true;
+   BlockProgram:=true;
+   Subroutine:=true;
+   JMPJME:=true;
+   FORNEXT:=true;
+   STEPSNXT:=true;
+   ILILC:=true;
+   IFIEND:=true;
+   LOOPLEND:=true;
+   Stack:=true;
+   FALFALS:=true;
+   Marks:=true;
+   NoFuncCheck:=false;
+   Writetoarray:=false;
+   FORNEXT2:=false;
+  END;
+ END;
+ GlobalVariables:=
+ BEGIN
+  VariableList:=
+  BEGIN_LIST_$#[3]
+  END_LIST_$#[3];
+  VariableCount:=0;
+  VariableMultiCommentList:=
+  BEGIN_LIST_$#[4]
+  END_LIST_$#[4];
+  VariableMultiCommentCount:=0;
+  VariableMultiCommentTypeCount:=16;
+  VariablePredefinedMultiCommentList:=
+  BEGIN_LIST_$#[5]
+  END_LIST_$#[5];
+  VariablePredefinedMultiCommentCount:=0;
+  POUInstances:=
+  BEGIN
+   NumInstances:=0;
+  END;
+ END;
+ FunctionBlocks:=
+ BEGIN
+ END;
+ Programs:=
+ BEGIN
+  Program[0]:=
+  BEGIN
+   Name:="Main";
+   FileType:=2;
+   Created:="4 11 2026 17 3 16";
+   Modified:="4 11 2026 17 3 21";
+   Protection:=
+   BEGIN
+    Enabled:=0;
+   END;
+   LocalVariables:=
+   BEGIN
+    VariableList:=
+    BEGIN_LIST_$#[6]
+    END_LIST_$#[6];
+    VariableCount:=0;
+    VariableMultiCommentList:=
+    BEGIN_LIST_$#[7]
+    END_LIST_$#[7];
+    VariableMultiCommentCount:=0;
+    VariableMultiCommentTypeCount:=16;
+    POUInstances:=
+    BEGIN
+     NumInstances:=0;
+    END;
+   END;
+   TaskID:=256;
+   OpStart:=1;
+   Sections:=
+   BEGIN
+    SC:=3;
+    Sec[0]:=
+    BEGIN
+     IEC1131Type:=11;
+     CompileInline:=0;
+     SecType:=0;
+     SecName:="Section1";
+     ProgramData:=
+     BEGIN
+      RC:=1;
+      R[0]:=
+      BEGIN
+       Com:="";
+       Flags:="1,0";
+       FBversion:="";
+       SL:="";
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+     END;
+    END;
+    Sec[1]:=
+    BEGIN
+     IEC1131Type:=11;
+     CompileInline:=0;
+     SecType:=0;
+     SecName:="Instruction_Probe";
+     ProgramData:=
+     BEGIN
+      RC:=30;
+      R[0]:=
+      BEGIN
+       Com:="Binary 100 ms timer; decimal preset 10 is one second.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[8]
+'  R0
+LD W0.00
+TIMX(550) 0000 &10
+$?St$Bk?_#[8]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[1]:=
+      BEGIN
+       Com:="Binary down counter; reset dominates count and initializes on first cycle.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[9]
+'  R0
+LD W0.01
+LD W0.02
+OR P_First_Cycle
+CNTX(546) 0001 &3
+$?St$Bk?_#[9]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[2]:=
+      BEGIN
+       Com:="Expose timer completion in an internal bit, not a physical output.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[10]
+'  R0
+LD T0000
+OUT W0.03
+$?St$Bk?_#[10]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[3]:=
+      BEGIN
+       Com:="Expose counter completion in an internal bit.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[11]
+'  R0
+LD C0001
+OUT W0.04
+$?St$Bk?_#[11]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[4]:=
+      BEGIN
+       Com:="One-cycle rising-edge pulse.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[12]
+'  R0
+LD W0.05
+DIFU(013) W0.06
+$?St$Bk?_#[12]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[5]:=
+      BEGIN
+       Com:="One-cycle falling-edge pulse.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[13]
+'  R0
+LD W0.05
+DIFD(014) W0.07
+$?St$Bk?_#[13]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[6]:=
+      BEGIN
+       Com:="Reset-dominant internal latch; initialized off on the first cycle.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[14]
+'  R0
+LD W0.08
+LD W0.09
+OR P_First_Cycle
+KEEP(011) W0.10
+$?St$Bk?_#[14]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[7]:=
+      BEGIN
+       Com:="Inverted internal output.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[15]
+'  R0
+LD W0.05
+OUTNOT W0.11
+$?St$Bk?_#[15]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[8]:=
+      BEGIN
+       Com:="Ordinary work and holding area upper bit boundary.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[16]
+'  R0
+LD W511.15
+OUT H511.15
+$?St$Bk?_#[16]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[9]:=
+      BEGIN
+       Com:="Last DM word boundary.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[17]
+'  R0
+LD P_On
+MOV(021) &1234 D32767
+$?St$Bk?_#[17]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[10]:=
+      BEGIN
+       Com:="CPU-specific valid upper DM or auxiliary segment read.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[18]
+'  R0
+LD P_On
+MOV(021) A11535 D150
+$?St$Bk?_#[18]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[11]:=
+      BEGIN
+       Com:="Binary 10 ms timer; preset ten is 100 ms.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[19]
+'  R0
+LD W0.00
+TIMHX(551) 0002 &10
+$?St$Bk?_#[19]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[12]:=
+      BEGIN
+       Com:="High-speed timer completion, internal only.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[20]
+'  R0
+LD T0002
+OUT W1.00
+$?St$Bk?_#[20]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[13]:=
+      BEGIN
+       Com:="Set internal latch.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[21]
+'  R0
+LD W1.03
+SET W2.00
+$?St$Bk?_#[21]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[14]:=
+      BEGIN
+       Com:="Reset wins when both set/reset requests are on.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[22]
+'  R0
+LD W1.04
+RSET W2.00
+$?St$Bk?_#[22]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[15]:=
+      BEGIN
+       Com:="16-bit word logic.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[23]
+'  R0
+LD P_On
+ANDW(034) D10 #00FF D20
+$?St$Bk?_#[23]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[16]:=
+      BEGIN
+       Com:="16-bit word logic.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[24]
+'  R0
+LD P_On
+ORW(035) D10 #00FF D21
+$?St$Bk?_#[24]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[17]:=
+      BEGIN
+       Com:="16-bit word logic.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[25]
+'  R0
+LD P_On
+XORW(036) D10 #00FF D22
+$?St$Bk?_#[25]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[18]:=
+      BEGIN
+       Com:="Prepare a byte swap without modifying the source.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[26]
+'  R0
+LD P_On
+MOV(021) D10 D23
+$?St$Bk?_#[26]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[19]:=
+      BEGIN
+       Com:="Swap high and low byte of one word.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[27]
+'  R0
+LD P_On
+SWAP(637) &1 D23
+$?St$Bk?_#[27]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[20]:=
+      BEGIN
+       Com:="Signed32 divisor constant.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[28]
+'  R0
+LD P_On
+MOVL(498) &6000 D170
+$?St$Bk?_#[28]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[21]:=
+      BEGIN
+       Com:="Signed32 offset constant.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[29]
+'  R0
+LD P_On
+MOVL(498) &1000 D172
+$?St$Bk?_#[29]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[22]:=
+      BEGIN
+       Com:="Signed16 multiplication into a signed32 pair.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[30]
+'  R0
+LD P_On
+*(420) D12 &2000 D110
+$?St$Bk?_#[30]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[23]:=
+      BEGIN
+       Com:="Signed32 quotient and remainder occupy four destination words.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[31]
+'  R0
+LD P_On
+/L(431) D110 D170 D120
+$?St$Bk?_#[31]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[24]:=
+      BEGIN
+       Com:="Signed32 subtraction.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[32]
+'  R0
+LD P_On
+-L(411) D120 D172 D130
+$?St$Bk?_#[32]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[25]:=
+      BEGIN
+       Com:="Signed32 addition.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[33]
+'  R0
+LD P_On
++L(401) D120 D172 D132
+$?St$Bk?_#[33]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[26]:=
+      BEGIN
+       Com:="Signed16 negative comparison.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[34]
+'  R0
+LD<S(312) D12 &0
+OUT W3.00
+$?St$Bk?_#[34]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[27]:=
+      BEGIN
+       Com:="Last bank and last word, no bank crossing.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[35]
+'  R0
+LD P_On
+MOV(021) &4321 E3_32767
+$?St$Bk?_#[35]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[28]:=
+      BEGIN
+       Com:="Extended memory read-back into ordinary DM.";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[36]
+'  R0
+LD P_On
+MOV(021) E3_32767 D160
+$?St$Bk?_#[36]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[29]:=
+      BEGIN
+       Com:="";
+       Flags:="1,0";
+       FBversion:="";
+       SL:="";
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+     END;
+    END;
+    Sec[2]:=
+    BEGIN
+     IEC1131Type:=11;
+     CompileInline:=0;
+     SecType:=0;
+     SecName:="END";
+     ProgramData:=
+     BEGIN
+      RC:=2;
+      R[0]:=
+      BEGIN
+       Com:="";
+       Flags:="1,0";
+       FBversion:="";
+       SL:=
+$?St$Bk?_#[37]
+END(001)
+$?St$Bk?_#[37]
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+      R[1]:=
+      BEGIN
+       Com:="";
+       Flags:="1,0";
+       FBversion:="";
+       SL:="";
+       AtchCmts:=
+       BEGIN
+        CC:=0;
+       END;
+      END;
+     END;
+    END;
+   END;
+  END;
+ END;
+END;

@@ -36,7 +36,7 @@ python3 -m unittest discover -s tests -p test_omron_examples.py -v
 
 `check.py` runs scenarios against the **limited mnemonic model** in `offline.py` and checks hashes and the binding of native evidence to source/CPU. It **does not run a new compiler**, CX-Simulator, a serial port, or a PLC. Native evidence is saved editor output; changing the source requires a new build/read-back/compile, not merely updating hashes.
 
-The offline model rejects unsupported opcodes. Timers use a discrete 100 ms model; auxiliary inputs, analog data and gateway responses are supplied as stimuli. This tests logic and arithmetic, not physical scan timing, the Modbus driver, UART, PLC-calculated CRC, ADC/DAC, firmware or safety.
+The offline model rejects unsupported opcodes. Canonical cases use discrete 100 ms timers; the extended probes also exercise binary 10 ms timers. Auxiliary inputs, analog data and gateway responses are supplied as stimuli. This tests bounded logic and arithmetic, not physical scan timing, the Modbus driver, UART, PLC-calculated CRC, ADC/DAC, firmware or safety.
 
 The [2026-11-02 CPU validation record](../../docs/operations/omron-cpu-validation.md)
 documents local CPU/interval corrections and [seven additional instruction probes](cpu-probes/)
@@ -46,6 +46,17 @@ read-back. Ready CXP projects, compiler output and actual native step GIFs are
 included. They remain separate from the seven teaching-case manifests and HMI
 bindings. Runtime behavior is unverified and the external backend corrections are
 not redistributed.
+
+The later [28-profile CP1H/CP2E/CP1L/CJ2 package](cpu-probes/extended/) adds CP1L-E
+EM/EL, all 20 installed CJ2M/CJ2H profiles, qualified EM-bank boundaries and more
+instructions. Each has native compile/reopen/read-back with **0 errors / 2
+documented SET/RSET warnings**, ready CXP, English source, compiler log and a
+two-step GIF. The Python model passes 56 scenarios / 784 assertions and detects a
+missing-reset mutant. CX-Simulator was attempted on CP1L M and CJ2M CPU31; both
+stop before transfer with an unknown CX-Server communication error. No vendor
+runtime or physical PLC pass is claimed. Canonical teaching-case manifests and
+consumer bindings remain unchanged.
+
 
 ## Rebuilding through the installed MCP
 

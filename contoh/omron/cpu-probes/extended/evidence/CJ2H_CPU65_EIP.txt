@@ -1,0 +1,12 @@
+---------------- PLC: 'ExamplePLC' (PLC Model 'CJ2H CPU65-EIP' ) ----------------
+Compiling...
+[PLC/Symbols(Net. Variable) : ExamplePLC/Symbols]
+[PLC/Program Name : ExamplePLC/Main]
+[Ladder Section Name : Section1]
+[Ladder Section Name : Instruction_Probe]
+WARNING: Duplicated output -  SET W2.00 at rung 13 (6, 1) 
+WARNING: Duplicated output -  RSET W2.00 at rung 14 (6, 1) 
+[Ladder Section Name : END]
+
+ExamplePLC - 0 errors, 2 warnings.
+The programs have been checked with the program check option set to Unit Ver.1.5.

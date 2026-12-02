@@ -19,7 +19,8 @@ A box is checked only after the tool was run on real software: program written, 
 
 - [x] Mitsubishi GX Works2 (FX3U)
 - [x] Siemens TIA Portal V20 (S7-1200)
-- [x] Omron CX-Programmer (CP1E; [CP1H X/XA, CP2E N, CP1L M/L/L10 and CJ2M-CPU31 probes](contoh/omron/cpu-probes/); native verified with local backend corrections, hardware not tested)
+- [x] Omron CX-Programmer (CP1E; [original seven CPU probes](contoh/omron/cpu-probes/) and [28 extended CP1H/CP2E/CP1L/CJ2 profiles](contoh/omron/cpu-probes/extended/); native verified with local backend corrections, hardware not tested)
+  - [x] CP1L M/L/L10 and CP1L-E EM/EL; CJ2M CPU11–15/31–35; CJ2H CPU64–68 with/without EIP: extended LD, native compile and persisted MCP read-back.
 - [x] Omron Sysmac Studio (NX/NJ)
 - [x] CODESYS V3.5
 - [x] Schneider EcoStruxure Machine Expert - Basic (M221)
@@ -32,7 +33,7 @@ A box is checked only after the tool was run on real software: program written, 
 
 - [ ] Mitsubishi GX Works3 (iQ-F / iQ-R): blocked, GX Works3 crashes on the development machine
 - [ ] Siemens TIA Portal V21: backend supports it, not yet run here
-- [ ] Omron: remaining CP1L / CJ2 variants and broader instruction/runtime coverage
+- [ ] Omron: broader vendor-runtime scenarios, communications, indirect/FB/interrupt coverage and untested electrical/product variants. CX-Simulator attempts on CP1L M and CJ2M CPU31 currently fail before transfer with a CX-Server communication error.
 - [ ] Beckhoff CX7000 / ARM and physical I/O configuration — separate from the verified TwinCAT RT x64 engineering target
 - [ ] Delta ISPSoft — separate target, installation and verification pending
 - [ ] Delta DIADesigner — DVP28SV3 (catalog, agent-created project/POU/task and native export verified; LD write/readback seam still unverified)
@@ -54,7 +55,7 @@ A box is checked only after the tool was run on real software: program written, 
 | --- | --- | --- | --- | --- |
 | Mitsubishi | GX Works2 1.580 and 1.635 | [Wayan123/gxworks-agent](https://github.com/Wayan123/gxworks-agent) (fork of [Arienax/gxworks-agent](https://github.com/Arienax/gxworks-agent)) | Drives the GX Works2 UI: CSV import of the program and device comments | 1.580.0.1 English UI, FX3U: program and comments imported, Check Program "No error found" |
 | Siemens | TIA Portal V20 / V21 | [bulaofen0036-coder/TIA_Portal_Openness_MCP](https://github.com/bulaofen0036-coder/TIA_Portal_Openness_MCP) v2.7.8 | Official TIA Openness API: LAD as S7DCL text, timers/counters as SCL external source | V20, S7-1200 1212C: FB + FC + OB1 + tags imported, compile 0 errors / 0 warnings |
-| Omron | CX-Programmer 9.x, CP1E / CP1H X/XA / CP2E N / CP1L M/L/L10 / CJ2M-CPU31 | [BlackUppsss/Cx-Proggrammer-MCP](https://github.com/BlackUppsss/Cx-Proggrammer-MCP); local CPU corrections not bundled | Edits `.cxt`/`.cxp`; [original examples and guarded MCP loader](contoh/omron/) | 9.75: previous CP1E/eight teaching projects plus [seven CPU probes](contoh/omron/cpu-probes/), native compile 0 errors / 0 warnings; probes saved/reopened/recompiled and normalized saved-CXP MCP read-back matches; no physical PLC/CX-Simulator test |
+| Omron | CX-Programmer 9.x, CP1E / CP1H / CP2E / CP1L / CJ2M / CJ2H | [BlackUppsss/Cx-Proggrammer-MCP](https://github.com/BlackUppsss/Cx-Proggrammer-MCP); local CPU corrections not bundled | Edits `.cxt`/`.cxp`; [original examples and guarded MCP loader](contoh/omron/) | 9.75: original seven CPU probes retain 0 errors / 0 warnings. [28 extended profiles](contoh/omron/cpu-probes/extended/) each compile with 0 errors / 2 documented SET/RSET warnings, save/reopen/recompile and matching saved-CXP MCP read-back. Python model: 56 scenarios / 784 assertions; not a vendor simulator. CX-Simulator blocked before transfer on two attempted profiles; hardware untested. |
 | Omron | Sysmac Studio 1.47 (NX/NJ) | [`backends/sysmac`](backends/sysmac) | Generates IEC 61131-10 XML, imports it with Tools > IEC 61131-10 XML > Import through UI Automation, builds, reads the stored ladder back | 1.47.0.64008, NX1P2-1040DT: 6 rungs imported (new and replaced program), build 0 errors / 0 warnings, read-back matches |
 | CODESYS | CODESYS V3.5 SP21 | [`backends/codesys`](backends/codesys) | Official ScriptEngine, headless (`--noUI --runscript`): new project, PLCopen XML LD import, build, export back | 3.5.21.0, Control Win V3 x64: 6 rungs, "Compile complete -- 0 errors, 0 warnings", exported logic matches |
 | Schneider | EcoStruxure Machine Expert - Basic 1.3 (M221) | [`backends/schneider`](backends/schneider) | Writes the rungs as IL into the `.smbp` XML project, then compiles in the tool through UI Automation (optional IL → LD conversion by the tool) | 1.3.0.215, TM221M16R: 6 rungs, status "No error", read-back matches |
@@ -96,7 +97,7 @@ compiler output, source-pinned saved-project MCP read-back and a privacy-reviewe
 GIF of two actual native step captures. All compiled with **0 errors / 0 warnings**;
 none was run in CX-Simulator or on hardware. Rebuilding through MCP requires the
 documented local external-backend corrections; opening the supplied projects does
-not. Other variants and broader runtime coverage remain planned.
+not. A separate [extended package](contoh/omron/cpu-probes/extended/) adds the profiles and instructions below; broader vendor-runtime coverage remains planned.
 
 | Probe source | Representative PLC | Topic |
 | --- | --- | --- |
@@ -109,6 +110,43 @@ not. Other variants and broader runtime coverage remain planned.
 | [CJ2M CPU31](contoh/omron/cpu-probes/CJ2M_CPU31.json) | CJ2M-CPU31 | Instruction probe and extended read-only Auxiliary access |
 
 The [probe guide](contoh/omron/cpu-probes/) links each native CXP project, compiler evidence and step GIF. These boundary probes use internal memory and must not be downloaded to equipment.
+
+#### Extended CP1L/CJ2 and CP1H/CP2E instruction examples
+
+All **28 profiles** below were authored through MCP, compiled in CX-Programmer 9.75, saved/reopened/recompiled and read back through a fresh read-only MCP. Each reports **0 errors / 2 warnings**, retained for the intentional ordered `SET`/`RSET` example. CP1L/CJ2 account for 25 profiles, not every commercial SKU. There are 27 rungs per project, or 29 for CJ2 including EM bank boundaries.
+
+| CPU profile / source | Ready native project | Native step GIF |
+| --- | --- | --- |
+| [CP1H X](contoh/omron/cpu-probes/extended/sources/CP1H_X.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1H_X.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1H_X.gif) |
+| [CP1H XA](contoh/omron/cpu-probes/extended/sources/CP1H_XA.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1H_XA.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1H_XA.gif) |
+| [CP2E-N N](contoh/omron/cpu-probes/extended/sources/CP2E_N_N.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP2E_N_N.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP2E_N_N.gif) |
+| [CP1L M](contoh/omron/cpu-probes/extended/sources/CP1L_M.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1L_M.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1L_M.gif) |
+| [CP1L L](contoh/omron/cpu-probes/extended/sources/CP1L_L.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1L_L.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1L_L.gif) |
+| [CP1L L10](contoh/omron/cpu-probes/extended/sources/CP1L_L10.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1L_L10.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1L_L10.gif) |
+| [CP1L-E EM](contoh/omron/cpu-probes/extended/sources/CP1L_E_EM.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1L_E_EM.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1L_E_EM.gif) |
+| [CP1L-E EL](contoh/omron/cpu-probes/extended/sources/CP1L_E_EL.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1L_E_EL.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1L_E_EL.gif) |
+| [CJ2M CPU11](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU11.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU11.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU11.gif) |
+| [CJ2M CPU12](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU12.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU12.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU12.gif) |
+| [CJ2M CPU13](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU13.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU13.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU13.gif) |
+| [CJ2M CPU14](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU14.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU14.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU14.gif) |
+| [CJ2M CPU15](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU15.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU15.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU15.gif) |
+| [CJ2M CPU31](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU31.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU31.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU31.gif) |
+| [CJ2M CPU32](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU32.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU32.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU32.gif) |
+| [CJ2M CPU33](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU33.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU33.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU33.gif) |
+| [CJ2M CPU34](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU34.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU34.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU34.gif) |
+| [CJ2M CPU35](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU35.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU35.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU35.gif) |
+| [CJ2H CPU64](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU64.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU64.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU64.gif) |
+| [CJ2H CPU65](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU65.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU65.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU65.gif) |
+| [CJ2H CPU66](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU66.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU66.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU66.gif) |
+| [CJ2H CPU67](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU67.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU67.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU67.gif) |
+| [CJ2H CPU68](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU68.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU68.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU68.gif) |
+| [CJ2H CPU64-EIP](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU64_EIP.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU64_EIP.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU64_EIP.gif) |
+| [CJ2H CPU65-EIP](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU65_EIP.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU65_EIP.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU65_EIP.gif) |
+| [CJ2H CPU66-EIP](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU66_EIP.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU66_EIP.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU66_EIP.gif) |
+| [CJ2H CPU67-EIP](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU67_EIP.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU67_EIP.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU67_EIP.gif) |
+| [CJ2H CPU68-EIP](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU68_EIP.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU68_EIP.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU68_EIP.gif) |
+
+Instructions include binary timers/counters, edge/latch/reset behavior, word logic, byte swap, signed multiword arithmetic and CPU-specific memory boundaries. [Source-pinned evidence](contoh/omron/cpu-probes/extended/evidence.json) separates native results from the **56 Python-model scenarios / 784 assertions** and rejected missing-reset mutant. [CX-Simulator attempts](contoh/omron/cpu-probes/extended/simulator-result.json) on CP1L M and CJ2M CPU31 stopped before transfer with an actual CX-Server communication error; no vendor-runtime or physical-PLC pass is claimed. Each GIF contains two actual native editor captures, not runtime footage.
 
 ### Siemens examples
 
@@ -308,7 +346,7 @@ To expose a withheld tool on one backend, add `"allow": ["ToolName"]` to it. To 
 
 - **GX Works2.** Native compile and live ST/FBD sessions still require 1.635.0.1. On 1.580, only Ladder CSV import and export are enabled. Save the project in GX Works2 yourself, because the tool won't save an unnamed project. The 1.580 support lives in the fork; upstream focuses on editing `.gxw` files directly ([Arienax/gxworks-agent#11](https://github.com/Arienax/gxworks-agent/pull/11)).
 - **TIA Portal.** Add your Windows user to the `Siemens TIA Openness` group yourself and sign in again before the first start. Otherwise the server tries to do it through UAC and exits if that fails. TIA Portal asks for Openness access on every connect unless you choose "Yes to all".
-- **CX-Programmer.** The backend edits one project file, set by `--project`. Close the project in CX-Programmer before the agent commits. If it was open, close it **without saving** and reopen it. The backend was written for CP1E. Its address and instruction checks do not cover CP1L, CP1H, CJ or CS.
+- **CX-Programmer.** The backend edits one project file, set by `--project`. Close that project before MCP writes; reopen the saved result rather than overwriting it from a stale editor. The upstream backend began with CP1E. The [extended probes](contoh/omron/cpu-probes/extended/) require documented local CPU/EM-bank/multiword corrections, not bundled without a redistribution license. Their native acceptance is not full CPU instruction coverage or a CS-series claim.
 - **Sysmac Studio.** Started by the backend with `-elevate`, which keeps Sysmac in the normal user session so UI Automation works (a plain launch restarts itself as Administrator, and then nothing can automate it). It writes into the open project, or creates an NX1P2 project if none is open. Read-back parses Sysmac's stored ladder listing, observed on 1.47. Map I/O to variables yourself. About 1 minute per write.
 - **CODESYS.** Runs CODESYS headless with your installed profile (`--profile`, default `CODESYS V3.5 SP21`); no window appears. Creates a new `.project` per write (an existing file is replaced only with `overwrite=true`, keeping a `.bak`). Variables are named IEC variables, optionally with `%IX`/`%QX` addresses. About 30 s per write. CODESYS 3.5 SP22+ also offers an official, licensed MCP Server add-on; this backend does not need it.
 - **Machine Expert - Basic.** Replaces all rungs of the first POU of a `.smbp`. Only the TM221M16R template is bundled; for another M221 save an empty project from the tool and pass its path. `compile` takes about 1 minute (2.5 minutes with `to_ladder`).

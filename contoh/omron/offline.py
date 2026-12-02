@@ -15,6 +15,12 @@ def signed(n: int, width: int) -> int:
 
 
 def next_word(address: str, offset: int) -> str:
+    em = re.fullmatch(r'E([0-9A-F]+)_(\d+)', address.upper())
+    if em:
+        index = int(em[2]) + offset
+        if not 0 <= index <= 32767:
+            raise ValueError(f'Extended memory bank boundary: {address}')
+        return f'E{int(em[1], 16):X}_{index}'
     m = re.fullmatch(r'([A-Z]*)(\d+)', address.upper())
     if not m:
         raise ValueError(f'Not a word address: {address}')
@@ -27,6 +33,7 @@ class Machine:
         self.elapsed: dict[str, int] = {}
         self.previous: dict[str, bool] = {}
         self.scans = 0
+        self.counts: dict[str, int] = {}
         self.writes: list[str] = []
 
     def word(self, address: str) -> int:
@@ -65,7 +72,7 @@ class Machine:
         m = re.fullmatch(r'([A-Z]*\d+)\.(\d+)', address.upper())
         if m:
             return bool(self.word(m[1]) & (1 << int(m[2])))
-        if re.fullmatch(r'T\d+', address.upper()):
+        if re.fullmatch(r'[TC]\d+', address.upper()):
             return bool(self.word(address))
         raise ValueError(f'Not a bit address: {address}')
 
@@ -123,30 +130,60 @@ class Machine:
             elif op in {'ANDLD', 'ORLD'}:
                 prev = stack.pop()
                 acc = prev and acc if op == 'ANDLD' else prev or acc
-            elif op == 'OUT':
-                self.put_bit(args[0], acc)
+            elif op in {'OUT', 'OUTNOT'}:
+                self.put_bit(args[0], acc if op == 'OUT' else not acc)
             elif op in {'SET', 'RSET'}:
                 if acc:
                     self.put_bit(args[0], op == 'SET')
-            elif op == 'DIFU':
+            elif op in {'DIFU', 'DIFD'}:
                 key = args[0]
-                self.put_bit(key, acc and not self.previous.get(key, False))
+                previous = self.previous.get(key, False)
+                self.put_bit(key, acc and not previous if op == 'DIFU' else previous and not acc)
                 self.previous[key] = acc
-            elif op == 'TIM':
+            elif op == 'KEEP':
+                reset = acc
+                set_input = stack.pop()
+                self.put_bit(args[0], not reset and (set_input or self.bit(args[0])))
+            elif op in {'TIM', 'TIMX', 'TIMH', 'TIMHX'}:
                 key = f'T{int(args[0])}'
                 self.elapsed[key] = self.elapsed.get(key, 0) + dt_ms if acc else 0
-                target = int(args[1].lstrip('#')) * 100  # TIM BCD, 100 ms units
+                preset = self.word(args[1])
+                if not op.endswith('X'):
+                    digits = f'{preset:04X}'
+                    if any(d not in '0123456789' for d in digits):
+                        raise ValueError('Invalid packed BCD timer preset')
+                    preset = int(digits)
+                target = preset * (10 if op in {'TIMH', 'TIMHX'} else 100)
                 self.put_word(key, int(acc and self.elapsed[key] >= target))
+            elif op in {'CNT', 'CNTX'}:
+                key = f'C{int(args[0])}'
+                reset = acc
+                count_input = stack.pop()
+                preset = self.word(args[1])
+                if op == 'CNT':
+                    digits = f'{preset:04X}'
+                    if any(d not in '0123456789' for d in digits):
+                        raise ValueError('Invalid packed BCD counter preset')
+                    preset = int(digits)
+                remaining = self.counts.get(key, preset)
+                if reset:
+                    remaining = preset
+                elif count_input and not self.previous.get(key, False) and remaining > 0:
+                    remaining -= 1
+                self.counts[key] = remaining
+                self.previous[key] = count_input
+                self.put_word(key, int(not reset and remaining == 0))
             elif op == 'MOV':
                 if acc:
                     self.put_word(args[1], self.word(args[0]))
             elif op == 'MOVL':
                 if acc:
                     self.put_long(args[1], self.long(args[0]))
-            elif op in {'ANDW', 'ORW'}:
+            elif op in {'ANDW', 'ORW', 'XORW'}:
                 if acc:
                     a, b = self.word(args[0]), self.word(args[1])
-                    self.put_word(args[2], a & b if op == 'ANDW' else a | b)
+                    result = a & b if op == 'ANDW' else a | b if op == 'ORW' else a ^ b
+                    self.put_word(args[2], result)
             elif op == 'SWAP':
                 if acc:
                     for i in range(self.word(args[0])):
