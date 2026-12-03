@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "id": "extended-cj2h_cpu64_eip",
+  "model": "CJ2H CPU64-EIP",
+  "device": "CJ2H",
+  "cpu": "CPU64-EIP",
+  "timer_counter_mode": "binary",
+  "sections": [
+    {
+      "name": "Instruction_Probe",
+      "rungs": [
+        {
+          "comment": "Binary 100 ms timer; decimal preset 10 is one second.",
+          "instructions": [
+            "LD W0.00",
+            "TIMX 0000 &10"
+          ]
+        },
+        {
+          "comment": "Binary down counter; reset dominates count and initializes on first cycle.",
+          "instructions": [
+            "LD W0.01",
+            "LD W0.02",
+            "OR A200.11",
+            "CNTX 0001 &3"
+          ]
+        },
+        {
+          "comment": "Expose timer completion in an internal bit, not a physical output.",
+          "instructions": [
+            "LD T0000",
+            "OUT W0.03"
+          ]
+        },
+        {
+          "comment": "Expose counter completion in an internal bit.",
+          "instructions": [
+            "LD C0001",
+            "OUT W0.04"
+          ]
+        },
+        {
+          "comment": "One-cycle rising-edge pulse.",
+          "instructions": [
+            "LD W0.05",
+            "DIFU(013) W0.06"
+          ]
+        },
+        {
+          "comment": "One-cycle falling-edge pulse.",
+          "instructions": [
+            "LD W0.05",
+            "DIFD(014) W0.07"
+          ]
+        },
+        {
+          "comment": "Reset-dominant internal latch; initialized off on the first cycle.",
+          "instructions": [
+            "LD W0.08",
+            "LD W0.09",
+            "OR A200.11",
+            "KEEP(011) W0.10"
+          ]
+        },
+        {
+          "comment": "Inverted internal output.",
+          "instructions": [
+            "LD W0.05",
+            "OUTNOT W0.11"
+          ]
+        },
+        {
+          "comment": "Ordinary work and holding area upper bit boundary.",
+          "instructions": [
+            "LD W511.15",
+            "OUT H511.15"
+          ]
+        },
+        {
+          "comment": "Last DM word boundary.",
+          "instructions": [
+            "LD P_On",
+            "MOV(021) &1234 D32767"
+          ]
+        },
+        {
+          "comment": "CPU-specific valid upper DM or auxiliary segment read.",
+          "instructions": [
+            "LD P_On",
+            "MOV(021) A11535 D150"
+          ]
+        },
+        {
+          "comment": "Binary 10 ms timer; preset ten is 100 ms.",
+          "instructions": [
+            "LD W0.00",
+            "TIMHX 0002 &10"
+          ]
+        },
+        {
+          "comment": "High-speed timer completion, internal only.",
+          "instructions": [
+            "LD T0002",
+            "OUT W1.00"
+          ]
+        },
+        {
+          "comment": "Set internal latch.",
+          "instructions": [
+            "LD W1.03",
+            "SET W2.00"
+          ]
+        },
+        {
+          "comment": "Reset wins when both set/reset requests are on.",
+          "instructions": [
+            "LD W1.04",
+            "RSET W2.00"
+          ]
+        },
+        {
+          "comment": "16-bit word logic.",
+          "instructions": [
+            "LD P_On",
+            "ANDW(034) D10 #00FF D20"
+          ]
+        },
+        {
+          "comment": "16-bit word logic.",
+          "instructions": [
+            "LD P_On",
+            "ORW(035) D10 #00FF D21"
+          ]
+        },
+        {
+          "comment": "16-bit word logic.",
+          "instructions": [
+            "LD P_On",
+            "XORW(036) D10 #00FF D22"
+          ]
+        },
+        {
+          "comment": "Prepare a byte swap without modifying the source.",
+          "instructions": [
+            "LD P_On",
+            "MOV(021) D10 D23"
+          ]
+        },
+        {
+          "comment": "Swap high and low byte of one word.",
+          "instructions": [
+            "LD P_On",
+            "SWAP(637) &1 D23"
+          ]
+        },
+        {
+          "comment": "Signed32 divisor constant.",
+          "instructions": [
+            "LD P_On",
+            "MOVL(498) &6000 D170"
+          ]
+        },
+        {
+          "comment": "Signed32 offset constant.",
+          "instructions": [
+            "LD P_On",
+            "MOVL(498) &1000 D172"
+          ]
+        },
+        {
+          "comment": "Signed16 multiplication into a signed32 pair.",
+          "instructions": [
+            "LD P_On",
+            "*(420) D12 &2000 D110"
+          ]
+        },
+        {
+          "comment": "Signed32 quotient and remainder occupy four destination words.",
+          "instructions": [
+            "LD P_On",
+            "/L(431) D110 D170 D120"
+          ]
+        },
+        {
+          "comment": "Signed32 subtraction.",
+          "instructions": [
+            "LD P_On",
+            "-L(411) D120 D172 D130"
+          ]
+        },
+        {
+          "comment": "Signed32 addition.",
+          "instructions": [
+            "LD P_On",
+            "+L(401) D120 D172 D132"
+          ]
+        },
+        {
+          "comment": "Signed16 negative comparison.",
+          "instructions": [
+            "LD<S(312) D12 &0",
+            "OUT W3.00"
+          ]
+        },
+        {
+          "comment": "Last bank and last word, no bank crossing.",
+          "instructions": [
+            "LD P_On",
+            "MOV(021) &4321 E3_32767"
+          ]
+        },
+        {
+          "comment": "Extended memory read-back into ordinary DM.",
+          "instructions": [
+            "LD P_On",
+            "MOV(021) E3_32767 D160"
+          ]
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "timing_edges_latches_and_signed_arithmetic",
+      "scans": [
+        {
+          "dt_ms": 0,
+          "inputs": {
+            "D10": 4660,
+            "D12": 65336,
+            "W0.00": true,
+            "W0.05": false
+          },
+          "expect": {
+            "W0.03": false,
+            "W1.00": false,
+            "W0.11": true,
+            "D20": 52,
+            "D21": 4863,
+            "D22": 4811,
+            "D23": 13330,
+            "D120": 65470,
+            "D122": 61536,
+            "D130": 64470,
+            "D132": 934,
+            "W3.00": true
+          }
+        },
+        {
+          "dt_ms": 100,
+          "inputs": {
+            "W0.05": true,
+            "W0.08": true,
+            "W1.03": true
+          },
+          "expect": {
+            "W1.00": true,
+            "W0.03": false,
+            "W0.06": true,
+            "W0.10": true,
+            "W2.00": true
+          }
+        },
+        {
+          "dt_ms": 900,
+          "inputs": {
+            "W0.05": true,
+            "W0.09": true,
+            "W1.04": true
+          },
+          "expect": {
+            "W0.03": true,
+            "W0.06": false,
+            "W0.10": false,
+            "W2.00": false
+          }
+        },
+        {
+          "dt_ms": 0,
+          "inputs": {
+            "W0.00": false,
+            "W0.05": false
+          },
+          "expect": {
+            "W0.03": false,
+            "W1.00": false,
+            "W0.07": true
+          }
+        },
+        {
+          "dt_ms": 0,
+          "inputs": {},
+          "expect": {
+            "W0.07": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "counter_rising_edges_and_reset_dominance",
+      "scans": [
+        {
+          "dt_ms": 0,
+          "inputs": {
+            "W0.01": true
+          },
+          "expect": {
+            "W0.04": false
+          }
+        },
+        {
+          "dt_ms": 0,
+          "inputs": {
+            "W0.01": false
+          }
+        },
+        {
+          "dt_ms": 0,
+          "inputs": {
+            "W0.01": true
+          }
+        },
+        {
+          "dt_ms": 0,
+          "inputs": {
+            "W0.01": false
+          }
+        },
+        {
+          "dt_ms": 0,
+          "inputs": {
+            "W0.01": true
+          }
+        },
+        {
+          "dt_ms": 0,
+          "inputs": {
+            "W0.01": false
+          }
+        },
+        {
+          "dt_ms": 0,
+          "inputs": {
+            "W0.01": true
+          }
+        },
+        {
+          "dt_ms": 0,
+          "inputs": {},
+          "expect": {
+            "W0.04": true
+          }
+        },
+        {
+          "dt_ms": 0,
+          "inputs": {
+            "W0.02": true
+          },
+          "expect": {
+            "W0.04": false
+          }
+        }
+      ]
+    }
+  ]
+}

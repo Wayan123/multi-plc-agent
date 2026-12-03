@@ -11,6 +11,13 @@ memory-boundary probes, not new conveyor/traffic-light runtime demonstrations.
 The seven canonical teaching cases and their HMI/Content Studio references remain
 separate and unchanged.
 
+**Later expansion (2026-11-04):** the separate [28-profile extended package](extended/)
+adds CP1L-E EM/EL, all 20 installed CJ2M/CJ2H CPU profiles, high-speed timers,
+word/signed arithmetic and qualified EM operands. It has its own projects,
+native logs (0 errors / 2 documented SET/RSET warnings), model scenarios and GIFs.
+CX-Simulator attempts on two profiles are blocked before transfer; no runtime
+pass is inferred. The original seven projects and their evidence below are unchanged.
+
 | Source | Representative model label | Saved device / CPU | Rungs | Ready project | Native step GIF |
 | --- | --- | --- | --- | --- | --- |
 | [CP1H_X.json](CP1H_X.json) | CP1H-X40DT-D | CP1H / X | 10 | [CXP](projects/CP1H_X.cxp) | [GIF](../../../docs/demo/omron-cpu-CP1H_X.gif) |
@@ -22,10 +29,10 @@ separate and unchanged.
 | [CJ2M_CPU31.json](CJ2M_CPU31.json) | CJ2M-CPU31 | CJ2M / CPU31 | 11 | [CXP](projects/CJ2M_CPU31.cxp) | [GIF](../../../docs/demo/omron-cpu-CJ2M_CPU31.gif) |
 
 The product labels do not identify connected hardware or prove electrical I/O
-configuration. The compiler checked the saved family/CPU. Other CP1L/CJ2 models,
-indirect addressing, EM operands and the full vendor instruction sets are not
-covered. The corrected local validator rejects unsupported variants and EM
-operands rather than guessing a memory map.
+configuration. The compiler checked the saved family/CPU. This original package
+does not cover other CP1L/CJ2 profiles, indirect/EM operands or full instruction
+sets. The [later expansion](extended/) documents its separately verified CPU and
+EM-bank scope; unknown variants are still rejected rather than guessed.
 
 ## Open a ready project
 
@@ -65,10 +72,10 @@ A0–A1471 and A10000–A11535, not A9999. These interval rules are documented a
 covered by local backend regression tests; the native probes are not an
 exhaustive sweep of every address or instruction.
 
-Timer duration, edge pulses and reset priority have **not** been measured on a
-vendor runtime. The limited `offline.py` teaching evaluator does not implement
-this complete instruction set; no empty scenario list is used to invent a
-passing simulation result.
+Timer duration, edge pulses and reset priority in these original seven projects
+were not measured on a vendor runtime. The later limited `offline.py` model
+implements the extended package's explicitly tested subset, not CX-Simulator;
+its successful scenarios are not evidence of vendor scheduling or physical I/O.
 
 ## Rebuild through MCP
 

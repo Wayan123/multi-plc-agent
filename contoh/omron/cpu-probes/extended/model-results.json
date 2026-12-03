@@ -1,0 +1,461 @@
+{
+  "engine": "limited Python scan evaluator, not CX-Simulator",
+  "profiles": 28,
+  "scenario_runs": 56,
+  "assertions": 784,
+  "negative_control": {
+    "mutation": "remove RSET W2.00 from CP1L M copy",
+    "rejected": true,
+    "failure": "extended-cp1l_m/timing_edges_latches_and_signed_arithmetic scan 2 W2.00: True != False"
+  },
+  "results": [
+    {
+      "profile": "CP1H_X",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CP1H_XA",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CP2E_N_N",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CP1L_M",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CP1L_L",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CP1L_L10",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2M_CPU31",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CP1L_E_EL",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CP1L_E_EM",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2M_CPU11",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2M_CPU12",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2M_CPU13",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2M_CPU14",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2M_CPU15",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2M_CPU32",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2M_CPU33",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2M_CPU34",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2M_CPU35",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2H_CPU64",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2H_CPU65",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2H_CPU66",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2H_CPU67",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2H_CPU68",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2H_CPU64_EIP",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2H_CPU65_EIP",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2H_CPU66_EIP",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2H_CPU67_EIP",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    },
+    {
+      "profile": "CJ2H_CPU68_EIP",
+      "scenarios": [
+        {
+          "scenario": "timing_edges_latches_and_signed_arithmetic",
+          "scans": 5,
+          "passed": true
+        },
+        {
+          "scenario": "counter_rising_edges_and_reset_dominance",
+          "scans": 9,
+          "passed": true
+        }
+      ],
+      "assertions": 28
+    }
+  ]
+}

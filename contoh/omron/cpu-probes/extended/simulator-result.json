@@ -1,0 +1,22 @@
+{
+  "status": "blocked_before_program_transfer",
+  "attempted_profiles": [
+    "CP1L / M",
+    "CJ2M / CPU31"
+  ],
+  "entrypoint": "CX-Programmer: Simulation -> Work Online Simulator",
+  "error": "Failed to open communications with the PLC. CX-Server reported an unknown error.",
+  "observed_components": {
+    "DbgConsole.exe": "2.0.1.1",
+    "CxCpuMain.exe": "2.0.1.1",
+    "CX-Programmer": "9.7.5.6"
+  },
+  "virtual_processes_started": true,
+  "editor_status_after_failure": "Offline",
+  "program_transfer": "not_performed",
+  "runtime_assertions": "not_run",
+  "physical_hardware": "not_connected",
+  "cleanup": "Explicit Exit Simulator then normal save/close of exact owned editor processes. No process-name kill.",
+  "cause": "unknown; no evidence establishes a licensing or CPU-incompatibility cause",
+  "next_diagnostic": "Inspect installed CX-Simulator/CX-Server local communication configuration and vendor component compatibility; any repair, registration, service or installation change requires separate authorization."
+}

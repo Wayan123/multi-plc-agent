@@ -1,0 +1,1520 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-04",
+  "scope": "28 extended CPU-profile instruction probes; not every commercial SKU",
+  "authoring": "actual multi-plc-agent stdio router and external Omron MCP",
+  "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+  "normalization": "Only verified function-number annotations, first-cycle alias, decimal timer/counter padding and empty editor rungs. No opcode/address/preset changes accepted.",
+  "warning_policy": "Retain both native duplicate-output warnings for intentional ordered SET/RSET W2.00; no compiler option suppressed.",
+  "simulator": {
+    "path": "simulator-result.json",
+    "sha256": "96b956f62bc57e116bd3a669f5cc406aac8f11360e8c86e19725a33d446128cc",
+    "bytes": 1035
+  },
+  "model": {
+    "path": "model-results.json",
+    "sha256": "6ba298f9d59d4bd9b22d76ddf59751fd91a34f52451bebf1991faecfb17f0f0b",
+    "bytes": 10603
+  },
+  "physical_hardware": "not_run",
+  "backend": {
+    "implementation": "external local-only; no published redistribution license; not bundled",
+    "local_files_sha256": {
+      "cp1e.py": "e1b12037ee0c9e8fe235dfd99eb79066e52bb8efc2435bc22ea917e21ac84d3b",
+      "engine.py": "2894659822882ce07bf813858e65ab012b09ef41716ecc3f108a6626655c8ba3"
+    }
+  },
+  "media": {
+    "type": "two actual native window-only step captures per profile",
+    "continuous_recording": false,
+    "runtime_recording": false,
+    "privacy_review": "All 56 published frames visually reviewed: synthetic owned editor client only; no private paths, credentials, desktop notifications or customer projects.",
+    "total_gif_bytes": 3729621
+  },
+  "profiles": [
+    {
+      "model": "CP1H-X40DT-D",
+      "source": "CP1H_X.json",
+      "source_sha256": "5a0e0872daed43883b7c7ebbb9c5a4a49e978c1a6aa1d4d68693603474c774f9",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 27,
+      "saved_cxp_sha256": "2a8970313b78128e4d88c3f01db0ac71105ac5983877b54d473794d3b36b37be",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CP1H_X",
+      "device": "CP1H",
+      "cpu": "X",
+      "rungs": 27,
+      "files": {
+        "source": {
+          "path": "sources/CP1H_X.json",
+          "sha256": "5a0e0872daed43883b7c7ebbb9c5a4a49e978c1a6aa1d4d68693603474c774f9",
+          "bytes": 8000
+        },
+        "project": {
+          "path": "projects/CP1H_X.cxp",
+          "sha256": "2a8970313b78128e4d88c3f01db0ac71105ac5983877b54d473794d3b36b37be",
+          "bytes": 4225
+        },
+        "decoded_reference": {
+          "path": "projects/CP1H_X.cxt",
+          "sha256": "243440affbf0d9ff279ae715031684e145b9d9bb4c11e7205be00bf0b21ae9c3",
+          "bytes": 22184
+        },
+        "compiler_output": {
+          "path": "evidence/CP1H_X.txt",
+          "sha256": "8860df8951cb8ca78999e6a87e49b00732a1340e610572e10ab5c828394077f3",
+          "bytes": 464
+        },
+        "gif": {
+          "path": "media/CP1H_X.gif",
+          "sha256": "fed1f16b7b642c1aec85529e4190ddeaf3d13e7fc63f025130fb154121ea0d40",
+          "bytes": 90361
+        }
+      }
+    },
+    {
+      "model": "CP1H-XA40DT-D",
+      "source": "CP1H_XA.json",
+      "source_sha256": "c26faf79580a3c77676d6298bad8d2647ea70cde223360c9901dc68354d6b200",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 27,
+      "saved_cxp_sha256": "231a34e480fcfe07c1036b82c8969579ead3cf3853b4aba5fb39c35f378a0ef2",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CP1H_XA",
+      "device": "CP1H",
+      "cpu": "XA",
+      "rungs": 27,
+      "files": {
+        "source": {
+          "path": "sources/CP1H_XA.json",
+          "sha256": "c26faf79580a3c77676d6298bad8d2647ea70cde223360c9901dc68354d6b200",
+          "bytes": 8003
+        },
+        "project": {
+          "path": "projects/CP1H_XA.cxp",
+          "sha256": "231a34e480fcfe07c1036b82c8969579ead3cf3853b4aba5fb39c35f378a0ef2",
+          "bytes": 4213
+        },
+        "decoded_reference": {
+          "path": "projects/CP1H_XA.cxt",
+          "sha256": "1c4b05a1d68cf2a8a6f6ef5aecefd3c369dbc67683f34efc2752de4cd3655cd2",
+          "bytes": 22194
+        },
+        "compiler_output": {
+          "path": "evidence/CP1H_XA.txt",
+          "sha256": "723d0a0cccb1c60dde0199fc80141381e21a3795fdca3a568323da09db936e2c",
+          "bytes": 465
+        },
+        "gif": {
+          "path": "media/CP1H_XA.gif",
+          "sha256": "21fb6e3c757bdeed5f32380c70b01e16cf57cb2683c386d4a80d1e337a58fec5",
+          "bytes": 91632
+        }
+      }
+    },
+    {
+      "model": "CP2E-N30DT-D",
+      "source": "CP2E_N_N.json",
+      "source_sha256": "2851e245c36eda664f086d2a598bbac786a1985a51f4f17b9b7e496ab4210452",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 27,
+      "saved_cxp_sha256": "e07e5f00b9e8904091d5cdc3780c183bc5661323398929e8bc352535dfa03ce8",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CP2E_N_N",
+      "device": "CP2E-N",
+      "cpu": "N",
+      "rungs": 27,
+      "files": {
+        "source": {
+          "path": "sources/CP2E_N_N.json",
+          "sha256": "2851e245c36eda664f086d2a598bbac786a1985a51f4f17b9b7e496ab4210452",
+          "bytes": 8004
+        },
+        "project": {
+          "path": "projects/CP2E_N_N.cxp",
+          "sha256": "e07e5f00b9e8904091d5cdc3780c183bc5661323398929e8bc352535dfa03ce8",
+          "bytes": 2634
+        },
+        "decoded_reference": {
+          "path": "projects/CP2E_N_N.cxt",
+          "sha256": "2593a9683eb1e5833f515e3e0553fcc00a0966cff54653c5022c90088d50f368",
+          "bytes": 11396
+        },
+        "compiler_output": {
+          "path": "evidence/CP2E_N_N.txt",
+          "sha256": "f50a59f56a6cd8a0afdcd93415debc9be72a1554bb98a6530a46142046b4b2f9",
+          "bytes": 464
+        },
+        "gif": {
+          "path": "media/CP2E_N_N.gif",
+          "sha256": "e5413d47b30d4017aa032ad25f204bbfac6b76df17b2b0af81c95211ccd674a4",
+          "bytes": 137543
+        }
+      }
+    },
+    {
+      "model": "CP1L-M40DT-D",
+      "source": "CP1L_M.json",
+      "source_sha256": "52614a6561b6a79f02ff5e0acb405a7d5fd6d2128b68cf0b4091360c0948f9ff",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 27,
+      "saved_cxp_sha256": "e95d97e6738430f3d3b043acc897ad16ad0ab983357c9b5abbdcfb91630f0387",
+      "cx_simulator": "blocked_before_transfer",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CP1L_M",
+      "device": "CP1L",
+      "cpu": "M",
+      "rungs": 27,
+      "files": {
+        "source": {
+          "path": "sources/CP1L_M.json",
+          "sha256": "52614a6561b6a79f02ff5e0acb405a7d5fd6d2128b68cf0b4091360c0948f9ff",
+          "bytes": 8000
+        },
+        "project": {
+          "path": "projects/CP1L_M.cxp",
+          "sha256": "e95d97e6738430f3d3b043acc897ad16ad0ab983357c9b5abbdcfb91630f0387",
+          "bytes": 2594
+        },
+        "decoded_reference": {
+          "path": "projects/CP1L_M.cxt",
+          "sha256": "04ce5b886c4c2173986945fe7e2db631750d9165afeb30bfd5222f6c4c2dee87",
+          "bytes": 11319
+        },
+        "compiler_output": {
+          "path": "evidence/CP1L_M.txt",
+          "sha256": "0c957d046f18e1eb2df2eae8b4ca5c7921768d52828049bdb079e42c7e44dc24",
+          "bytes": 464
+        },
+        "gif": {
+          "path": "media/CP1L_M.gif",
+          "sha256": "f6c791c64d8b8ce462857fcfb47ef6536846868abe3a8d4f2588991ec5fa6d7e",
+          "bytes": 137691
+        }
+      }
+    },
+    {
+      "model": "CP1L-L20DT-D",
+      "source": "CP1L_L.json",
+      "source_sha256": "90cca875481e41ab3340a3ba394b0a623c3af4cbe40fa4e25e1fc857822cfd4d",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 27,
+      "saved_cxp_sha256": "f43e1ff7dc74ce844ee0013d50af52b6b9a324559f575f27c7a9eb40f738867d",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CP1L_L",
+      "device": "CP1L",
+      "cpu": "L",
+      "rungs": 27,
+      "files": {
+        "source": {
+          "path": "sources/CP1L_L.json",
+          "sha256": "90cca875481e41ab3340a3ba394b0a623c3af4cbe40fa4e25e1fc857822cfd4d",
+          "bytes": 8000
+        },
+        "project": {
+          "path": "projects/CP1L_L.cxp",
+          "sha256": "f43e1ff7dc74ce844ee0013d50af52b6b9a324559f575f27c7a9eb40f738867d",
+          "bytes": 2596
+        },
+        "decoded_reference": {
+          "path": "projects/CP1L_L.cxt",
+          "sha256": "11e6d36474f4185f66dc6ee6bb851d39c7a334e66a14af69320c45be4b2e1df3",
+          "bytes": 11317
+        },
+        "compiler_output": {
+          "path": "evidence/CP1L_L.txt",
+          "sha256": "2568c7a0397c332bd3a94d7724e0ec35d56a963454db711ec6cb205db34cc69a",
+          "bytes": 464
+        },
+        "gif": {
+          "path": "media/CP1L_L.gif",
+          "sha256": "c03a2c465c34f96e2af80adf1c9637791bbd3d49670b58ef158904ab127acc3e",
+          "bytes": 137144
+        }
+      }
+    },
+    {
+      "model": "CP1L-L10DT-D",
+      "source": "CP1L_L10.json",
+      "source_sha256": "f4bdd4a62aafadf1b656ca91f01b88eeaa34e24c19cdfe1c237354f06e2afc7c",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 27,
+      "saved_cxp_sha256": "9ccfc50887a951bd7f253e3bb369c93ec32abb16f9cfc709e171dd14a36c4572",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CP1L_L10",
+      "device": "CP1L",
+      "cpu": "L10",
+      "rungs": 27,
+      "files": {
+        "source": {
+          "path": "sources/CP1L_L10.json",
+          "sha256": "f4bdd4a62aafadf1b656ca91f01b88eeaa34e24c19cdfe1c237354f06e2afc7c",
+          "bytes": 8004
+        },
+        "project": {
+          "path": "projects/CP1L_L10.cxp",
+          "sha256": "9ccfc50887a951bd7f253e3bb369c93ec32abb16f9cfc709e171dd14a36c4572",
+          "bytes": 2596
+        },
+        "decoded_reference": {
+          "path": "projects/CP1L_L10.cxt",
+          "sha256": "55e8dd8b81191fc6e7dddec1393cb267a528a2a7bf55426f12d9d69f6f584782",
+          "bytes": 11318
+        },
+        "compiler_output": {
+          "path": "evidence/CP1L_L10.txt",
+          "sha256": "d816117b6d72745a6863b555a0d0ecb03dd12eb489e52be9c9b3415fa96a69e4",
+          "bytes": 466
+        },
+        "gif": {
+          "path": "media/CP1L_L10.gif",
+          "sha256": "c8166a9ac39248461a37a2da9cba28da33dc3dabda85e218d54a0c427ae45b44",
+          "bytes": 87480
+        }
+      }
+    },
+    {
+      "model": "CJ2M CPU31",
+      "source": "CJ2M_CPU31.json",
+      "source_sha256": "27164b35a979df1c7faf1ad8b0a5e674d0320d59aef922b610ffa277b466153a",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "d24fbdc8a41a97b8e4f198ef117a01ee1d86a1da79f6a0a5d0a684e7ef24df9a",
+      "cx_simulator": "blocked_before_transfer",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2M_CPU31",
+      "device": "CJ2M",
+      "cpu": "CPU31",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2M_CPU31.json",
+          "sha256": "27164b35a979df1c7faf1ad8b0a5e674d0320d59aef922b610ffa277b466153a",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2M_CPU31.cxp",
+          "sha256": "d24fbdc8a41a97b8e4f198ef117a01ee1d86a1da79f6a0a5d0a684e7ef24df9a",
+          "bytes": 6249
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2M_CPU31.cxt",
+          "sha256": "2c14b7caf39d5431a648befa6087f4b254cd809c7f8654544149fb49d98826c8",
+          "bytes": 26544
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2M_CPU31.txt",
+          "sha256": "326e934ffeacb7dad55c87b4176a85048c98373a2fad9c5a0286f860a459aa46",
+          "bytes": 518
+        },
+        "gif": {
+          "path": "media/CJ2M_CPU31.gif",
+          "sha256": "2bce64a7a41f8f7537fd1bc71280697df55f4611a49f71712579a55166db7e47",
+          "bytes": 137707
+        }
+      }
+    },
+    {
+      "model": "CP1L-E EL",
+      "source": "CP1L_E_EL.json",
+      "source_sha256": "253e49aa80d60236a612f1d6775ef502be6f5c9736fbc28dcd9a7b4d8cf3af0f",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 27,
+      "saved_cxp_sha256": "14b9bd5cc29f5ee052b033049c027bb27013a48f724a0bd08f7400dac3b95e18",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CP1L_E_EL",
+      "device": "CP1L-E",
+      "cpu": "EL",
+      "rungs": 27,
+      "files": {
+        "source": {
+          "path": "sources/CP1L_E_EL.json",
+          "sha256": "253e49aa80d60236a612f1d6775ef502be6f5c9736fbc28dcd9a7b4d8cf3af0f",
+          "bytes": 8003
+        },
+        "project": {
+          "path": "projects/CP1L_E_EL.cxp",
+          "sha256": "14b9bd5cc29f5ee052b033049c027bb27013a48f724a0bd08f7400dac3b95e18",
+          "bytes": 2640
+        },
+        "decoded_reference": {
+          "path": "projects/CP1L_E_EL.cxt",
+          "sha256": "85e1a7f8c8889927f0019e2be106ee8c534e6b8ecf3b4ad2e013ad83778c87d5",
+          "bytes": 11402
+        },
+        "compiler_output": {
+          "path": "evidence/CP1L_E_EL.txt",
+          "sha256": "8d599f8b49bde69f21bfc5c1b929f62996f1fc88601e0870db48548baadb9de8",
+          "bytes": 467
+        },
+        "gif": {
+          "path": "media/CP1L_E_EL.gif",
+          "sha256": "e3db00edda55f1fc808d6821f97a0dbec52dab912cba0388cc01a9d173c706b0",
+          "bytes": 138124
+        }
+      }
+    },
+    {
+      "model": "CP1L-E EM",
+      "source": "CP1L_E_EM.json",
+      "source_sha256": "8994211b1f9238209ef3286dcb29c53ef09bc89e7e62e7f909afd54f49010267",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 27,
+      "saved_cxp_sha256": "b1a8b16fd75e3d49003db8adc76a0d311854c183de6944bae85615ab881b42ca",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CP1L_E_EM",
+      "device": "CP1L-E",
+      "cpu": "EM",
+      "rungs": 27,
+      "files": {
+        "source": {
+          "path": "sources/CP1L_E_EM.json",
+          "sha256": "8994211b1f9238209ef3286dcb29c53ef09bc89e7e62e7f909afd54f49010267",
+          "bytes": 8003
+        },
+        "project": {
+          "path": "projects/CP1L_E_EM.cxp",
+          "sha256": "b1a8b16fd75e3d49003db8adc76a0d311854c183de6944bae85615ab881b42ca",
+          "bytes": 2636
+        },
+        "decoded_reference": {
+          "path": "projects/CP1L_E_EM.cxt",
+          "sha256": "5de5bc6658c61c5a3988d61be724a00d2197db6736e1816c57da905b723d1b9b",
+          "bytes": 11402
+        },
+        "compiler_output": {
+          "path": "evidence/CP1L_E_EM.txt",
+          "sha256": "19eba46e353bf595b89ac9f940308f4938064a6d087e323af560d7bdc6b0d80c",
+          "bytes": 467
+        },
+        "gif": {
+          "path": "media/CP1L_E_EM.gif",
+          "sha256": "9985944992d258b5de04f680ef871d116615c28515befea3b5f1a6621bb120ce",
+          "bytes": 137923
+        }
+      }
+    },
+    {
+      "model": "CJ2M CPU11",
+      "source": "CJ2M_CPU11.json",
+      "source_sha256": "81e490521be2a41ee638964e7bd19de89e6cdc5f496a6935db7cffc6b4e3ff9d",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "90ff4e8bfdbae5d11baf05ba51c5459fc1638c07a31db02a1836f3d624ed25a8",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2M_CPU11",
+      "device": "CJ2M",
+      "cpu": "CPU11",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2M_CPU11.json",
+          "sha256": "81e490521be2a41ee638964e7bd19de89e6cdc5f496a6935db7cffc6b4e3ff9d",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2M_CPU11.cxp",
+          "sha256": "90ff4e8bfdbae5d11baf05ba51c5459fc1638c07a31db02a1836f3d624ed25a8",
+          "bytes": 4260
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2M_CPU11.cxt",
+          "sha256": "2ac07a243c91209b0fd32552b9ca746d9bca39e032f2e2e424af1619323cb064",
+          "bytes": 22532
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2M_CPU11.txt",
+          "sha256": "d0468438af0eed8ef9120d7475c51930de2e732d4277d4fc46370e6665d8e135",
+          "bytes": 468
+        },
+        "gif": {
+          "path": "media/CJ2M_CPU11.gif",
+          "sha256": "85077b22d4d45dbfdb5714169a669ae33243ef416a39932c787a63925318101a",
+          "bytes": 137907
+        }
+      }
+    },
+    {
+      "model": "CJ2M CPU12",
+      "source": "CJ2M_CPU12.json",
+      "source_sha256": "557bbc83ee7549d646eeb80522ef59be86e2be47d1e9826af0c76f0f251106ad",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "d2bc974c9d3913f8d4e053c7c55e74780d44865d281d31edc855404fd7c04fb4",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2M_CPU12",
+      "device": "CJ2M",
+      "cpu": "CPU12",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2M_CPU12.json",
+          "sha256": "557bbc83ee7549d646eeb80522ef59be86e2be47d1e9826af0c76f0f251106ad",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2M_CPU12.cxp",
+          "sha256": "d2bc974c9d3913f8d4e053c7c55e74780d44865d281d31edc855404fd7c04fb4",
+          "bytes": 4260
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2M_CPU12.cxt",
+          "sha256": "37a259758a8c9715e4c2e7a91d924af0e3490c3cab1341aecfa1e42ec8d90f67",
+          "bytes": 22536
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2M_CPU12.txt",
+          "sha256": "ecdc07f809934cf223a597799130d788c66154d29d8b48fe0c0e28e04a9732f7",
+          "bytes": 468
+        },
+        "gif": {
+          "path": "media/CJ2M_CPU12.gif",
+          "sha256": "60a119a9b3d45aec69a8b2103a4a8338c64a899d4f0beb7f9c94350272111954",
+          "bytes": 137898
+        }
+      }
+    },
+    {
+      "model": "CJ2M CPU13",
+      "source": "CJ2M_CPU13.json",
+      "source_sha256": "fe8a77b6fb912f68263ade6799f3426220eac466dab5c881a3b7e073a889d6f8",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "30404fdfac1926c2d1006fdc4a2609e625d29dcaec03468ec30ad03f57b4b79e",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2M_CPU13",
+      "device": "CJ2M",
+      "cpu": "CPU13",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2M_CPU13.json",
+          "sha256": "fe8a77b6fb912f68263ade6799f3426220eac466dab5c881a3b7e073a889d6f8",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2M_CPU13.cxp",
+          "sha256": "30404fdfac1926c2d1006fdc4a2609e625d29dcaec03468ec30ad03f57b4b79e",
+          "bytes": 4256
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2M_CPU13.cxt",
+          "sha256": "e6911940f66c50144c8e07c5ca16af6a0156b94895198b954627730da64e61c1",
+          "bytes": 22539
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2M_CPU13.txt",
+          "sha256": "acda3378b02c3a4ffc361a70d7d6ace090b391c23e0f5da3b67110b5a77c583a",
+          "bytes": 468
+        },
+        "gif": {
+          "path": "media/CJ2M_CPU13.gif",
+          "sha256": "e5b9e975941205535c427a9202a6926fdd7a4159177b678413a41a32b8d5b537",
+          "bytes": 139139
+        }
+      }
+    },
+    {
+      "model": "CJ2M CPU14",
+      "source": "CJ2M_CPU14.json",
+      "source_sha256": "09cea9c8a786880ace272295248c5522d2423600f2c77e7f79f1d7f7188da4d5",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "6816afe22f2fd010814cf4f8b4c77304bb5b60b628cf624c41530a0f1dab0e7a",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2M_CPU14",
+      "device": "CJ2M",
+      "cpu": "CPU14",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2M_CPU14.json",
+          "sha256": "09cea9c8a786880ace272295248c5522d2423600f2c77e7f79f1d7f7188da4d5",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2M_CPU14.cxp",
+          "sha256": "6816afe22f2fd010814cf4f8b4c77304bb5b60b628cf624c41530a0f1dab0e7a",
+          "bytes": 4267
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2M_CPU14.cxt",
+          "sha256": "54b14a787f65e96be41b0d73a4cf80f1b1a97bf404016ae07f2a0fa8a087c54a",
+          "bytes": 22537
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2M_CPU14.txt",
+          "sha256": "35f9135030d75f5125536c354833f41d0aa18aad852c4b6ae3c69fea1ff3765d",
+          "bytes": 468
+        },
+        "gif": {
+          "path": "media/CJ2M_CPU14.gif",
+          "sha256": "e73043aacaa0b4121347c37af23f23f1c60494e3b24af28cc732a9ed86864f67",
+          "bytes": 139449
+        }
+      }
+    },
+    {
+      "model": "CJ2M CPU15",
+      "source": "CJ2M_CPU15.json",
+      "source_sha256": "511ae2637264acb8bf68d20037888f4ffdb455dfa380b7045dc91eeb743cec46",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "f4149dc684ee7d51e42c2fc5422f5b9716731af7afca56c462cec814622e9ba5",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2M_CPU15",
+      "device": "CJ2M",
+      "cpu": "CPU15",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2M_CPU15.json",
+          "sha256": "511ae2637264acb8bf68d20037888f4ffdb455dfa380b7045dc91eeb743cec46",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2M_CPU15.cxp",
+          "sha256": "f4149dc684ee7d51e42c2fc5422f5b9716731af7afca56c462cec814622e9ba5",
+          "bytes": 4269
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2M_CPU15.cxt",
+          "sha256": "6d5381ac5c40199db99b579d16a44719bc6bdcb0ebcd85752686cee4c3a99ea8",
+          "bytes": 22537
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2M_CPU15.txt",
+          "sha256": "4e5c69d7b4cae106018e2eebf2afe706ae52314c2c62f067333ade4a977f5e64",
+          "bytes": 468
+        },
+        "gif": {
+          "path": "media/CJ2M_CPU15.gif",
+          "sha256": "ddcc73a439793ed2beed2451986574e19458ecbe51323fb6e92d06a897c648db",
+          "bytes": 139213
+        }
+      }
+    },
+    {
+      "model": "CJ2M CPU32",
+      "source": "CJ2M_CPU32.json",
+      "source_sha256": "48100c9168ef7214ddb32707690278239f2c5a5f65fb3cfbd83342d608ca6b56",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "c263385cad141bb6bfca5b5578dc79e64ee1258d25a53b137950cc0d907a8388",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2M_CPU32",
+      "device": "CJ2M",
+      "cpu": "CPU32",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2M_CPU32.json",
+          "sha256": "48100c9168ef7214ddb32707690278239f2c5a5f65fb3cfbd83342d608ca6b56",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2M_CPU32.cxp",
+          "sha256": "c263385cad141bb6bfca5b5578dc79e64ee1258d25a53b137950cc0d907a8388",
+          "bytes": 6229
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2M_CPU32.cxt",
+          "sha256": "e67e8fd3807a523edfa48a5004a31cd086b0e54d46fb60ec615a1c49698f8cb9",
+          "bytes": 26542
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2M_CPU32.txt",
+          "sha256": "e7f971880eb15c41c79a170cb462fac1c4125d72f3040726b739313ae6094cc8",
+          "bytes": 518
+        },
+        "gif": {
+          "path": "media/CJ2M_CPU32.gif",
+          "sha256": "eceea45cf3c7a7722e25397fd656171a39d1aea440ef4c12f186222860c3e5aa",
+          "bytes": 138351
+        }
+      }
+    },
+    {
+      "model": "CJ2M CPU33",
+      "source": "CJ2M_CPU33.json",
+      "source_sha256": "3b403c7e1474b22dbf7dc315d999a116c8315b1f1c822f21dec47a2859cbf60c",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "1ccb1a8b04e9143cb76e40a09aa8b4d07ada825bd73a87df2ad1488463660341",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2M_CPU33",
+      "device": "CJ2M",
+      "cpu": "CPU33",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2M_CPU33.json",
+          "sha256": "3b403c7e1474b22dbf7dc315d999a116c8315b1f1c822f21dec47a2859cbf60c",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2M_CPU33.cxp",
+          "sha256": "1ccb1a8b04e9143cb76e40a09aa8b4d07ada825bd73a87df2ad1488463660341",
+          "bytes": 6246
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2M_CPU33.cxt",
+          "sha256": "a623f8a2c19061e4d1c2faa9775d3bb8e6a61215f1419bcefd3fcf8174766260",
+          "bytes": 26545
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2M_CPU33.txt",
+          "sha256": "dd577a7f5bc1108f0ec20bb83b8e21ae2f0e0652ad1e440d2b5c63deeb5118d6",
+          "bytes": 518
+        },
+        "gif": {
+          "path": "media/CJ2M_CPU33.gif",
+          "sha256": "e887cbe2fc6b855e3c9181add86bb40ddb7aec45324afd64386210c6602e1cc3",
+          "bytes": 138393
+        }
+      }
+    },
+    {
+      "model": "CJ2M CPU34",
+      "source": "CJ2M_CPU34.json",
+      "source_sha256": "767eadc5ddd64c52e0bf25c8db64ead286e6a3e758512158e4a710ee8b3336b9",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "e2af9873a705fc358a18a1b74d4a20d728bd94e184cefbfa4cb0787a4fc56c2f",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2M_CPU34",
+      "device": "CJ2M",
+      "cpu": "CPU34",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2M_CPU34.json",
+          "sha256": "767eadc5ddd64c52e0bf25c8db64ead286e6a3e758512158e4a710ee8b3336b9",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2M_CPU34.cxp",
+          "sha256": "e2af9873a705fc358a18a1b74d4a20d728bd94e184cefbfa4cb0787a4fc56c2f",
+          "bytes": 6281
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2M_CPU34.cxt",
+          "sha256": "b5cde8cce0c2940a9685aca0d77c122c4411b42c0f8253cb061431628a16bfb8",
+          "bytes": 26545
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2M_CPU34.txt",
+          "sha256": "4c87c4f00d397a339e7cca216f6b4cf6f4d25d9e0a7bf6c8899ea42098ea1ee0",
+          "bytes": 518
+        },
+        "gif": {
+          "path": "media/CJ2M_CPU34.gif",
+          "sha256": "70e0c2257dd6d171902ad9419022123b172424977523c6a5f2ee3795c3e4a941",
+          "bytes": 138394
+        }
+      }
+    },
+    {
+      "model": "CJ2M CPU35",
+      "source": "CJ2M_CPU35.json",
+      "source_sha256": "3de4b83304e178251e8c291dfa3d1b58557a8d65aed63b9428ec8adeed52f644",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "49c76ddd6abc41f2ce4ec97a47aed6f68775382049133ac8eb5f30e3877abc6b",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2M_CPU35",
+      "device": "CJ2M",
+      "cpu": "CPU35",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2M_CPU35.json",
+          "sha256": "3de4b83304e178251e8c291dfa3d1b58557a8d65aed63b9428ec8adeed52f644",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2M_CPU35.cxp",
+          "sha256": "49c76ddd6abc41f2ce4ec97a47aed6f68775382049133ac8eb5f30e3877abc6b",
+          "bytes": 6253
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2M_CPU35.cxt",
+          "sha256": "e147fa58f39d0d03b80dc9d9f07943660fa920adf752b580435df242313981ad",
+          "bytes": 26545
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2M_CPU35.txt",
+          "sha256": "7fcaf2b8ec16bfa442d0f11d75d59ca319a13c94ff49fa6100e7a09f0b42b9b7",
+          "bytes": 518
+        },
+        "gif": {
+          "path": "media/CJ2M_CPU35.gif",
+          "sha256": "e440909c1c26fc06d9dc07567ebd1e960e8842486a9408aa17726dfab0a4adae",
+          "bytes": 138410
+        }
+      }
+    },
+    {
+      "model": "CJ2H CPU64",
+      "source": "CJ2H_CPU64.json",
+      "source_sha256": "aa8a40719937985a6f096d0c90247a254dad46f24ef896c3b3873a07f2056678",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "3e7241a96964ee6549ab990782dc0370517962b7649a396c8164b8fc5763fbf1",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2H_CPU64",
+      "device": "CJ2H",
+      "cpu": "CPU64",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2H_CPU64.json",
+          "sha256": "aa8a40719937985a6f096d0c90247a254dad46f24ef896c3b3873a07f2056678",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2H_CPU64.cxp",
+          "sha256": "3e7241a96964ee6549ab990782dc0370517962b7649a396c8164b8fc5763fbf1",
+          "bytes": 4169
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2H_CPU64.cxt",
+          "sha256": "bd59714c0dad8e4c9467b96bff86892fe4731a39bd2a9dad69c9acd8fc0d3afc",
+          "bytes": 22373
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2H_CPU64.txt",
+          "sha256": "3645bedab33e7e878a8122dc35a38aab071887543b694baf380ce1bca369fc0d",
+          "bytes": 468
+        },
+        "gif": {
+          "path": "media/CJ2H_CPU64.gif",
+          "sha256": "d1154dd91162d4fd81f36bce88db132174e1dad38867d902d346556a5cfea3d8",
+          "bytes": 139257
+        }
+      }
+    },
+    {
+      "model": "CJ2H CPU65",
+      "source": "CJ2H_CPU65.json",
+      "source_sha256": "733fcf23afea5ffdf45c09c7ef8cb11d4fe598de1b1ce5778af86a904aab3c23",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "bc729ab4346259494fa459df2b2dac6a77e9597e601c2c7f2bf22874503503a5",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2H_CPU65",
+      "device": "CJ2H",
+      "cpu": "CPU65",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2H_CPU65.json",
+          "sha256": "733fcf23afea5ffdf45c09c7ef8cb11d4fe598de1b1ce5778af86a904aab3c23",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2H_CPU65.cxp",
+          "sha256": "bc729ab4346259494fa459df2b2dac6a77e9597e601c2c7f2bf22874503503a5",
+          "bytes": 4178
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2H_CPU65.cxt",
+          "sha256": "5a5fd6c7dd6c9621175fcb8921c1c3edd2e5f7ef9b925f4b16d1f1f66c77f345",
+          "bytes": 22373
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2H_CPU65.txt",
+          "sha256": "32a56626beefed721ed57d630e4618b00151b3e8f1e53b2ddee458dadb5fbde9",
+          "bytes": 468
+        },
+        "gif": {
+          "path": "media/CJ2H_CPU65.gif",
+          "sha256": "df7e9a3bf209f3822f30e4fa95bcc17510826cd49d04ee6c07d73e8e1ad354e8",
+          "bytes": 139283
+        }
+      }
+    },
+    {
+      "model": "CJ2H CPU66",
+      "source": "CJ2H_CPU66.json",
+      "source_sha256": "c4e78e4f00d8bd3506349be06cdf9517d8d50754a5f1600025d25f679e16555b",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "9ffd51c62c9a2268e67d311e4bbdb53081d4615a377989013b32e4c6a8f706c3",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2H_CPU66",
+      "device": "CJ2H",
+      "cpu": "CPU66",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2H_CPU66.json",
+          "sha256": "c4e78e4f00d8bd3506349be06cdf9517d8d50754a5f1600025d25f679e16555b",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2H_CPU66.cxp",
+          "sha256": "9ffd51c62c9a2268e67d311e4bbdb53081d4615a377989013b32e4c6a8f706c3",
+          "bytes": 4179
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2H_CPU66.cxt",
+          "sha256": "6a083af59a25d5fee8da94ab127ce82efc5437b660fe5b559d4e8fbcf39e608d",
+          "bytes": 22372
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2H_CPU66.txt",
+          "sha256": "44fc79cd9b920aae83163bad20644f566d6c5f213d09cb6683f3e8e2e432d859",
+          "bytes": 468
+        },
+        "gif": {
+          "path": "media/CJ2H_CPU66.gif",
+          "sha256": "cfea9b5cebf78f9cc0148ffbfb1cc1ae5b291729de148b3215b79f89285e6c68",
+          "bytes": 138205
+        }
+      }
+    },
+    {
+      "model": "CJ2H CPU67",
+      "source": "CJ2H_CPU67.json",
+      "source_sha256": "72efac181fff3a34cd91e57949889571b7dc0a839ee0abd6d4069f37fe94416b",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "36e84ce06d931aeb9bcc1434ceb5f17098a88d809a1a961442c859d9c77d83e3",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2H_CPU67",
+      "device": "CJ2H",
+      "cpu": "CPU67",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2H_CPU67.json",
+          "sha256": "72efac181fff3a34cd91e57949889571b7dc0a839ee0abd6d4069f37fe94416b",
+          "bytes": 8384
+        },
+        "project": {
+          "path": "projects/CJ2H_CPU67.cxp",
+          "sha256": "36e84ce06d931aeb9bcc1434ceb5f17098a88d809a1a961442c859d9c77d83e3",
+          "bytes": 4166
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2H_CPU67.cxt",
+          "sha256": "f88ad6c5b022fe4bb219ec0fd1b7c083d003b64f984d7670702093b2e1dd5157",
+          "bytes": 22375
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2H_CPU67.txt",
+          "sha256": "d20aab23c42410bc50197d1bae8b2b7a8be3bbd96bfa626ba30c9128e53abfb6",
+          "bytes": 468
+        },
+        "gif": {
+          "path": "media/CJ2H_CPU67.gif",
+          "sha256": "f433b961eb2b787448d285648c56f204a5a87261e89556d2eecca91c395cdf7f",
+          "bytes": 139237
+        }
+      }
+    },
+    {
+      "model": "CJ2H CPU68",
+      "source": "CJ2H_CPU68.json",
+      "source_sha256": "28674984435a7accaa92be9fa710d0fd6975497089bc10e1236d248e22acc367",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "2fae04ca4544445a7c09453ca326371ca7f7443e501a4ba8970b6dba94d47836",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2H_CPU68",
+      "device": "CJ2H",
+      "cpu": "CPU68",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2H_CPU68.json",
+          "sha256": "28674984435a7accaa92be9fa710d0fd6975497089bc10e1236d248e22acc367",
+          "bytes": 8386
+        },
+        "project": {
+          "path": "projects/CJ2H_CPU68.cxp",
+          "sha256": "2fae04ca4544445a7c09453ca326371ca7f7443e501a4ba8970b6dba94d47836",
+          "bytes": 4174
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2H_CPU68.cxt",
+          "sha256": "ef68d06f02542d406a1b9454f2e99b552deed6ad33dff882c6ed8277a90ac5c2",
+          "bytes": 22379
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2H_CPU68.txt",
+          "sha256": "77753cd30cb6e6bc57c045e8954aa60b10559ecf5f929f64fdce65b68b442a10",
+          "bytes": 468
+        },
+        "gif": {
+          "path": "media/CJ2H_CPU68.gif",
+          "sha256": "d221d5e894d5af0ce9c4b73108589257ef4d37e5e5eaeeb2ea56514b8b8a5d76",
+          "bytes": 139288
+        }
+      }
+    },
+    {
+      "model": "CJ2H CPU64-EIP",
+      "source": "CJ2H_CPU64_EIP.json",
+      "source_sha256": "f096f046927049410eef71ef5e63e24d939bba50d82abc638d33e517ae23876b",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "a85e83016e01e7211d63e33faa52b6b45fb8a3cda2074b67189f934e64be60b6",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2H_CPU64_EIP",
+      "device": "CJ2H",
+      "cpu": "CPU64-EIP",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2H_CPU64_EIP.json",
+          "sha256": "f096f046927049410eef71ef5e63e24d939bba50d82abc638d33e517ae23876b",
+          "bytes": 8396
+        },
+        "project": {
+          "path": "projects/CJ2H_CPU64_EIP.cxp",
+          "sha256": "a85e83016e01e7211d63e33faa52b6b45fb8a3cda2074b67189f934e64be60b6",
+          "bytes": 6221
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2H_CPU64_EIP.cxt",
+          "sha256": "6cb593aa2fd26b7c850489550a371f7e183d79b52c4cbca82b99004429a995c3",
+          "bytes": 26417
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2H_CPU64_EIP.txt",
+          "sha256": "593973804e6439f159c3a3e8116326893b6c4750270b984bd24168b6e9bedb13",
+          "bytes": 522
+        },
+        "gif": {
+          "path": "media/CJ2H_CPU64_EIP.gif",
+          "sha256": "bedf83894ed21399bf5e4fea3463aea52de1bbf22af31c1e805f28ba26ff6817",
+          "bytes": 137826
+        }
+      }
+    },
+    {
+      "model": "CJ2H CPU65-EIP",
+      "source": "CJ2H_CPU65_EIP.json",
+      "source_sha256": "767d1c91d1d71b77fb59e6f7085209694e0c01acbe5efbd8c8402d0f250b71d2",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "f6b2c01fa9c94476f3ade329a33e30175d010b3e0e401e01d743885fd3712b0e",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2H_CPU65_EIP",
+      "device": "CJ2H",
+      "cpu": "CPU65-EIP",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2H_CPU65_EIP.json",
+          "sha256": "767d1c91d1d71b77fb59e6f7085209694e0c01acbe5efbd8c8402d0f250b71d2",
+          "bytes": 8396
+        },
+        "project": {
+          "path": "projects/CJ2H_CPU65_EIP.cxp",
+          "sha256": "f6b2c01fa9c94476f3ade329a33e30175d010b3e0e401e01d743885fd3712b0e",
+          "bytes": 6219
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2H_CPU65_EIP.cxt",
+          "sha256": "8452517a9e06097f400bb40a409b398f0abfeebb213ca91056ef33a41ece0ca7",
+          "bytes": 26417
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2H_CPU65_EIP.txt",
+          "sha256": "6e6fa0721976ce8ca61d202ddfee4bf932ea78efb229d6fe8632902a8e7257d8",
+          "bytes": 522
+        },
+        "gif": {
+          "path": "media/CJ2H_CPU65_EIP.gif",
+          "sha256": "6e01bd5bf55764119027a042fd548cd7b277368ab0c8e6d3fd75953292130186",
+          "bytes": 138414
+        }
+      }
+    },
+    {
+      "model": "CJ2H CPU66-EIP",
+      "source": "CJ2H_CPU66_EIP.json",
+      "source_sha256": "6f6c270dd85c09fd6455b0d85ba54a1f1a5246006ce773aeeb657f26d54f7c03",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "74831b5e5f398a36590d7011a1615faf1e6cd8f643ee5752ae5456537b9db1b6",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2H_CPU66_EIP",
+      "device": "CJ2H",
+      "cpu": "CPU66-EIP",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2H_CPU66_EIP.json",
+          "sha256": "6f6c270dd85c09fd6455b0d85ba54a1f1a5246006ce773aeeb657f26d54f7c03",
+          "bytes": 8396
+        },
+        "project": {
+          "path": "projects/CJ2H_CPU66_EIP.cxp",
+          "sha256": "74831b5e5f398a36590d7011a1615faf1e6cd8f643ee5752ae5456537b9db1b6",
+          "bytes": 6223
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2H_CPU66_EIP.cxt",
+          "sha256": "d0cc5dbfa19507123bb0cb7771d1c8f518789705de4a411f303b5c4205756c24",
+          "bytes": 26418
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2H_CPU66_EIP.txt",
+          "sha256": "dc1834abc4417ccf1606351c58e710f8458918b2bf76bd2b1f153e41631d5495",
+          "bytes": 522
+        },
+        "gif": {
+          "path": "media/CJ2H_CPU66_EIP.gif",
+          "sha256": "c2abe9077e792f1c7bf531cd980e5ecb76f7b0757f79a518ed285c3388c63ece",
+          "bytes": 138420
+        }
+      }
+    },
+    {
+      "model": "CJ2H CPU67-EIP",
+      "source": "CJ2H_CPU67_EIP.json",
+      "source_sha256": "36360fa1ded44a37ac584b2ce0f2fdf7ca099c55bcb303dab2c3c613c4d4d154",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "afc76f3ba7ac70d5050c6ccb84c9131fa800635904086bb519a125134b611e85",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2H_CPU67_EIP",
+      "device": "CJ2H",
+      "cpu": "CPU67-EIP",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2H_CPU67_EIP.json",
+          "sha256": "36360fa1ded44a37ac584b2ce0f2fdf7ca099c55bcb303dab2c3c613c4d4d154",
+          "bytes": 8396
+        },
+        "project": {
+          "path": "projects/CJ2H_CPU67_EIP.cxp",
+          "sha256": "afc76f3ba7ac70d5050c6ccb84c9131fa800635904086bb519a125134b611e85",
+          "bytes": 6223
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2H_CPU67_EIP.cxt",
+          "sha256": "2ead99e9e7b92d78eb68d6d074a7520c30534c633aba6115485304fdd48da0c1",
+          "bytes": 26416
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2H_CPU67_EIP.txt",
+          "sha256": "dbf2797aabd0fdcf9dcc53ea98e4be459a4639a4d44a7f21bdfe222f6e36dd79",
+          "bytes": 522
+        },
+        "gif": {
+          "path": "media/CJ2H_CPU67_EIP.gif",
+          "sha256": "8d33851bf301bd460dc9e001165747abe4f78a10251ad51139295dd0d4e52262",
+          "bytes": 138425
+        }
+      }
+    },
+    {
+      "model": "CJ2H CPU68-EIP",
+      "source": "CJ2H_CPU68_EIP.json",
+      "source_sha256": "c33843b873360b8f97359893dc0082da40327a1d80c4490acb3c8c982b8194aa",
+      "native_compiler": "CX-Programmer 9.75 (9.7.5.6)",
+      "native_compile": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "saved_reopened_recompiled": "passed",
+      "saved_cxp_mcp_readback": "passed",
+      "readback_rungs": 29,
+      "saved_cxp_sha256": "42bd9d96bd52e2ca83d9f33b31a6c6e0dda5623a187f3610c1f5c498e5d27b0e",
+      "cx_simulator": "not_attempted",
+      "hardware": "not_run",
+      "owned_process_cleanup": "passed",
+      "readback_normalization": [
+        "verified function-number annotations",
+        "P_First_Cycle = A200.11",
+        "decimal timer/counter zero-padding",
+        "empty editor-only rungs excluded"
+      ],
+      "profile": "CJ2H_CPU68_EIP",
+      "device": "CJ2H",
+      "cpu": "CPU68-EIP",
+      "rungs": 29,
+      "files": {
+        "source": {
+          "path": "sources/CJ2H_CPU68_EIP.json",
+          "sha256": "c33843b873360b8f97359893dc0082da40327a1d80c4490acb3c8c982b8194aa",
+          "bytes": 8398
+        },
+        "project": {
+          "path": "projects/CJ2H_CPU68_EIP.cxp",
+          "sha256": "42bd9d96bd52e2ca83d9f33b31a6c6e0dda5623a187f3610c1f5c498e5d27b0e",
+          "bytes": 6220
+        },
+        "decoded_reference": {
+          "path": "projects/CJ2H_CPU68_EIP.cxt",
+          "sha256": "f9473cd95e4f85a7cbb13ae76142e753c5a7b5929091f9cc7b3ffd320e1e9cef",
+          "bytes": 26419
+        },
+        "compiler_output": {
+          "path": "evidence/CJ2H_CPU68_EIP.txt",
+          "sha256": "a03d9f0cd728d528a2c0209d95f56857b037ef9ff10393ab69930978da62b573",
+          "bytes": 522
+        },
+        "gif": {
+          "path": "media/CJ2H_CPU68_EIP.gif",
+          "sha256": "de831538c671763ed45938d0e9bd079b5ce47066dcaa001bb4e1aa5a17879d25",
+          "bytes": 138507
+        }
+      }
+    }
+  ]
+}

@@ -8,6 +8,8 @@ The user-approved scope is capability-adapted: do not invent four AI/two AO, fou
 
 The original [seven Omron CX-Programmer examples](omron/README.md) remain available and unchanged, including their separately qualified analog, scaling and XY-MD02 cases.
 
+Separate from those canonical cases, the [28-profile Omron instruction extension](omron/cpu-probes/extended/) provides ready CP1H/CP2E/CP1L/CJ2 native projects, English LD/scenarios, compiler evidence and native step GIFs. Each passed compile/save/reopen/read-back with 0 errors / 2 documented SET/RSET warnings. Python model results are distinct from the two blocked CX-Simulator attempts; no hardware result is claimed. [Every profile is linked individually in the root README](../README.md#extended-cp1lcj2-and-cp1hcp2e-instruction-examples).
+
 | Backend / offline target | 01 Interlock + horn | 02 Start/stop + horn | 03 Four AI / two AO | 04 Analog scaling | 05 XY-MD02 | 06 Alternative XY-MD02 | 07 Traffic + pedestrian |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CPU 1212C DC/DC/DC (siemens) | [x] [Example 01](siemens/01-digital-interlock/) | [x] [Example 02](siemens/02-digital-start-stop/) | [x] [Example 03](siemens/03-analog-io/) | [x] [Example 04](siemens/04-analog-scaling/) | [ ] Not implemented | [ ] Not implemented | [x] [Example 07](siemens/07-traffic-light/) |

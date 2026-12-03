@@ -1,5 +1,7 @@
 # Omron CPU validation: 2026-11-02
 
+This record retains the original 2026-11-02 experiments. The [2026-11-04 expansion](#extended-cp1l-and-cj2-profiles--2026-11-04) below supersedes earlier statements that all other CJ2 profiles or EM operands are unimplemented; it does not change the seven original artifacts or invent simulator success.
+
 ## Scope and ownership
 
 This is a local correction to the installed, external `CX-Programmer-MCP` backend,
@@ -218,6 +220,89 @@ Existing publication hooks, the production-dependency audit and media guard
 passed. The router declares no runtime dependencies; this is not an audit of
 every separately installed vendor/backend environment.
 
+
+## Extended CP1L and CJ2 profiles — 2026-11-04
+
+The original [28-profile package](../../contoh/omron/cpu-probes/extended/) was
+authored through actual `multi-plc-agent` stdio and fresh external Omron MCP
+processes, not manual LD entry or changes to the unrelated mounted MCP project.
+
+| CPU family | Exact construction/native identities | Profiles | Rungs each |
+| --- | --- | --- | --- |
+| CP1H | X, XA | 2 | 27 |
+| CP2E-N | N | 1 | 27 |
+| CP1L | M, L, L10 | 3 | 27 |
+| CP1L-E | EM, EL | 2 | 27 |
+| CJ2M | CPU11–15, CPU31–35 | 10 | 29 |
+| CJ2H | CPU64–68, each with and without `-EIP` | 10 | 29 |
+
+All 28 passed **native compile, save/close/reopen/recompile and fresh read-only
+saved-CXP MCP read-back**, preserving the exact CPU and Binary timer/counter
+setting. Each reports **0 errors / 2 warnings**: native duplicated-output warnings
+for the intentional ordered `SET W2.00` and `RSET W2.00` rungs. No program-check
+option was disabled to hide them. The separate `KEEP` example is reset-dominant
+with one writer. Original seven zero-warning projects remain unchanged.
+
+Additional instructions include `TIMHX`, `XORW`, `MOVL`, `SWAP`, signed `*`,
+`/L`, `-L`, `+L`, `LD<S` and explicit bank-qualified EM operands. CPU construction
+capacities and bank counts were checked against installed numeric CX-Server
+metadata. CP1L-E EM uses the larger contiguous DM profile; EL retains the small
+CPU's DM hole. CJ2M has one EM bank on CPU11/12/13/31/32/33 and four on
+CPU14/15/34/35; CJ2H CPU64/65/66/67/68 have 4/4/10/15/25 banks, including their
+separate EIP identities. A native last-bank/last-word write/read probe is present
+on each CJ2 project. Ordinary H memory remains conservatively limited to H511;
+FB-reserved allocation is not implemented by this work.
+
+Local external-backend corrections add explicit CP1L-E/CJ2M/CJ2H identities,
+qualified `E<hex-bank>_<word>[.<bit>]` bounds, high-speed timer number/preset
+checks and multiword operand-span validation for MOVL, multiply and long
+arithmetic. A two-word operand cannot cross D32767, the small CP1L DM hole or an
+EM-bank boundary; `/L` reserves four destination words. Unknown CPUs still fail
+closed. The external regression suite passed **29 tests**. These local backend
+files remain outside the public repo because no redistribution license has been
+established. Their hashes, not source copies, are in the evidence manifest.
+
+The expanded limited Python evaluator passes **56 scenario runs / 784
+assertions** across the 28 sources. Removing the reset rung from a CP1L M copy
+fails the expected latch-reset assertion. Eight focused evaluator regressions
+cover timer units/reset, counter edges and reset dominance/independence, KEEP,
+falling edges, XOR, BCD interpretation and EM-bank access. The public suite
+passed **273 tests, 3 skipped, 24 subtests**. These are model results, not vendor
+runtime timing or physical I/O evidence.
+
+### Actual CX-Simulator attempt
+
+Installed `DbgConsole.exe` and `CxCpuMain.exe` report 2.0.1.1. Through a fresh
+owned CX-Programmer window, **Simulation → Work Online Simulator** started both
+virtual processes, but CP1L M and CJ2M CPU31 each produced:
+
+> Failed to open communications with the PLC.
+> CX-Server reported an unknown error.
+
+The editor remained Offline. No program was transferred, no runtime values were
+asserted, and the other 26 profiles were not individually attempted. Cause is
+unknown: this is not proof of a licensing issue or an incompatible CPU. The
+explicit **Exit Simulator** command and normal owned-editor close left no
+CX-Programmer/DbgConsole/CxCpuMain process from this run. No physical Work Online,
+hardware download, force, repair, service change or registration operation ran.
+Further runtime work needs vendor-local communication/component diagnostics;
+installation/repair changes require separate authorization.
+
+### Artifacts and publication boundary
+
+The [evidence manifest](../../contoh/omron/cpu-probes/extended/evidence.json) pins
+28 native CXP projects, decoded CXT references, source JSON, exact compiler logs,
+model/simulator outcomes and 28 reviewed GIFs. The CXP copies come from the
+byte-pinned accepted read-back snapshots, not later simulator/editor view-state
+saves. CXT is decoded reference text, not an exercised GUI export/import path.
+All 56 GIF frames are actual owned native-client captures, labelled before-save
+and after-reopen; they are not continuous or runtime recordings. GIFs total
+3,729,621 bytes, largest 139,449 bytes; no MP4 or vendor implementation is added.
+
+The root README links every profile. Only the verified native/profile milestone
+is checked; full instruction sets, indirect addressing, FB/interrupt/task/serial
+behavior, other electrical SKUs and physical hardware remain outside scope.
+Canonical HMI-AI/Content Studio references are intentionally unchanged.
 
 ## Primary references
 

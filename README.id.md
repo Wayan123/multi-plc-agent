@@ -18,7 +18,8 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 
 - [x] Mitsubishi GX Works2 (FX3U)
 - [x] Siemens TIA Portal V20 (S7-1200)
-- [x] Omron CX-Programmer (CP1E; [CP1H X/XA, CP2E N, CP1L M/L/L10 and CJ2M-CPU31 probes](contoh/omron/cpu-probes/); native verified with local backend corrections, hardware not tested)
+- [x] Omron CX-Programmer (CP1E; [original seven probes](contoh/omron/cpu-probes/) plus [28 extended CP1H/CP2E/CP1L/CJ2 CPU profiles](contoh/omron/cpu-probes/extended/); native verified with local backend corrections, hardware not tested)
+  - [x] CP1L M/L/L10 and CP1L-E EM/EL; CJ2M CPU11–15/31–35; CJ2H CPU64–68 with/without EIP: native LD/read-back verified.
 - [x] Omron Sysmac Studio (NX/NJ)
 - [x] CODESYS V3.5
 - [x] Schneider EcoStruxure Machine Expert - Basic (M221)
@@ -31,7 +32,7 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 
 - [ ] Mitsubishi GX Works3 (iQ-F / iQ-R): terblokir, GX Works3 crash di mesin pengembang
 - [ ] Siemens TIA Portal V21: didukung backend, belum dijalankan di sini
-- [ ] Omron: varian CP1L / CJ2 lainnya serta cakupan instruksi/runtime yang lebih luas
+- [ ] Omron: broader vendor-runtime, communication, indirect/FB/interrupt and electrical-variant coverage. CX-Simulator attempts on CP1L M and CJ2M CPU31 are blocked before transfer by a CX-Server communication error.
 - [ ] Beckhoff CX7000 / ARM and physical I/O configuration — separate from the verified TwinCAT RT x64 engineering target
 - [ ] Delta ISPSoft — target terpisah, instalasi dan verifikasi belum dikonfirmasi
 - [ ] Delta DIADesigner — DVP28SV3 (catalog, agent-created project/POU/task and native export verified; LD write/readback seam still unverified)
@@ -53,7 +54,7 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 | --- | --- | --- | --- | --- |
 | Mitsubishi | GX Works2 1.580 dan 1.635 | [Wayan123/gxworks-agent](https://github.com/Wayan123/gxworks-agent) (fork dari [Arienax/gxworks-agent](https://github.com/Arienax/gxworks-agent)) | Mengendalikan UI GX Works2: import CSV program dan komentar device | 1.580.0.1 UI Inggris, FX3U: program dan komentar masuk, Check Program "No error found" |
 | Siemens | TIA Portal V20 / V21 | [bulaofen0036-coder/TIA_Portal_Openness_MCP](https://github.com/bulaofen0036-coder/TIA_Portal_Openness_MCP) v2.7.8 | API resmi TIA Openness: LAD sebagai teks S7DCL, timer/counter sebagai SCL external source | V20, S7-1200 1212C: FB + FC + OB1 + tag masuk, compile 0 error / 0 warning |
-| Omron | CX-Programmer 9.x, CP1E / CP1H X/XA / CP2E N / CP1L M/L/L10 / CJ2M-CPU31 | [BlackUppsss/Cx-Proggrammer-MCP](https://github.com/BlackUppsss/Cx-Proggrammer-MCP); koreksi CPU lokal tidak dibundel | Mengedit `.cxt`/`.cxp`; [contoh asli dan loader MCP ber-guard](contoh/omron/) | 9.75: proyek CP1E/delapan proyek pembelajaran sebelumnya ditambah [tujuh probe CPU](contoh/omron/cpu-probes/), compile native 0 error / 0 warning; probe disimpan/dibuka ulang/di-compile ulang dan read-back MCP dari CXP tersimpan cocok setelah normalisasi; hardware/CX-Simulator belum diuji |
+| Omron | CX-Programmer 9.x, CP1E / CP1H / CP2E / CP1L / CJ2M / CJ2H | [BlackUppsss/Cx-Proggrammer-MCP](https://github.com/BlackUppsss/Cx-Proggrammer-MCP); local corrections not bundled | Edits `.cxt`/`.cxp`; [guarded MCP loader](contoh/omron/) | Original seven probes: 0 errors / 0 warnings. [28 extended profiles](contoh/omron/cpu-probes/extended/): 0 errors / 2 documented SET/RSET warnings, save/reopen/recompile and matching saved-CXP read-back. Python model: 56 scenarios / 784 assertions, not CX-Simulator. Vendor runtime blocked on two attempted profiles; hardware untested. |
 | Omron | Sysmac Studio 1.47 (NX/NJ) | [`backends/sysmac`](backends/sysmac) | Membuat XML IEC 61131-10, mengimpornya lewat Tools > IEC 61131-10 XML > Import dengan UI Automation, build, lalu membaca balik ladder yang tersimpan | 1.47.0.64008, NX1P2-1040DT: 6 rung masuk (program baru dan pengganti), build 0 error / 0 warning, read-back cocok |
 | CODESYS | CODESYS V3.5 SP21 | [`backends/codesys`](backends/codesys) | ScriptEngine resmi tanpa jendela (`--noUI --runscript`): proyek baru, import LD PLCopen XML, build, ekspor balik | 3.5.21.0, Control Win V3 x64: 6 rung, "Compile complete -- 0 errors, 0 warnings", logika hasil ekspor cocok |
 | Schneider | EcoStruxure Machine Expert - Basic 1.3 (M221) | [`backends/schneider`](backends/schneider) | Menulis rung sebagai IL ke proyek XML `.smbp`, lalu compile di software lewat UI Automation (konversi IL → LD oleh software, opsional) | 1.3.0.215, TM221M16R: 6 rung, status "No error", read-back cocok |
@@ -151,7 +152,7 @@ Untuk membuka tool yang ditahan di satu backend, tambahkan `"allow": ["NamaTool"
 
 - **GX Works2.** Compile native dan sesi live ST/FBD tetap butuh 1.635.0.1. Di 1.580 hanya import/ekspor CSV ladder yang aktif. Simpan proyek di GX Works2 sendiri, karena tool tidak menyimpan proyek tanpa nama. Dukungan 1.580 ada di fork; upstream fokus ke pengeditan file `.gxw` langsung ([Arienax/gxworks-agent#11](https://github.com/Arienax/gxworks-agent/pull/11)).
 - **TIA Portal.** Masukkan user Windows Anda ke grup `Siemens TIA Openness` sendiri, lalu login ulang sebelum pertama kali dijalankan. Kalau tidak, server mencoba lewat UAC dan berhenti jika gagal. TIA Portal menanyakan izin Openness setiap kali terhubung, kecuali Anda memilih "Yes to all".
-- **CX-Programmer.** Backend mengedit satu file proyek yang ditentukan `--project`. Tutup proyek di CX-Programmer sebelum agen commit. Jika sedang terbuka, tutup **tanpa menyimpan** lalu buka lagi. Backend ditulis untuk CP1E; pemeriksaan alamat dan instruksinya belum mencakup CP1L, CP1H, CJ, atau CS.
+- **CX-Programmer.** The backend edits the project selected by `--project`; close it before MCP writes and reopen the saved result. The upstream backend began with CP1E. Extended CP1H/CP2E/CP1L/CJ2 probes require the documented local CPU, EM-bank and multiword-span corrections; their implementation is not bundled without a redistribution license. This is not full instruction or CS-series coverage.
 - **Sysmac Studio.** Backend menjalankan Sysmac dengan `-elevate`, supaya Sysmac tetap di sesi user biasa dan bisa diotomasi (kalau dibuka biasa, Sysmac memulai ulang dirinya sebagai Administrator dan tidak bisa diotomasi lagi). Program ditulis ke proyek yang sedang terbuka, atau dibuatkan proyek NX1P2 jika belum ada. Read-back membaca listing ladder yang disimpan Sysmac (diamati di 1.47). Mapping I/O ke variabel dilakukan sendiri. Sekitar 1 menit per penulisan.
 - **CODESYS.** CODESYS dijalankan tanpa jendela dengan profile yang terpasang (`--profile`, default `CODESYS V3.5 SP21`). Setiap penulisan membuat `.project` baru (file lama hanya diganti dengan `overwrite=true`, dengan cadangan `.bak`). Variabel berupa variabel IEC bernama, opsional dengan alamat `%IX`/`%QX`. Sekitar 30 detik per penulisan. CODESYS 3.5 SP22+ juga punya add-on MCP Server resmi berlisensi; backend ini tidak membutuhkannya.
 - **Machine Expert - Basic.** Mengganti semua rung di POU pertama file `.smbp`. Template bawaan hanya TM221M16R; untuk M221 lain, simpan proyek kosong dari software lalu berikan path-nya. `compile` sekitar 1 menit (2,5 menit dengan `to_ladder`).
