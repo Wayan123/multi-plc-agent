@@ -6,6 +6,10 @@
 
 [Six pilot lamps on a CP2E-E20DR-A](cp2e-e20dr-a-six-lamps/) includes an original CXP, source ladder, and a webcam clip of three physical cycles. The operator downloaded the program in CX-Programmer, outside MCP.
 
+## Five-pass variant
+
+[Six-lamp ping-pong on a CP2E-E20DR-A](cp2e-e20dr-a-six-lamps-ping-pong/) is a separate CXP that makes five round trips and stops. Its verification receipt distinguishes offline checks from the bench test.
+
 ## Numbered training cases
 
 | Example | Topic |

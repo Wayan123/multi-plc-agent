@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "cp2e-e20dr-a-six-lamps-ping-pong",
+  "model": "CP2E-E20DR-A",
+  "device": "CP2E",
+  "cpu": "E",
+  "timer_counter_mode": "bcd",
+  "sections": [
+    {
+      "name": "Six_Lamp_Ping_Pong",
+      "rungs": [
+        {"comment": "Sample timer completion before resetting the timer later in this scan.", "instructions": ["LD T0000", "ANDNOT A200.11", "OUT W2.00"]},
+        {"comment": "Copy the old one-hot phase bits so updating a phase cannot advance another this scan.", "instructions": ["LDNOT A200.11", "MOV(021) W0 W1"]},
+        {"comment": "Count completed returns on the 9-to-0 transition; reset on the first scan.", "instructions": ["LD W2.00", "AND W1.09", "LD A200.11", "CNT 0001 #0005"]},
+        {"comment": "Initialize at lamp 01, hold until the tick, or return from phase 9.", "instructions": ["LD W1.00", "ANDNOT W2.00", "LD W1.09", "AND W2.00", "ORLD", "OR A200.11", "OUT W0.00"]},
+        {"comment": "Depart lamp 01 only if fewer than five returns have completed.", "instructions": ["LD W1.01", "ANDNOT W2.00", "LD W1.00", "AND W2.00", "ANDNOT C0001", "ORLD", "ANDNOT A200.11", "OUT W0.01"]},
+        {"comment": "Forward: lamp 03.", "instructions": ["LD W1.02", "ANDNOT W2.00", "LD W1.01", "AND W2.00", "ORLD", "ANDNOT A200.11", "OUT W0.02"]},
+        {"comment": "Forward: lamp 04.", "instructions": ["LD W1.03", "ANDNOT W2.00", "LD W1.02", "AND W2.00", "ORLD", "ANDNOT A200.11", "OUT W0.03"]},
+        {"comment": "Forward: lamp 05.", "instructions": ["LD W1.04", "ANDNOT W2.00", "LD W1.03", "AND W2.00", "ORLD", "ANDNOT A200.11", "OUT W0.04"]},
+        {"comment": "Far endpoint: lamp 06.", "instructions": ["LD W1.05", "ANDNOT W2.00", "LD W1.04", "AND W2.00", "ORLD", "ANDNOT A200.11", "OUT W0.05"]},
+        {"comment": "Reverse: lamp 05 immediately follows lamp 06.", "instructions": ["LD W1.06", "ANDNOT W2.00", "LD W1.05", "AND W2.00", "ORLD", "ANDNOT A200.11", "OUT W0.06"]},
+        {"comment": "Reverse: lamp 04.", "instructions": ["LD W1.07", "ANDNOT W2.00", "LD W1.06", "AND W2.00", "ORLD", "ANDNOT A200.11", "OUT W0.07"]},
+        {"comment": "Reverse: lamp 03.", "instructions": ["LD W1.08", "ANDNOT W2.00", "LD W1.07", "AND W2.00", "ORLD", "ANDNOT A200.11", "OUT W0.08"]},
+        {"comment": "Reverse: lamp 02.", "instructions": ["LD W1.09", "ANDNOT W2.00", "LD W1.08", "AND W2.00", "ORLD", "ANDNOT A200.11", "OUT W0.09"]},
+        {"comment": "One-second BCD dwell. Reset on each tick and stay reset when no phase is active.", "instructions": ["LD W0.00", "OR W0.01", "OR W0.02", "OR W0.03", "OR W0.04", "OR W0.05", "OR W0.06", "OR W0.07", "OR W0.08", "OR W0.09", "ANDNOT A200.11", "ANDNOT W2.00", "TIM 0000 #0010"]},
+        {"comment": "Lamp 01 stays off during initialization.", "instructions": ["LD W0.00", "ANDNOT A200.11", "OUT 100.00"]},
+        {"comment": "Lamp 02 on the forward and reverse paths.", "instructions": ["LD W0.01", "OR W0.09", "OUT 100.01"]},
+        {"comment": "Lamp 03 on the forward and reverse paths.", "instructions": ["LD W0.02", "OR W0.08", "OUT 100.02"]},
+        {"comment": "Lamp 04 on the forward and reverse paths.", "instructions": ["LD W0.03", "OR W0.07", "OUT 100.03"]},
+        {"comment": "Lamp 05 on the forward and reverse paths.", "instructions": ["LD W0.04", "OR W0.06", "OUT 100.04"]},
+        {"comment": "Lamp 06 only at the far endpoint.", "instructions": ["LD W0.05", "OUT 100.05"]}
+      ]
+    }
+  ]
+}
