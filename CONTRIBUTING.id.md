@@ -49,7 +49,7 @@ Backend adalah server MCP stdio di `backends/<vendor>/<vendor>_mcp/`. Ikuti bent
 ## Pemeriksaan sebelum PR
 
 ```
-py -3 -m pytest tests backends -q
+py -3 -m pytest tests backends tools -q
 ```
 
 Tambahkan hanya test yang bisa menangkap bug nyata. Satu topik per PR.

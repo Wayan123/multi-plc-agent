@@ -151,6 +151,8 @@ Minta agen memanggil `list_plc_backends` lebih dulu. Tool ini mengembalikan stat
 
 Untuk membuka tool yang ditahan di satu backend, tambahkan `"allow": ["NamaTool"]`. Untuk menahan tool lain, pakai `"deny"`.
 
+Download ke PLC Omron fisik memakai tool Windows terpisah yang harus diaktifkan sendiri, [`tools/omron-cx-transfer`](tools/omron-cx-transfer/), di luar router. Tool ini hanya mentransfer Program(s) setelah CPU dan hash proyek dicek, lalu membandingkan hasilnya dengan PLC. Jangan memakai keyboard, mouse, atau CX-Programmer di PC tersebut selama proses berjalan. Prosedur: [skill `omron-cx-transfer`](skills/omron-cx-transfer/SKILL.md).
+
 ## Catatan per backend
 
 - **GX Works2.** Compile native dan sesi live ST/FBD tetap butuh 1.635.0.1. Di 1.580 hanya import/ekspor CSV ladder yang aktif. Simpan proyek di GX Works2 sendiri, karena tool tidak menyimpan proyek tanpa nama. Dukungan 1.580 ada di fork; upstream fokus ke pengeditan file `.gxw` langsung ([Arienax/gxworks-agent#11](https://github.com/Arienax/gxworks-agent/pull/11)).
@@ -173,7 +175,7 @@ Program ladder hasil AI adalah draf. Review dan uji di simulator (GX Simulator2,
 
 ```powershell
 py -3 -m pip install pytest
-py -3 -m pytest tests backends -q
+py -3 -m pytest tests backends tools -q
 ```
 
 Test router menjalankan backend stdio tiruan. Test backend memeriksa format file, validasi, pembuatan kode, dan perbandingan read-back. Tidak ada yang membutuhkan software PLC.

@@ -343,6 +343,8 @@ Ask the agent to call `list_plc_backends` first. It returns each backend's statu
 
 To expose a withheld tool on one backend, add `"allow": ["ToolName"]` to it. To withhold more tools, use `"deny"`.
 
+Downloading to a physical Omron PLC is a separate opt-in Windows tool, [`tools/omron-cx-transfer`](tools/omron-cx-transfer/), outside the router. It transfers Program(s) only after a CPU and project-hash check, then compares with the PLC. Don't use the keyboard, mouse or CX-Programmer on that PC while it runs. Procedure: [`omron-cx-transfer` skill](skills/omron-cx-transfer/SKILL.md).
+
 ## Per-backend notes
 
 - **GX Works2.** Native compile and live ST/FBD sessions still require 1.635.0.1. On 1.580, only Ladder CSV import and export are enabled. Save the project in GX Works2 yourself, because the tool won't save an unnamed project. The 1.580 support lives in the fork; upstream focuses on editing `.gxw` files directly ([Arienax/gxworks-agent#11](https://github.com/Arienax/gxworks-agent/pull/11)).
@@ -365,7 +367,7 @@ Generated ladder logic is a draft. Review it and test it in a simulator (GX Simu
 
 ```powershell
 py -3 -m pip install pytest
-py -3 -m pytest tests backends -q
+py -3 -m pytest tests backends tools -q
 ```
 
 The router tests start fake stdio backends. The backend tests check file formats, validation, code generation and read-back comparison. None of them need PLC software. Set `OUTSEAL_SAMPLES` to a folder of Outseal Studio `.plc` files to round-trip them too.
