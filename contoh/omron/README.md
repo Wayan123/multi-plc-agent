@@ -1,5 +1,7 @@
 # Seven Omron examples: LD through multi-plc-agent
 
+[Omron examples in English](../../examples/omron/README.md) · [Contoh Omron dalam bahasa Indonesia](../../examples/omron/README.id.md)
+
 Original learning examples in English. The LD source is CX-Programmer mnemonic in JSON, not a program to be executed on this machine. The `mcp/` folders contain **CXT/CXP projects actually written through the Omron MCP backend**, read back identically, and then compiled by CX-Programmer 9.75.
 
 | Example | Model | Material | Native compile |

@@ -1,5 +1,7 @@
 # PLC teaching examples
 
+[Examples in English](../examples/README.md) · [Contoh dalam bahasa Indonesia](../examples/README.id.md)
+
 These are original examples authored through the existing PLC MCP backends. The checked entries below have actual vendor compilation and saved native readback evidence. **Checked does not mean simulated, commissioned, safety-certified or tested on a physical PLC.** Each example carries English instructions, a read-only signal map and source/evidence SHA-256 pins.
 
 The user-approved scope is capability-adapted: do not invent four AI/two AO, fourteen physical outputs, a second CPU model or a working Modbus driver to fill a table. Empty/unchecked cells are deliberate, not hidden implementations.
