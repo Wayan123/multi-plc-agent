@@ -1,6 +1,6 @@
 # multi-plc-agent
 
-*Bahasa Indonesia: [README.id.md](README.id.md)*
+**English** · [Bahasa Indonesia](README.id.md)
 
 
 One MCP server that lets an AI agent write ladder logic in many PLC engineering tools: Mitsubishi GX Works2, Siemens TIA Portal, Omron CX-Programmer and Sysmac Studio, CODESYS, Schneider Machine Expert - Basic, Delta WPLSoft, Beckhoff TwinCAT, Outseal Studio and Haiwell Happy.
@@ -19,7 +19,7 @@ A box is checked only after the tool was run on real software: program written, 
 
 - [x] Mitsubishi GX Works2 (FX3U)
 - [x] Siemens TIA Portal V20 (S7-1200)
-- [x] Omron CX-Programmer (CP1E; [original seven CPU probes](contoh/omron/cpu-probes/) and [28 extended CP1H/CP2E/CP1L/CJ2 profiles](contoh/omron/cpu-probes/extended/); native verified with local backend corrections; [one separate CP2E-E20DR-A bench example](contoh/omron/cp2e-e20dr-a-six-lamps/) tested on hardware)
+- [x] Omron CX-Programmer (CP1E; [original seven CPU probes](contoh/omron/cpu-probes/) and [28 extended CP1H/CP2E/CP1L/CJ2 profiles](contoh/omron/cpu-probes/extended/); native verified with local backend corrections; [one separate CP2E-E20DR-A bench example](examples/omron/cp2e-e20dr-a-six-lamps/) tested on hardware)
   - [x] CP1L M/L/L10 and CP1L-E EM/EL; CJ2M CPU11–15/31–35; CJ2H CPU64–68 with/without EIP: extended LD, native compile and persisted MCP read-back.
 - [x] Omron Sysmac Studio (NX/NJ)
 - [x] CODESYS V3.5
@@ -55,7 +55,7 @@ A box is checked only after the tool was run on real software: program written, 
 | --- | --- | --- | --- | --- |
 | Mitsubishi | GX Works2 1.580 and 1.635 | [Wayan123/gxworks-agent](https://github.com/Wayan123/gxworks-agent) (fork of [Arienax/gxworks-agent](https://github.com/Arienax/gxworks-agent)) | Drives the GX Works2 UI: CSV import of the program and device comments | 1.580.0.1 English UI, FX3U: program and comments imported, Check Program "No error found" |
 | Siemens | TIA Portal V20 / V21 | [bulaofen0036-coder/TIA_Portal_Openness_MCP](https://github.com/bulaofen0036-coder/TIA_Portal_Openness_MCP) v2.7.8 | Official TIA Openness API: LAD as S7DCL text, timers/counters as SCL external source | V20, S7-1200 1212C: FB + FC + OB1 + tags imported, compile 0 errors / 0 warnings |
-| Omron | CX-Programmer 9.x, CP1E / CP1H / CP2E / CP1L / CJ2M / CJ2H | [BlackUppsss/Cx-Proggrammer-MCP](https://github.com/BlackUppsss/Cx-Proggrammer-MCP); local CPU corrections not bundled | Edits `.cxt`/`.cxp`; [original examples and guarded MCP loader](contoh/omron/) | 9.75: original seven CPU probes retain 0 errors / 0 warnings. [28 extended profiles](contoh/omron/cpu-probes/extended/) each compile with 0 errors / 2 documented SET/RSET warnings, save/reopen/recompile and matching saved-CXP MCP read-back. Their Python model checks are not a vendor simulator, and CX-Simulator was blocked on two attempted profiles. A [separate CP2E-E20DR-A bench example](contoh/omron/cp2e-e20dr-a-six-lamps/) passed program comparison and three physical lamp cycles; transfer was outside MCP. |
+| Omron | CX-Programmer 9.x, CP1E / CP1H / CP2E / CP1L / CJ2M / CJ2H | [BlackUppsss/Cx-Proggrammer-MCP](https://github.com/BlackUppsss/Cx-Proggrammer-MCP); local CPU corrections not bundled | Edits `.cxt`/`.cxp`; [original examples and guarded MCP loader](contoh/omron/) | 9.75: original seven CPU probes retain 0 errors / 0 warnings. [28 extended profiles](contoh/omron/cpu-probes/extended/) each compile with 0 errors / 2 documented SET/RSET warnings, save/reopen/recompile and matching saved-CXP MCP read-back. Their Python model checks are not a vendor simulator, and CX-Simulator was blocked on two attempted profiles. A [separate CP2E-E20DR-A bench example](examples/omron/cp2e-e20dr-a-six-lamps/) passed program comparison and three physical lamp cycles; transfer was outside MCP. |
 | Omron | Sysmac Studio 1.47 (NX/NJ) | [`backends/sysmac`](backends/sysmac) | Generates IEC 61131-10 XML, imports it with Tools > IEC 61131-10 XML > Import through UI Automation, builds, reads the stored ladder back | 1.47.0.64008, NX1P2-1040DT: 6 rungs imported (new and replaced program), build 0 errors / 0 warnings, read-back matches |
 | CODESYS | CODESYS V3.5 SP21 | [`backends/codesys`](backends/codesys) | Official ScriptEngine, headless (`--noUI --runscript`): new project, PLCopen XML LD import, build, export back | 3.5.21.0, Control Win V3 x64: 6 rungs, "Compile complete -- 0 errors, 0 warnings", exported logic matches |
 | Schneider | EcoStruxure Machine Expert - Basic 1.3 (M221) | [`backends/schneider`](backends/schneider) | Writes the rungs as IL into the `.smbp` XML project, then compiles in the tool through UI Automation (optional IL → LD conversion by the tool) | 1.3.0.215, TM221M16R: 6 rungs, status "No error", read-back matches |
@@ -71,13 +71,13 @@ A box is checked only after the tool was run on real software: program written, 
 
 Choose a vendor: [Omron](#omron-examples) · [Siemens](#siemens-examples) · [Outseal](#outseal-examples) · [Haiwell](#haiwell-examples) · [Delta](#delta-examples) · [Schneider](#schneider-examples) · [CODESYS](#codesys-examples) · [Beckhoff](#beckhoff-examples).
 
-Every available example is linked below. The [full capability catalog](contoh/README.md) also lists unavailable and planned combinations, which remain unchecked rather than being presented as ready examples.
+Browse the [examples catalog](examples/) or its [Indonesian edition](examples/README.id.md). The [full capability matrix](contoh/README.md) also lists combinations that are unavailable or planned.
 
 These are educational examples. Native compilation, saved readback and offline scenarios do **not** establish vendor-simulator behavior, physical operation or functional safety. Read each example's evidence and limitations before use; fourteen traffic-lamp commands do not automatically mean fourteen physical output terminals.
 
 ### Omron examples
 
-The [Omron examples guide](contoh/omron/) contains source instructions, CX-Programmer projects, setup details, and reproducible checks:
+The [Omron examples guide](examples/omron/) links the source instructions, CX-Programmer projects, setup details, and reproducible checks:
 
 | Example | PLC | Topic |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ The [Omron examples guide](contoh/omron/) contains source instructions, CX-Progr
 | [05 — XY-MD02 Modbus](contoh/omron/05-cp1h-xy-md02/) | CP1H-X40DT-D and CP1H-XA40DT-D | Sensor reads, errors and stale data |
 | [06 — XY-MD02 Modbus](contoh/omron/06-cp2e-n30dt-d-xy-md02/) | CP2E-N30DT-D | Sensor communication |
 | [07 — Traffic light](contoh/omron/07-cp1h-x40dt-d-traffic-light/) | CP1H-X40DT-D | Four approaches and a pedestrian phase |
-| [Six pilot lamps — physical bench test](contoh/omron/cp2e-e20dr-a-six-lamps/) | CP2E-E20DR-A | Six 24 VDC lamps, one startup sequence, three real cycles on video |
+| [Six pilot lamps: physical bench test](examples/omron/cp2e-e20dr-a-six-lamps/) | CP2E-E20DR-A | Six 24 VDC lamps, one startup sequence, three real cycles on video |
 
 #### Omron CPU instruction probes
 
