@@ -20,7 +20,7 @@ The in-repo backends under `backends/` keep their own `__version__`. Bump it whe
 
 1. Move the entries under **Unreleased** in `CHANGELOG.md` to a new `## [x.y.z] - YYYY-MM-DD` section and add its compare link at the bottom.
 2. Set `__version__` to the same `x.y.z`. The test suite fails if `CHANGELOG.md` has no section for the current version.
-3. Run the tests on Windows (`python -m pytest tests backends -q`) and `multi-plc-agent --config config.json --check` with every backend you have installed. In the PR, list the backends that you checked against real vendor software.
+3. Run the tests on Windows (`python -m pytest tests backends tools -q`) and `multi-plc-agent --config config.json --check` with every backend you have installed. In the PR, list the backends that you checked against real vendor software.
 4. Merge, then tag the merge commit and push the tag:
 
    ```powershell

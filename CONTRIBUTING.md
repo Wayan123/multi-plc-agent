@@ -50,7 +50,7 @@ A backend is a stdio MCP server under `backends/<vendor>/<vendor>_mcp/`. Copy th
 ## Checks before a PR
 
 ```
-py -3 -m pytest tests backends -q
+py -3 -m pytest tests backends tools -q
 ```
 
 Add only tests that would catch a real bug. One topic per PR. Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for any change a user would notice.

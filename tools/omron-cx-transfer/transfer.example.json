@@ -1,0 +1,13 @@
+{
+  "project": "C:\\Users\\you\\PLC\\CP2E_Six_Lamps.cxp",
+  "sha256": "c96a8dc2cf6a92ee573ca3a639be3b722ee43349e6ddffccc050c43fa4cd1036",
+  "project_tree_name": "OmronTeachingExample",
+  "plc_name": "ExamplePLC",
+  "cpu": "CP2E E",
+  "connection": "USB",
+  "include": "program-only",
+  "after_download": "run",
+  "allow_download": false,
+  "allow_mode_change": false,
+  "input_idle_seconds": 3
+}
