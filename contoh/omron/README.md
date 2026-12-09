@@ -14,6 +14,10 @@ Original learning examples in English. The LD source is CX-Programmer mnemonic i
 
 **Seven cases, eight programs**, because case 05 must test X and XA separately. CP2E-N30DT-D maps to editor device `CP2E-N`, CPU `N`; 30 is a product specification, not an editor CPU name. The compiler verifies the CPU family profile, not the order code of a physical PLC.
 
+## Physical bench example
+
+The [CP2E-E20DR-A six-pilot-lamp example](cp2e-e20dr-a-six-lamps/) provides a ready CXP, source, and a webcam clip of three real cycles. The operator downloaded it in CX-Programmer, separate from MCP. This case is not part of the seven numbered teaching cases or their HMI/Content Studio manifests.
+
 ## Files in each example
 
 - `README.md`: configuration, rung sequence, conceptual wiring, addresses, evidence limits, sources.
@@ -96,7 +100,7 @@ Manifest pins, file changes, sources, models, signals and access permissions are
 
 ## Limits before commissioning
 
-- **Not yet tested on a physical PLC or CX-Simulator.** Do not download to an operational machine. E-stop/guard/overload must use an appropriate hardware safety design.
+- **The seven numbered teaching cases have not been tested on a physical PLC or CX-Simulator.** The separate six-lamp bench result applies only to that trainer. Do not download these examples to an operational machine. E-stop/guard/overload must use an appropriate hardware safety design.
 - CP1H X has no built-in process analog I/O; XA has 4 AI/2 AO. PLC Setup, voltage/current switches, wiring and required restarts have not been applied to hardware.
 - In 4–20 mA mode, raw 0 means 4 mA, not 0 mA. The program writes raw 0 when invalid; that **does not guarantee a 0 mA electrical output or fail-safe operation**.
 - Modbus requires a suitable RS485 board and an actual sensor. The CP1H manual has an A640/A641 contradiction for port 1; the example selects the detailed D32200/A641 table and calls for hardware confirmation, rather than hiding the conflict.

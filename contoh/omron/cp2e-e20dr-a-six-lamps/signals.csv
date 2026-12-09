@@ -1,0 +1,7 @@
+signal,address,type,unit,hmi_access,description
+lamp_01,100.00,BOOL,bool,read,Pilot lamp 01 output command; not electrical feedback.
+lamp_02,100.01,BOOL,bool,read,Pilot lamp 02 output command; not electrical feedback.
+lamp_03,100.02,BOOL,bool,read,Pilot lamp 03 output command; not electrical feedback.
+lamp_04,100.03,BOOL,bool,read,Pilot lamp 04 output command; not electrical feedback.
+lamp_05,100.04,BOOL,bool,read,Pilot lamp 05 output command; not electrical feedback.
+lamp_06,100.05,BOOL,bool,read,Pilot lamp 06 output command; not electrical feedback.

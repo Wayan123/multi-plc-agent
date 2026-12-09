@@ -18,7 +18,7 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 
 - [x] Mitsubishi GX Works2 (FX3U)
 - [x] Siemens TIA Portal V20 (S7-1200)
-- [x] Omron CX-Programmer (CP1E; [original seven probes](contoh/omron/cpu-probes/) plus [28 extended CP1H/CP2E/CP1L/CJ2 CPU profiles](contoh/omron/cpu-probes/extended/); native verified with local backend corrections, hardware not tested)
+- [x] Omron CX-Programmer (CP1E; [tujuh probe awal](contoh/omron/cpu-probes/) dan [28 profil CP1H/CP2E/CP1L/CJ2 tambahan](contoh/omron/cpu-probes/extended/) diverifikasi di editor dengan koreksi backend lokal; [contoh terpisah CP2E-E20DR-A](contoh/omron/cp2e-e20dr-a-six-lamps/) diuji pada trainer fisik dan menyertakan video)
   - [x] CP1L M/L/L10 and CP1L-E EM/EL; CJ2M CPU11–15/31–35; CJ2H CPU64–68 with/without EIP: native LD/read-back verified.
 - [x] Omron Sysmac Studio (NX/NJ)
 - [x] CODESYS V3.5
