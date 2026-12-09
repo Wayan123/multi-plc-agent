@@ -6,6 +6,10 @@
 
 [Enam lampu indikator pada CP2E-E20DR-A](cp2e-e20dr-a-six-lamps/README.id.md) menyertakan proyek CXP asli, sumber ladder, dan rekaman webcam tiga siklus fisik. Operator mengunduh program melalui CX-Programmer, bukan melalui MCP.
 
+## Varian lima putaran
+
+[Enam lampu bolak-balik pada CP2E-E20DR-A](cp2e-e20dr-a-six-lamps-ping-pong/README.id.md) adalah proyek CXP terpisah yang berjalan lima kali bolak-balik lalu berhenti. Catatan verifikasinya membedakan pemeriksaan offline dari uji trainer.
+
 ## Contoh latihan bernomor
 
 Panduan lengkap untuk contoh bernomor tersedia dalam bahasa Inggris.

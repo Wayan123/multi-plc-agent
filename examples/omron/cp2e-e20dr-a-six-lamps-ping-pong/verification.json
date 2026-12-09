@@ -1,0 +1,60 @@
+{
+  "model": "CP2E-E20DR-A",
+  "cpu_profile": [
+    "CP2E",
+    "E"
+  ],
+  "sha256": {
+    "program.json": "9c6c20bee48e99c66b55a4ae508de49e7dd98eb062bf127d5fbc0ca3cfb3d544",
+    "CP2E_Six_Lamps_Ping_Pong.cxp": "511a1bb5df5d57a8ddb50d44fb43e82be4919605a649598eb18f75fa056e246a"
+  },
+  "offline_mcp": {
+    "transport": "multi-plc-agent stdio router",
+    "write": "passed",
+    "saved_cxp_readback": "match via independent read-only MCP session",
+    "rungs": 20,
+    "instructions": 110
+  },
+  "compiler": {
+    "software": "CX-Programmer 9.75 (9.7.5.6)",
+    "program_check_unit_version": "1.0",
+    "initial": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "after_reopen": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "python_scan_model": {
+    "scan_step_ms": 100,
+    "cases": [
+      "five round trips then stays off",
+      "restart mid-cycle and after completion"
+    ]
+  },
+  "cx_simulator": "not run",
+  "physical_plc": {
+    "status": "bench sequence observed",
+    "connection": "USB",
+    "actual_editor_cpu_profile": "CP2E E",
+    "backup_compare": "Program(s) match before transfer",
+    "dry_run": "Program(s)-only options verified then cancelled",
+    "program_downloads": 1,
+    "include_states": [true, false, false, false, false],
+    "program_compare_after_transfer": "Compare successful in PROGRAM",
+    "program_compare_after_video": "Compare successful in RUN",
+    "final_observed_mode": "RUN",
+    "mode_observation": "Runner blocked its first RUN attempt before sending a mode command due to recent desktop input. A later connection found the trainer already in RUN; the runner did not send RUN.",
+    "webcam": {
+      "initial_off": true,
+      "forward_passes": 5,
+      "reverse_passes": 5,
+      "lit_steps": 51,
+      "endpoints_repeated": false,
+      "final_off": true,
+      "review": "Frame-based sequence check and review of one representative frame per step; no precision timing or relay-overlap measurement."
+    }
+  }
+}
