@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "cp2e-e20dr-a-six-pilot-lamps",
+  "model": "CP2E-E20DR-A",
+  "device": "CP2E",
+  "cpu": "E",
+  "timer_counter_mode": "bcd",
+  "sections": [
+    {
+      "name": "Six_Lamp_Sequence",
+      "rungs": [
+        {"comment": "End timer for lamp 06. Timers run in reverse order so the next timer starts on the following scan.", "instructions": ["LD T0004", "ANDNOT A200.11", "TIM 0005 #0010"]},
+        {"comment": "End timer for lamp 05.", "instructions": ["LD T0003", "ANDNOT A200.11", "TIM 0004 #0010"]},
+        {"comment": "End timer for lamp 04.", "instructions": ["LD T0002", "ANDNOT A200.11", "TIM 0003 #0010"]},
+        {"comment": "End timer for lamp 03.", "instructions": ["LD T0001", "ANDNOT A200.11", "TIM 0002 #0010"]},
+        {"comment": "End timer for lamp 02.", "instructions": ["LD T0000", "ANDNOT A200.11", "TIM 0001 #0010"]},
+        {"comment": "Start the one-shot sequence after the initialization scan. BCD 0010 is nominally one second.", "instructions": ["LDNOT A200.11", "TIM 0000 #0010"]},
+        {"comment": "Pilot lamp 01. Suppress on the initialization scan.", "instructions": ["LDNOT A200.11", "ANDNOT T0000", "OUT 100.00"]},
+        {"comment": "Pilot lamp 02.", "instructions": ["LD T0000", "ANDNOT T0001", "OUT 100.01"]},
+        {"comment": "Pilot lamp 03.", "instructions": ["LD T0001", "ANDNOT T0002", "OUT 100.02"]},
+        {"comment": "Pilot lamp 04.", "instructions": ["LD T0002", "ANDNOT T0003", "OUT 100.03"]},
+        {"comment": "Pilot lamp 05.", "instructions": ["LD T0003", "ANDNOT T0004", "OUT 100.04"]},
+        {"comment": "Pilot lamp 06. Completion leaves all six coils off until a new first cycle.", "instructions": ["LD T0004", "ANDNOT T0005", "OUT 100.05"]}
+      ]
+    }
+  ]
+}

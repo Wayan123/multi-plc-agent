@@ -1,0 +1,97 @@
+{
+  "model": "CP2E-E20DR-A",
+  "editor_cpu_profile": [
+    "CP2E",
+    "E"
+  ],
+  "sha256": {
+    "program.json": "43b523493e6aea06aa36b570d8464e9a06a509c6829a5db2391f3b2b0eea42f8",
+    "program.il": "2750ade134ef354460b2c152b006c6684c10c5a07f79dfc590fecccbc589fc22",
+    "signals.csv": "f542139bececd9b3fcc1e4cc8a7e2abb3d0e774e4ab29da17d5a147cd904d77a",
+    "mcp/CP2E_Six_Lamps.cxp": "c96a8dc2cf6a92ee573ca3a639be3b722ee43349e6ddffccc050c43fa4cd1036",
+    "mcp/CP2E_Six_Lamps.readback.il": "4bcf057384a862580e33edc9eece81f46be06e22b871a9b63dde7651a02b19a8",
+    "media/cp2e-six-lamps.gif": "980f9da3fa9c5ee8c4c77c369c94b79ec5b86e6ca8bfae6c4870c5c675af2537"
+  },
+  "offline_mcp": {
+    "transport": "multi-plc-agent stdio router",
+    "tools": [
+      "omron_add_section",
+      "omron_insert_rung",
+      "omron_validate_project",
+      "omron_commit_project",
+      "omron_list_rungs"
+    ],
+    "local_external_cpu_correction_required": true,
+    "independent_saved_cxp_readback": true,
+    "rungs": 12,
+    "instructions": 35,
+    "normalization": [
+      "first-cycle alias P_First_Cycle = A200.11",
+      "decimal timer zero-padding",
+      "editor-only empty rungs excluded"
+    ]
+  },
+  "compiler": {
+    "software": "CX-Programmer 9.75 (9.7.5.6)",
+    "program_check_unit_version": "1.0",
+    "runs": [
+      {
+        "stage": "initial",
+        "errors": 0,
+        "warnings": 0
+      },
+      {
+        "stage": "after save and reopen",
+        "errors": 0,
+        "warnings": 0
+      }
+    ]
+  },
+  "python_model": {
+    "scan_step_ms": 100,
+    "scans_passed": 81
+  },
+  "cx_simulator": "not run",
+  "physical_plc": {
+    "fixture": "isolated training panel with six 24 VDC pilot lamps",
+    "program_transfer": "operator via CX-Programmer, separate from MCP",
+    "comparison": "Compare successful",
+    "comparison_scope": "Program(s) only",
+    "cycle_trigger": "PROGRAM to RUN",
+    "cycles_observed": 3,
+    "lamp_order_observed_each_cycle": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "all_lamps_off_at_end_of_each_cycle": true,
+    "download_during_three_cycles": false,
+    "final_plc_mode": "RUN"
+  },
+  "video": {
+    "source": "webcam on the physical trainer",
+    "editing": "crop to lamp bank; remove waits between cycles; no timing claims",
+    "source_intervals_seconds": [
+      [
+        13,
+        22
+      ],
+      [
+        40.5,
+        49.5
+      ],
+      [
+        63,
+        72
+      ]
+    ],
+    "duration_seconds": 27,
+    "width": 172,
+    "height": 330,
+    "frames": 216,
+    "audio": false
+  }
+}
