@@ -1,0 +1,27 @@
+{
+  "method": "hwb",
+  "aliases": {"X0": "Request", "M0": "Enabled", "Y0": "Ready"},
+  "rungs": [
+    {"comment": "Enable on either path", "elements": [
+      {"branch": [
+        [{"kind": "NO", "args": ["X0"]}, {"kind": "NO", "args": ["X1"]}],
+        [{"kind": "NO", "args": ["X2"]}, {"branch": [
+          [{"kind": "NO", "args": ["X3"]}], [{"kind": "NC", "args": ["X4"]}]
+        ]}]
+      ]},
+      {"kind": "OUT", "args": ["M0"]}
+    ]},
+    {"comment": "100 ms", "elements": [
+      {"kind": "NO", "args": ["M0"]}, {"kind": "TON", "time_base": "10ms", "args": ["T0", 10]}
+    ]},
+    {"comment": "One second", "elements": [
+      {"kind": "NO", "args": ["T0"]}, {"kind": "TON", "time_base": "100ms", "args": ["T1", 10]}
+    ]},
+    {"comment": "Two seconds", "elements": [
+      {"kind": "NO", "args": ["T1"]}, {"kind": "TON", "args": ["T2", 2]}
+    ]},
+    {"comment": "Ready lamp", "elements": [
+      {"kind": "NO", "args": ["T2"]}, {"kind": "OUT", "args": ["Y0"]}
+    ]}
+  ]
+}

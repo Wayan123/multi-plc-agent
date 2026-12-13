@@ -4,15 +4,14 @@ Run with Windows Python that has pywinauto and pywin32; prints one JSON object.
 
     python haiwell_gui.py <job.json>
 
-Job: {"op": "write" | "compile" | "export_il", "path": "<project.gpc>",
+Job: {"op": "write" | "compile" | "export_il" | "import" | "verify", "path": "<project.gpc>",
       "steps": [...]  (write only, from ladder.plan), "exe": "<HaiwellHappy.exe>"}
 
 Observed UI facts this relies on:
 - Ctrl+O shows a standard Open dialog (Edit 1148, "&Open"); if the current
-  project changed, a "would you like to save it?" box follows (answered No).
-- The project tree (TreeView20WndClass) cannot be read cross-process, so the
-  first program block is opened by double-clicking its row; success is checked
-  by the "PGB:<name>" MDI child appearing.
+  project changed, a save prompt is not safe to answer automatically.
+- The VB6 tree exposes node handles and rectangles but not reliable text
+  across bitness. Verify the PGB editor before sending ladder shortcuts.
 - Keys go to the foreground window, so every step first checks that the
   foreground window belongs to HaiwellHappy and aborts otherwise.
 - A network comment opens a ThunderRT6UserControlDC editor; it is committed by
@@ -37,13 +36,11 @@ import win32api  # noqa: E402
 import win32con  # noqa: E402
 import win32gui  # noqa: E402
 import win32process  # noqa: E402
-from pywinauto import Application, mouse  # noqa: E402
-from pywinauto.controls.common_controls import ListViewWrapper  # noqa: E402
+from pywinauto import Application, mouse, win32defines  # noqa: E402
+from pywinauto.controls.common_controls import ListViewWrapper, TreeViewWrapper  # noqa: E402
 from pywinauto.keyboard import send_keys  # noqa: E402
 
 DEFAULT_EXE = r"C:\Program Files (x86)\Haiwell\HaiwellHappy\HaiwellHappy.exe"
-TREE_ROW = 18          # px per row in the project tree
-FIRST_BLOCK_ROW = 3    # project, Program, Main program, PGB:<first block>
 
 
 class Abort(Exception):
@@ -78,22 +75,33 @@ def _children(h: int) -> list[tuple[int, str, str, tuple]]:
 
 class Haiwell:
     def __init__(self, exe: str):
-        pids = _pids(exe)
-        if not pids:
-            subprocess.Popen([exe], cwd=str(Path(exe).parent))
-            for _ in range(40):
-                time.sleep(1)
-                pids = _pids(exe)
-                if pids and self._main_of(pids[0]):
-                    break
-            time.sleep(3)
-        if not pids:
-            raise Abort("HaiwellHappy did not start")
-        self.pid = pids[0]
+        if _pids(exe):
+            raise Abort("Close all HaiwellHappy sessions before starting an offline job")
+        self.process = subprocess.Popen([exe], cwd=str(Path(exe).parent),
+                                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.pid = self.process.pid
+        for _ in range(160):
+            self.main = self._main_of(self.pid)
+            if self.main and any(x[2] == "Menu Bar" for x in _children(self.main)):
+                break
+            if self.process.poll() is not None:
+                raise Abort("Owned Happy process exited during startup")
+            time.sleep(0.25)
+        else:
+            raise Abort("Owned HaiwellHappy main window not ready")
+        if _pids(exe) != [self.pid]:
+            raise Abort("Another Happy process started")
         self.app = Application(backend="win32").connect(process=self.pid)
-        self.main = self._main_of(self.pid)
-        if not self.main:
-            raise Abort("HaiwellHappy main window not found")
+        self.app.window(handle=self.main).set_focus()
+        time.sleep(0.5)
+
+    def close(self) -> None:
+        self.check_no_message("close")
+        win32gui.PostMessage(self.main, win32con.WM_CLOSE, 0, 0)
+        try:
+            self.process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            raise Abort("Owned Happy window did not close; inspect the desktop")
 
     @staticmethod
     def _main_of(pid: int) -> int | None:
@@ -145,13 +153,6 @@ class Haiwell:
     def foreground(self) -> None:
         def ours() -> bool:
             return win32process.GetWindowThreadProcessId(win32gui.GetForegroundWindow())[1] == self.pid
-        if ours():
-            return
-        try:
-            self.app.window(handle=self.main).set_focus()
-        except Exception:
-            pass
-        time.sleep(0.4)
         if not ours():
             raise Abort("another window has the keyboard focus; stopped before typing")
 
@@ -169,8 +170,6 @@ class Haiwell:
         boxes = self.message_boxes()
         if boxes:
             texts = [t for _, t in boxes]
-            for h, _ in boxes:
-                self.press(h, "OK")
             raise Abort(f"HaiwellHappy message at {where}: {texts}")
 
     # -- project --------------------------------------------------------
@@ -179,8 +178,7 @@ class Haiwell:
 
     def reset_ui(self) -> None:
         """Leave menu mode / inline edits: a highlighted menu swallows shortcuts."""
-        for h, _ in self.message_boxes():
-            self.press(h, "OK")
+        self.check_no_message("reset")
         l, t, r, _ = win32gui.GetWindowRect(self.main)
         self.click((l + r) // 2, t + 18)  # caption bar
         self.keys("{ESC}{ESC}", 0.3)
@@ -191,18 +189,13 @@ class Haiwell:
         self.reset_ui()
         self.keys("^o", 1.5)
         self.file_dialog(self.wait_dialog("Open"), path, 1148, "Open")
-        for _ in range(3):
-            boxes = self.message_boxes()
-            if not boxes:
-                break
-            h, text = boxes[0]
-            if "would you like to save" in text:
-                self.press(h, "No")  # never save a project this job did not open
-            else:
-                raise Abort(f"open failed: {text}")
-            time.sleep(1.5)
+        self.check_no_message("open")
         if f"[{path}]".lower() not in self.title().lower():
             raise Abort(f"project did not open; title is {self.title()!r}")
+        self.foreground()
+        # After Open the foreground can be Happy's invisible frmRes.
+        if not win32gui.IsWindowVisible(win32gui.GetForegroundWindow()):
+            self.app.window(handle=self.main).set_focus()
 
     def editor(self) -> tuple[int, int] | None:
         """(MDI child, drawing PictureBox) of the open PGB editor."""
@@ -215,9 +208,27 @@ class Haiwell:
 
     def open_first_block(self) -> str:
         if not self.editor():
-            tree = next(c for c in _children(self.main) if c[1] == "TreeView20WndClass")
-            left, top = tree[3][0], tree[3][1]
-            self.click(left + 130, top + 8 + TREE_ROW * FIRST_BLOCK_ROW, double=True)
+            handle, = [c[0] for c in _children(self.main) if c[1] == "TreeView20WndClass"]
+            tree = TreeViewWrapper(handle)
+            node = tree.roots()[0]
+            for _ in range(3):  # Project > Program > Main program > first block
+                tree.send_message(win32defines.TVM_EXPAND, win32defines.TVE_EXPAND, node.elem)
+                child = tree.send_message(win32defines.TVM_GETNEXTITEM, win32defines.TVGN_CHILD, node.elem)
+                if not child:
+                    raise Abort("No main program block found")
+                node = type(node)(child, tree)
+            node.ensure_visible()
+            label, row = node.client_rect(), node.client_rect(False)
+            if not label or not row or row.right <= 0:
+                raise Abort("Main block label is not visible")
+            # VB6 returns logical item rectangles; mouse coordinates are physical pixels.
+            left, top, right, _ = win32gui.GetWindowRect(handle)
+            scale = (right - left) / row.right
+            x = left + round((label.left + label.right) * scale / 2)
+            y = top + round((label.top + label.bottom) * scale / 2)
+            if win32gui.WindowFromPoint((x, y)) != handle:
+                raise Abort("Project tree is obscured")
+            self.click(x, y, double=True)
             time.sleep(1.5)
         ed = self.editor()
         if not ed:
@@ -259,14 +270,84 @@ class Haiwell:
         self.keys("{ENTER}", 1.5)
         self.file_dialog(self.wait_dialog("Export"), str(out), 1001, "Save")
         for h, text in self.message_boxes():
-            self.press(h, "OK")
             if "successfuly" not in text and "successfully" not in text:
                 raise Abort(f"IL export failed: {text}")
+            self.press(h, "OK")
         if not out.exists():
             raise Abort("IL export wrote no file")
         text = out.read_text(encoding="mbcs", errors="replace")
         out.unlink()
         return text
+
+    def form(self, title: str) -> int:
+        for _ in range(50):
+            self.foreground()
+            handle = win32gui.GetForegroundWindow()
+            if win32gui.GetWindowText(handle) == title and win32gui.GetClassName(handle) == "ThunderRT6FormDC":
+                return handle
+            time.sleep(0.1)
+        raise Abort(f"Expected Happy form {title!r}")
+
+    def command(self, form: str, label: str, cls: str = "ThunderRT6CommandButton") -> int:
+        button, = [x[0] for x in _children(self.form(form)) if x[1] == cls and x[2] == label]
+        if not win32gui.IsWindowEnabled(button):
+            raise Abort(f"{label} is disabled")
+        win32gui.PostMessage(button, win32con.BM_CLICK, 0, 0)
+        time.sleep(0.4)
+        return button
+
+    def file_menu(self, action: str) -> None:
+        self.foreground()
+        if win32gui.GetForegroundWindow() != self.main:
+            raise Abort("Expected the Happy main window before File menu")
+        send_keys("%f", vk_packet=False)
+        time.sleep(0.4)
+        self.foreground()
+        send_keys(action, vk_packet=False)
+        time.sleep(0.4)
+
+    def listing(self, form: str) -> ListViewWrapper:
+        view, = [x[0] for x in _children(self.form(form)) if x[1] == "ListView20WndClass"]
+        return ListViewWrapper(view)
+
+    def import_file(self, source: Path, comments: bool = False) -> None:
+        self.file_menu("i")
+        option = "Component comment table" if comments else "Program"
+        button = self.command("Import", option, "ThunderRT6OptionButton")
+        if win32gui.SendMessage(button, win32con.BM_GETCHECK, 0, 0) != 1:
+            raise Abort(f"Import type is not {option}")
+        self.command("Import", "Open")
+        self.file_dialog(self.wait_dialog("Open"), str(source), 1148, "Open")
+        rows = self.listing("Import").texts()[1:]
+        if comments:
+            if rows != [item for line in source.read_text("ascii").splitlines() for item in line.split(",")]:
+                raise Abort("Component comments differ in the import preview")
+        elif rows != ["File", str(source), "Block name", "MainLD", "Version", "V2.2.13",
+                      "Language", "LD", "Type", "PGB Main program", "Password", "No"]:
+            raise Abort(f"Unexpected program block preview: {rows}")
+        self.command("Import", "Import")
+        box = self.wait_dialog("HaiwellHappy")
+        if self.dialog_text(box) != "Import complete!" or not self.press(box, "OK"):
+            raise Abort(f"Import failed: {self.dialog_text(box)}")
+        self.command("Import", "Exit")
+
+    def export_saved(self, dest: Path, comments: bool) -> None:
+        self.file_menu("e")
+        view = self.listing("Export")
+        rows = view.texts()[1:]
+        if rows[:3] != ["PGB:MainLD", "Main program", "LD"] or rows[3:] not in (
+                [], ["Component comment table", "", ""]):
+            raise Abort(f"Expected a single MainLD program: {rows}")
+        if comments:
+            if len(rows) != 6:
+                raise Abort("No component comment table")
+            view.get_item(1).select()
+        self.command("Export", "Export")
+        self.file_dialog(self.wait_dialog("Export"), str(dest), 1001, "Save")
+        box = self.wait_dialog("HaiwellHappy")
+        if "Export to files successful" not in self.dialog_text(box) or not self.press(box, "OK"):
+            raise Abort("Could not verify the saved export")
+        self.command("Export", "Exit")
 
     def compile(self) -> dict:
         self.reset_ui()
@@ -297,6 +378,8 @@ def _escape(text: str) -> str:
 def run(job: dict) -> dict:
     hw = Haiwell(job.get("exe") or DEFAULT_EXE)
     path = str(Path(job["path"]).resolve())
+    if job["op"] in ("import", "verify") and hw.title() != "HaiwellHappy V2.2.13.240603":
+        raise Abort("Block import requires English HaiwellHappy V2.2.13.240603")
     hw.open_project(path)
     result: dict = {"project": path, "haiwell_pid": hw.pid}
     if job["op"] == "write":
@@ -304,6 +387,19 @@ def run(job: dict) -> dict:
         hw.run_steps(job["steps"])
         hw.save()
         result["il"] = hw.export_il()
+    elif job["op"] == "import":
+        folder = Path(path).parent
+        hw.import_file(folder / "MainLD.hwb")
+        if job["comments"]:
+            hw.import_file(folder / "components.csv", True)
+        hw.save()
+    elif job["op"] == "verify":
+        folder = Path(path).parent
+        hw.export_saved(folder / "saved.hwb", False)
+        if job["comments"]:
+            hw.export_saved(folder / "saved.csv", True)
+        result["il"] = hw.export_il()
+        result.update(hw.compile())
     elif job["op"] == "export_il":
         result["il"] = hw.export_il()
     elif job["op"] == "compile":
@@ -312,6 +408,7 @@ def run(job: dict) -> dict:
         raise Abort(f"unknown op {job['op']!r}")
     result.setdefault("ok", True)
     result["title"] = hw.title()
+    hw.close()
     return result
 
 

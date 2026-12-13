@@ -14,6 +14,7 @@ What this repository contains
 - Empty project templates saved by a contributor with the vendor tool, with
   vendor-supplied preset comment texts and local paths removed:
   backends/haiwell/haiwell_mcp/templates/AT16S0T.gpc (Haiwell Happy V2.2.13),
+  backends/haiwell/haiwell_mcp/templates/empty/AT16S0T.gpc (same version, no blocks),
   backends/delta/delta_mcp/templates/SS2.dvp (WPLSoft 2.52, DVP-SS2),
   backends/schneider/schneider_mcp/templates/TM221M16R.smbp (Machine Expert -
   Basic V1.3, TM221M16R). They contain no program logic, manual text or
