@@ -5,20 +5,22 @@ Original stdio MCP backend using the installed **public TwinCAT Automation Inter
 ## Verified scope
 
 - TwinCAT XAE Shell 64-bit 9.0.2.0, PLC integration package 7.1.3 / engineering build 4026.27.
-- Platform **TwinCAT RT (x64)**; `MAIN` is assigned to cyclic `PlcTask`, 10 ms.
+- Platforms **TwinCAT RT (x64)** (default) and [**TwinCAT OS (ARMV7-M)** for CX7000](../../examples/beckhoff/03-cx7000-conveyor/); `MAIN` is assigned to cyclic `PlcTask`, 10 ms.
 - Shared conveyor: seal-in start/stop, E-stop status permissive, 3-second horn/start delay, motor, counter preset 10 with independent reset, stop at ten and batch lamp.
 - Actual router write, save/close/reopen, native compile **0 errors / 0 warnings**, fresh-host export and fresh-host rebuild. LD, declarations and task binding match the request.
 - A cold source-only copy also builds and reads back correctly without bundled libraries, TMC, compiler caches or IDE state. Actual MCP write-denial and workspace-escape denial were exercised.
-- **Not verified:** CX7000/ARM targets, physical I/O mapping, ADS transport, runtime execution, Factory I/O, simulation or hardware. This is ordinary control logic, not a certified safety function.
+- **Not verified:** CX7000 device identity, CX7028 configuration, physical I/O mapping, ADS transport, runtime execution, Factory I/O, simulation or hardware. This is ordinary control logic, not a certified safety function.
 
-See the [ready example, native source, receipts and reviewed GIF](../../contoh/beckhoff/01-twincat-rt-x64-conveyor/).
+See the [ready example, native source, receipts and reviewed GIF](../../examples/beckhoff/01-twincat-rt-x64-conveyor/).
 Operational findings and regression results: [native validation record](../../docs/operations/beckhoff-native-validation.md).
 
 
 ## Prerequisites
 
 Use an existing licensed Windows XAE installation and the current authorized Windows account. No second account or VM is required. This backend starts a **fresh visible owned XAE Shell** per native operation and closes only that host; it never attaches to a personal open solution. UI/MRU state may be shared by the application.
-Every native operation explicitly selects the **offline RT x64 engineering configuration** through the public ConfigurationManager. A cold solution may otherwise inherit TwinCAT OS (x64) from IDE-local state. This does not activate a configuration or change any runtime mode.
+Use `target: "cx7000"` with `beckhoff_validate` and `beckhoff_write_ladder` for ARMV7-M. New projects and validation default to `rt-x64`. Rebuild, export and overwrite read the target from `.beckhoff-mcp.json`; pre-target markers represent RT x64 only. An explicit mismatch is rejected before opening or backing up the solution. Use a fresh directory to switch targets.
+
+Every host sets and checks `ConfigurationManager.ActiveTargetPlatform`. A cold ARM source copy initially opened as TwinCAT OS (x64). Builds must also report the requested platform in the Engineering configuration line. Neither setting the compiler platform nor exporting a POU activates a runtime or verifies a device.
 
 
 The tested installation provides:

@@ -25,8 +25,11 @@ TLBIMP = Path(r"C:\Program Files (x86)\Microsoft SDKs\Windows\v8.1A\bin\NETFX 4.
 OWNER = "beckhoff-mcp"
 MARKER = ".beckhoff-mcp.json"
 FB = {"TON", "TOF", "TP", "CTU"}
+DEFAULT_TARGET = "rt-x64"
+PLATFORMS = {DEFAULT_TARGET: "TwinCAT RT (x64)", "cx7000": "TwinCAT OS (ARMV7-M)"}
 INSTRUCTIONS = (
-    "Offline TwinCAT RT (x64), not CX7000 or physical I/O validation. Declare named IEC variables; "
+    "Offline TwinCAT: rt-x64 by default, or target=cx7000 for ARMV7-M compilation only. "
+    "Reopen uses the solution's recorded target. No terminal mapping. Declare named IEC variables; "
     "MAIN is called by PlcTask at 10 ms. Validate rung JSON, then write_ladder to a fresh solution "
     "inside the configured workspace. write_ladder builds, closes/reopens and independently compares "
     "vendor-exported LD, declarations and task binding. build and export_pou reopen in fresh owned "
@@ -39,8 +42,23 @@ def _schema(properties: dict, required=()) -> dict:
     return {"type": "object", "properties": properties, "required": list(required), "additionalProperties": False}
 
 
+def _target(data: dict) -> str:
+    target = data.get("target", DEFAULT_TARGET)
+    if not isinstance(target, str) or target not in PLATFORMS:
+        raise ValueError(f"Unsupported TwinCAT target; choose one of {', '.join(PLATFORMS)}")
+    return target
+
+
+def _profile(target: str) -> dict:
+    return {"target": target, "platform": PLATFORMS[target], "io_mapping_verified": False,
+            "simulation_verified": False, "hardware_verified": False}
+
+
 def tools() -> list[dict]:
+    target = {"type": "string", "enum": list(PLATFORMS),
+              "description": "Offline compiler target. Defaults to rt-x64 for new projects; must match the saved target on reopen."}
     ladder = {
+        "target": target,
         "variables": {"type": "array", "items": {"type": "object", "properties": {
             "name": {"type": "string"}, "type": {"type": "string", "enum": sorted(TYPES)},
             "address": {"type": "string"}, "comment": {"type": "string"}}, "required": ["name"]}},
@@ -49,13 +67,13 @@ def tools() -> list[dict]:
     }
     path = {"path": {"type": "string", "description": "Solution .sln in a project subdirectory of the configured workspace."}}
     return [
-        {"name": "list_targets", "description": "The bounded offline target; this does not claim hardware or runtime support.", "inputSchema": _schema({})},
+        {"name": "list_targets", "description": "Supported offline compiler profiles, not an inventory of installed software or devices.", "inputSchema": _schema({})},
         {"name": "validate", "description": "Validate MAIN rung JSON and return its expected semantics without filesystem writes.", "inputSchema": _schema(ladder, ["rungs"])},
         {"name": "write_ladder", "description": "Create an owned native solution, author LD, save/reopen, build and verify actual vendor readback. Explicit overwrite preserves the entire prior owned project in a sibling .bak directory.",
          "inputSchema": _schema({**path, **ladder, "overwrite": {"type": "boolean", "default": False}}, ["path", "rungs"])},
-        {"name": "build", "description": "Reopen an owned solution in a fresh host and run the real native compiler. Report actual counts separately from failed-project count.", "inputSchema": _schema(path, ["path"])},
+        {"name": "build", "description": "Reopen an owned solution in a fresh host and run the real native compiler. Report actual counts separately from failed-project count.", "inputSchema": _schema({**path, "target": target}, ["path"])},
         {"name": "export_pou", "description": "Independently export MAIN, declarations and task binding from an owned native solution. No live PLC access.",
-         "inputSchema": _schema({**path, "include_xml": {"type": "boolean", "default": False}}, ["path"])},
+         "inputSchema": _schema({**path, "target": target, "include_xml": {"type": "boolean", "default": False}}, ["path"])},
     ]
 
 
@@ -127,13 +145,18 @@ class Server:
             raise PermissionError("path must be a .sln in a project subdirectory of the configured workspace")
         return path
 
-    def _owned(self, path: Path) -> None:
+    def _owned(self, path: Path, args: dict) -> str:
         marker = path.parent / MARKER
         if not path.is_file() or not marker.is_file():
             raise FileExistsError("Only solutions created by this backend can be opened or overwritten")
         data = json.loads(marker.read_text(encoding="utf-8"))
         if data.get("owner") != OWNER or data.get("solution") != path.name:
             raise PermissionError("Project ownership marker does not match this solution")
+        # Markers written before target selection could only represent RT x64.
+        saved = _target(data)
+        if "target" in args and _target(args) != saved:
+            raise ValueError(f"Requested target does not match saved target {saved}; use a fresh project directory")
+        return saved
 
     def _prepare(self) -> Path:
         if self._runtime is not None:
@@ -164,11 +187,12 @@ class Server:
             runtime.cleanup()
             raise
 
-    def _run(self, operation: str, path: Path, xml: str | None = None) -> dict:
+    def _run(self, operation: str, path: Path, target: str, xml: str | None = None) -> dict:
         helper = self._prepare()
         with tempfile.TemporaryDirectory(prefix="beckhoff_mcp_job_") as folder:
             work = Path(folder)
             job = {"op": operation, "solution": str(path), "public_assemblies": str(self.assemblies),
+                   "platform": PLATFORMS[target],
                    "template": str(self.sdk / "PrjTemplate" / "TwinCAT Project.tsproj"),
                    "result_path": str(work / "result.json"), "export_path": str(work / "vendor-export.xml")}
             if xml is not None:
@@ -179,7 +203,10 @@ class Server:
             result_file = work / "result.json"
             if not result_file.is_file():
                 raise RuntimeError(f"Native worker returned no receipt (exit {completed.returncode}): {(completed.stderr or '')[-2000:]}")
-            return json.loads(result_file.read_text(encoding="utf-8-sig"))
+            result = json.loads(result_file.read_text(encoding="utf-8-sig"))
+            result["target"] = target
+            result["io_mapping_verified"] = result["simulation_verified"] = result["hardware_verified"] = False
+            return result
 
     def call(self, name: str, args: dict[str, Any]) -> Any:
         definitions = {t["name"]: t["inputSchema"] for t in tools()}
@@ -191,8 +218,10 @@ class Server:
         if not isinstance(args, dict) or set(args) - set(schema["properties"]) or set(schema["required"]) - set(args):
             raise ValueError("Missing or unsupported tool arguments")
         if name == "list_targets":
-            return {"targets": [{"platform": "TwinCAT RT (x64)", "pou": "MAIN", "task": "PlcTask", "cycle_us": 10000,
-                                 "scope": "offline engineering; logical I/O only", "cx7000_verified": False, "simulation_verified": False, "hardware_verified": False}]}
+            return {"default_target": DEFAULT_TARGET, "targets": [
+                {**_profile(key), "pou": "MAIN", "task": "PlcTask", "cycle_us": 10000,
+                 "scope": "offline engineering; logical I/O only"} for key in PLATFORMS]}
+        target = _target(args)
         variables, rungs = args.get("variables") or [], args.get("rungs") or []
         if name in ("validate", "write_ladder"):
             findings = validate("MAIN", variables, rungs)
@@ -200,7 +229,7 @@ class Server:
                 return {"ok": False, "written": False, "findings": [f.to_json() for f in findings]}
             xml = to_plcopen("MAIN", variables, rungs)
             if name == "validate":
-                return {"ok": True, "expected_logic": expected_logic(rungs), "plcopen_xml": xml}
+                return {"ok": True, **_profile(target), "expected_logic": expected_logic(rungs), "plcopen_xml": xml}
         path = self._path(args["path"])
         with self._lock:
             backup = None
@@ -208,7 +237,7 @@ class Server:
                 if not isinstance(args.get("overwrite", False), bool):
                     raise ValueError("overwrite must be a boolean")
                 if path.parent.exists() and any(path.parent.iterdir()):
-                    self._owned(path)
+                    target = self._owned(path, args)
                     if not args.get("overwrite", False):
                         raise FileExistsError("Solution exists; pass overwrite=true to preserve it in a sibling .bak directory")
                     backup_path = path.parent.with_name(path.parent.name + ".bak")
@@ -221,8 +250,8 @@ class Server:
                 else:
                     self._prepare()
                 path.parent.mkdir(parents=True, exist_ok=True)
-                (path.parent / MARKER).write_text(json.dumps({"owner": OWNER, "solution": path.name}), encoding="utf-8")
-                result = self._run("write", path, xml)
+                (path.parent / MARKER).write_text(json.dumps({"owner": OWNER, "solution": path.name, "target": target}), encoding="utf-8")
+                result = self._run("write", path, target, xml)
                 result["backup"] = backup
                 exported = result.pop("export_xml", None)
                 if exported:
@@ -233,12 +262,11 @@ class Server:
                     result["ok"] = False
                     result["readback_error"] = "Native worker produced no independent export"
                 result["written"] = path.is_file()
-                result["simulation_verified"] = result["hardware_verified"] = False
                 if exported:
                     result["native_export_sha256"] = hashlib.sha256(exported.encode("utf-8")).hexdigest()
                 return result
-            self._owned(path)
-            result = self._run("build" if name == "build" else "export", path)
+            target = self._owned(path, args)
+            result = self._run("build" if name == "build" else "export", path, target)
             exported = result.pop("export_xml", None)
             if exported:
                 result.update(snapshot(exported))

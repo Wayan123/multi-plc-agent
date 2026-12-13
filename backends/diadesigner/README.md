@@ -11,7 +11,7 @@
 
 ## Calls and limits
 
-Use [request.json](../../contoh/diadesigner/01-dvp28sv3-conveyor/request.json) for `delta_dia_validate`, then pass the same arguments with `path: "Batch01"` and `hands_off: true` to `delta_dia_write_ladder`. The path is a single new directory name under the configured workspace. Writing clones the template; there is no arbitrary existing-project editor. Explicit `overwrite: true` moves a previously verified, unchanged job to `Batch01.bak` first. Existing backups are never replaced. A failure can leave a backup, partial destination or an editor awaiting attention. Do not retry a timeout blindly. Inspect the directory and dialog; never kill unrelated processes.
+Use [request.json](../../examples/diadesigner/01-dvp28sv3-conveyor/request.json) for `delta_dia_validate`, then pass the same arguments with `path: "Batch01"` and `hands_off: true` to `delta_dia_write_ladder`. The path is a single new directory name under the configured workspace. Writing clones the template; there is no arbitrary existing-project editor. Explicit `overwrite: true` moves a previously verified, unchanged job to `Batch01.bak` first. Existing backups are never replaced. A failure can leave a backup, partial destination or an editor awaiting attention. Do not retry a timeout blindly. Inspect the directory and dialog; never kill unrelated processes.
 
 Use 1–16 networks, each with 1–6 contact positions then one output. Each position is a `NO` or `NC` contact, or two or three parallel legs containing one contact each. For example, a series contact followed by `{"branch":[[{"kind":"NO","args":["X10"]}],[{"kind":"NC","args":["M100"]}]]}` creates a separate IL block joined by `ANB`. No nested branches or multi-contact legs.
 
@@ -23,4 +23,4 @@ These bounds do not imply exhaustive hardware testing. Comments stay in the requ
 
 `delta_dia_compile` and `delta_dia_read_program` both require `path` and `hands_off`. Both rebuild and inspect a new local copy, not a cached listing. Inspect the recorded counts, task, local declarations and `il`. Each check directory retains the synthetic project and native **Programming → Export Programs to Text** output. The exported listing can be plaintext; protect the workspace. Never treat a successful `validate`, an editor screenshot, or a saved file alone as a successful build or runtime test. No simulation or live PLC tool is exposed.
 
-See the [example catalog](../../contoh/diadesigner/) and [native validation and simulator isolation notes](../../docs/operations/diadesigner-sv3.md).
+See the [example catalog](../../examples/diadesigner/) and [native validation and simulator isolation notes](../../docs/operations/diadesigner-sv3.md).

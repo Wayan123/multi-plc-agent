@@ -75,7 +75,7 @@
     },
     "twincat": {
       "vendor": "beckhoff",
-      "software": "TwinCAT XAE 4026.27 (offline TwinCAT RT x64)",
+      "software": "TwinCAT XAE 4026.27 (offline RT x64 / CX7000 ARMV7-M)",
       "command": "${GUI_PYTHON}",
       "args": ["-m", "beckhoff_mcp", "--allow-write"],
       "cwd": "${MULTIPLC_DIR}\\backends\\beckhoff",

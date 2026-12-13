@@ -6,7 +6,7 @@ Extend the seven original Omron teaching topics to feasible existing PLC backend
 
 ## Architecture / implementation
 
-- Canonical digital behavior and lowering: contoh/teaching_cases.py. Existing vendor schemas and shared multiplc.iec_ld are reused; no parallel codec or compatibility shim.
+- Canonical digital behavior and lowering: examples/teaching_cases.py. Existing vendor schemas and shared multiplc.iec_ld are reused; no parallel codec or compatibility shim.
 - Cases 01/02/07 accepted on Siemens, Outseal, Haiwell, Delta WPLSoft, Schneider M221, CODESYS and Beckhoff. Siemens source is honest LAD/SCL hybrid.
 - Siemens 03/04 have real offline four-AI/two-AO module configuration, clamped raw commands and DINT input/output scaling.
 - Each accepted folder contains original reusable source, native project or actual vendor readback, English instructions, read-only signals, actual sanitized evidence and SHA-256 inventory.
@@ -14,7 +14,7 @@ Extend the seven original Omron teaching topics to feasible existing PLC backend
 
 ## Verification / review
 
-Native measurements, failures/recoveries, exact evidence boundaries and software versions are recorded once in [the operational runbook](../docs/operations/cross-vendor-examples.md), with original per-case receipts linked by [the catalog](../contoh/README.md). Digital model regression is tests/test_teaching_cases.py; it is not a vendor simulator. No independent model/subagent review is claimed. Final local/CI verification must be reported from actual command output, not this design record.
+Native measurements, failures/recoveries, exact evidence boundaries and software versions are recorded once in [the operational runbook](../docs/operations/cross-vendor-examples.md), with original per-case receipts linked by [the catalog](../examples/README.md#available-catalog). Digital model regression is tests/test_teaching_cases.py; it is not a vendor simulator. No independent model/subagent review is claimed. Final local/CI verification must be reported from actual command output, not this design record.
 
 ## Delivery contract
 

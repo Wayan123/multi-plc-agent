@@ -15,11 +15,11 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 A box is checked only after the tool was run on real software: program written, compile/build with 0 errors, and read-back matched. Unchecked boxes are planned; they get checked in the PR that adds and verifies the backend.
 
-**Supported (10 tools, 9 vendors/platforms)**
+**Supported (11 tools, 9 vendors/platforms)**
 
 - [x] Mitsubishi GX Works2 (FX3U)
 - [x] Siemens TIA Portal V20 (S7-1200)
-- [x] Omron CX-Programmer (CP1E; [original seven CPU probes](contoh/omron/cpu-probes/) and [28 extended CP1H/CP2E/CP1L/CJ2 profiles](contoh/omron/cpu-probes/extended/); native verified with local backend corrections; [one separate CP2E-E20DR-A bench example](examples/omron/cp2e-e20dr-a-six-lamps/) tested on hardware)
+- [x] Omron CX-Programmer (CP1E; [original seven CPU probes](examples/omron/cpu-probes/) and [28 extended CP1H/CP2E/CP1L/CJ2 profiles](examples/omron/cpu-probes/extended/); native verified with local backend corrections; [one separate CP2E-E20DR-A bench example](examples/omron/cp2e-e20dr-a-six-lamps/) tested on hardware)
   - [x] CP1L M/L/L10 and CP1L-E EM/EL; CJ2M CPU11–15/31–35; CJ2H CPU64–68 with/without EIP: extended LD, native compile and persisted MCP read-back.
 - [x] Omron Sysmac Studio (NX/NJ)
 - [x] CODESYS V3.5
@@ -28,14 +28,14 @@ A box is checked only after the tool was run on real software: program written, 
 - [x] Delta DIADesigner (DVP28SV3, attended offline LD on Windows)
 - [x] Outseal Studio (Nano / Mega)
 - [x] Haiwell Happy (C/T/N/H)
-- [x] Beckhoff TwinCAT 3 (x64 offline LD engineering; separate OIP/OpenPLC/ADS usermode conveyor pilot verified; CX7000 and physical hardware not verified)
+- [x] Beckhoff TwinCAT 3 (offline RT x64 and [CX7000 ARMV7-M](examples/beckhoff/03-cx7000-conveyor/); separate x64 OIP/OpenPLC/ADS pilot)
 
 **Planned**
 
 - [ ] Mitsubishi GX Works3 (iQ-F / iQ-R): blocked, GX Works3 crashes on the development machine
 - [ ] Siemens TIA Portal V21: backend supports it, not yet run here
 - [ ] Omron: broader vendor-runtime scenarios, communications, indirect/FB/interrupt coverage and untested electrical/product variants. CX-Simulator attempts on CP1L M and CJ2M CPU31 currently fail before transfer with a CX-Server communication error.
-- [ ] Beckhoff CX7000 / ARM and physical I/O configuration — separate from the verified TwinCAT RT x64 engineering target
+- [ ] Beckhoff CX7000 device configuration, CX7028 terminal mapping and physical I/O tests
 - [ ] Delta ISPSoft — separate target, installation and verification pending
 - [ ] Schneider EcoStruxure Machine Expert (M241/M251/M262)
 - [ ] Rockwell Connected Components Workbench (Micro800)
@@ -55,24 +55,24 @@ A box is checked only after the tool was run on real software: program written, 
 | --- | --- | --- | --- | --- |
 | Mitsubishi | GX Works2 1.580 and 1.635 | [Wayan123/gxworks-agent](https://github.com/Wayan123/gxworks-agent) (fork of [Arienax/gxworks-agent](https://github.com/Arienax/gxworks-agent)) | Drives the GX Works2 UI: CSV import of the program and device comments | 1.580.0.1 English UI, FX3U: program and comments imported, Check Program "No error found" |
 | Siemens | TIA Portal V20 / V21 | [bulaofen0036-coder/TIA_Portal_Openness_MCP](https://github.com/bulaofen0036-coder/TIA_Portal_Openness_MCP) v2.7.8 | Official TIA Openness API: LAD as S7DCL text, timers/counters as SCL external source | V20, S7-1200 1212C: FB + FC + OB1 + tags imported, compile 0 errors / 0 warnings |
-| Omron | CX-Programmer 9.x, CP1E / CP1H / CP2E / CP1L / CJ2M / CJ2H | [BlackUppsss/Cx-Proggrammer-MCP](https://github.com/BlackUppsss/Cx-Proggrammer-MCP); local CPU corrections not bundled | Edits `.cxt`/`.cxp`; [original examples and guarded MCP loader](contoh/omron/) | 9.75: original seven CPU probes retain 0 errors / 0 warnings. [28 extended profiles](contoh/omron/cpu-probes/extended/) each compile with 0 errors / 2 documented SET/RSET warnings, save/reopen/recompile and matching saved-CXP MCP read-back. Their Python model checks are not a vendor simulator, and CX-Simulator was blocked on two attempted profiles. A [separate CP2E-E20DR-A bench example](examples/omron/cp2e-e20dr-a-six-lamps/) passed program comparison and three physical lamp cycles; transfer was outside MCP. |
+| Omron | CX-Programmer 9.x, CP1E / CP1H / CP2E / CP1L / CJ2M / CJ2H | [BlackUppsss/Cx-Proggrammer-MCP](https://github.com/BlackUppsss/Cx-Proggrammer-MCP); local CPU corrections not bundled | Edits `.cxt`/`.cxp`; [original examples and guarded MCP loader](examples/omron/REBUILD.md) | 9.75: original seven CPU probes retain 0 errors / 0 warnings. [28 extended profiles](examples/omron/cpu-probes/extended/) each compile with 0 errors / 2 documented SET/RSET warnings, save/reopen/recompile and matching saved-CXP MCP read-back. Their Python model checks are not a vendor simulator, and CX-Simulator was blocked on two attempted profiles. A [separate CP2E-E20DR-A bench example](examples/omron/cp2e-e20dr-a-six-lamps/) passed program comparison and three physical lamp cycles; transfer was outside MCP. |
 | Omron | Sysmac Studio 1.47 (NX/NJ) | [`backends/sysmac`](backends/sysmac) | Generates IEC 61131-10 XML, imports it with Tools > IEC 61131-10 XML > Import through UI Automation, builds, reads the stored ladder back | 1.47.0.64008, NX1P2-1040DT: 6 rungs imported (new and replaced program), build 0 errors / 0 warnings, read-back matches |
 | CODESYS | CODESYS V3.5 SP21 | [`backends/codesys`](backends/codesys) | Official ScriptEngine, headless (`--noUI --runscript`): new project, PLCopen XML LD import, build, export back | 3.5.21.0, Control Win V3 x64: 6 rungs, "Compile complete -- 0 errors, 0 warnings", exported logic matches |
 | Schneider | EcoStruxure Machine Expert - Basic 1.3 (M221) | [`backends/schneider`](backends/schneider) | Writes the rungs as IL into the `.smbp` XML project, then compiles in the tool through UI Automation (optional IL → LD conversion by the tool) | 1.3.0.215, TM221M16R: 6 rungs, status "No error", read-back matches |
-| Delta | WPLSoft 2.52 (DVP-ES2/SS2) | [`backends/delta`](backends/delta) | Writes the program words into the `.dvp` file, then runs WPLSoft's Instruction ⇄ Ladder compile and saves | 2.52.0.0, DVP-SS2: [7-rung conveyor](contoh/delta/01-dvp-ss2-conveyor/), native save, matching saved IL/aliases, fresh reopen/recompile, 0 grammar errors; warning count unavailable; no simulator/hardware claim |
-| Delta | DIADesigner 1.15 (DVP28SV3) | [`backends/diadesigner`](backends/diadesigner/) | `delta_dia_`: pinned local empty LD template, attended editor entry and independent compiler text export | English 1.15.0.334: [7-rung conveyor](contoh/diadesigner/01-dvp28sv3-conveyor/), fresh rebuild 0 errors / 0 warnings, active task and 23 IL lines matched. No hardware or simulation claim. |
-| Beckhoff | TwinCAT XAE 4026.27 / PLC integration 7.1.3 | [`backends/beckhoff`](backends/beckhoff) | Public Automation Interface: fresh native solution, PLCopen LD import, save/reopen, native compile and independent export | TwinCAT RT (x64): [6-rung conveyor](contoh/beckhoff/01-twincat-rt-x64-conveyor/), 11 declarations and 10 ms task match; router write/export/rebuild in three fresh hosts, 0 errors / 0 warnings; no simulation, hardware or CX7000 claim |
+| Delta | WPLSoft 2.52 (DVP-ES2/SS2) | [`backends/delta`](backends/delta) | Writes the program words into the `.dvp` file, then runs WPLSoft's Instruction ⇄ Ladder compile and saves | 2.52.0.0, DVP-SS2: [7-rung conveyor](examples/delta/01-dvp-ss2-conveyor/), native save, matching saved IL/aliases, fresh reopen/recompile, 0 grammar errors; warning count unavailable; no simulator/hardware claim |
+| Delta | DIADesigner 1.15 (DVP28SV3) | [`backends/diadesigner`](backends/diadesigner/) | `delta_dia_`: pinned local empty LD template, attended editor entry and independent compiler text export | English 1.15.0.334: [7-rung conveyor](examples/diadesigner/01-dvp28sv3-conveyor/), fresh rebuild 0 errors / 0 warnings, active task and 23 IL lines matched. No hardware or simulation claim. |
+| Beckhoff | TwinCAT XAE 4026.27 / PLC integration 7.1.3 | [`backends/beckhoff`](backends/beckhoff) | Public Automation Interface: PLCopen LD import, save/reopen, compile and independent export | [RT x64](examples/beckhoff/01-twincat-rt-x64-conveyor/) and [CX7000 ARMV7-M](examples/beckhoff/03-cx7000-conveyor/): 6 rungs, 11 declarations, 10 ms task match; 0 errors / 0 warnings. Logical I/O only. |
 | Outseal | Outseal Studio 3.6 (Nano / Mega boards) | [`backends/outseal`](backends/outseal) | Writes the `.plc` project file directly, then runs Studio's Test through UI Automation | V.3.6 Beta5, Nano V5: 7 rungs written, Test 0 errors, hex generated; codec round-trips all 18 bundled examples |
 | Haiwell | Haiwell Happy 2.2.13 (C/T/N/H series) | [`backends/haiwell`](backends/haiwell) | Types rungs into the LD editor with its keyboard shortcuts, then exports IL and compares it with the expected IL | V2.2.13.240603, AT16S0T/P: 7 rungs written, IL read-back identical, compile 0 errors / 0 warnings |
 | Mitsubishi | GX Works3 | none yet | Planned: ladder editor [Edit] → [Import File] CSV | Not supported. On the development machine GX Works3 1.055H crashes on [Project] > [New]; see [ROADMAP.md](ROADMAP.md) |
 
-"Verified on" lists only what was actually run. Other CPUs, versions and UI languages may work, but they have not been tested. Planned targets (Beckhoff CX7000/ARM, Delta ISPSoft, Rockwell, Keyence, Inovance, LS and more) are listed in [ROADMAP.md](ROADMAP.md).
+"Verified on" lists only what was actually run. Other CPUs, versions and UI languages may work, but they have not been tested. Planned targets (Delta ISPSoft, Rockwell, Keyence, Inovance, LS and more) are listed in [ROADMAP.md](ROADMAP.md).
 
 ## Ready-to-use examples
 
 Choose a vendor: [Omron](#omron-examples) · [Siemens](#siemens-examples) · [Outseal](#outseal-examples) · [Haiwell](#haiwell-examples) · [Delta](#delta-examples) · [Schneider](#schneider-examples) · [CODESYS](#codesys-examples) · [Beckhoff](#beckhoff-examples).
 
-Browse the [examples catalog](examples/) or its [Indonesian edition](examples/README.id.md). The [full capability matrix](contoh/README.md) also lists combinations that are unavailable or planned.
+Browse the [examples catalog](examples/) or its [Indonesian edition](examples/README.id.md). The [full capability matrix](examples/README.md#available-catalog) also lists combinations that are unavailable or planned.
 
 These are educational examples. Native compilation, saved readback and offline scenarios do **not** establish vendor-simulator behavior, physical operation or functional safety. Read each example's evidence and limitations before use; fourteen traffic-lamp commands do not automatically mean fourteen physical output terminals.
 
@@ -82,36 +82,36 @@ The [Omron examples guide](examples/omron/) links the source instructions, CX-Pr
 
 | Example | PLC | Topic |
 | --- | --- | --- |
-| [01 — Digital I/O](contoh/omron/01-cp1h-x40dt-d/) | CP1H-X40DT-D | Start/stop, interlock and warning horn |
-| [02 — Digital I/O](contoh/omron/02-cp1h-xa40dt-d/) | CP1H-XA40DT-D | Start/stop and warning horn |
-| [03 — Analog I/O](contoh/omron/03-cp1h-xa-analog/) | CP1H-XA40DT-D | Four analog inputs and two outputs |
-| [04 — Analog scaling](contoh/omron/04-analog-scaling/) | CP1H-XA40DT-D | Input and output scaling |
-| [05 — XY-MD02 Modbus](contoh/omron/05-cp1h-xy-md02/) | CP1H-X40DT-D and CP1H-XA40DT-D | Sensor reads, errors and stale data |
-| [06 — XY-MD02 Modbus](contoh/omron/06-cp2e-n30dt-d-xy-md02/) | CP2E-N30DT-D | Sensor communication |
-| [07 — Traffic light](contoh/omron/07-cp1h-x40dt-d-traffic-light/) | CP1H-X40DT-D | Four approaches and a pedestrian phase |
+| [01 — Digital I/O](examples/omron/01-cp1h-x40dt-d/) | CP1H-X40DT-D | Start/stop, interlock and warning horn |
+| [02 — Digital I/O](examples/omron/02-cp1h-xa40dt-d/) | CP1H-XA40DT-D | Start/stop and warning horn |
+| [03 — Analog I/O](examples/omron/03-cp1h-xa-analog/) | CP1H-XA40DT-D | Four analog inputs and two outputs |
+| [04 — Analog scaling](examples/omron/04-analog-scaling/) | CP1H-XA40DT-D | Input and output scaling |
+| [05 — XY-MD02 Modbus](examples/omron/05-cp1h-xy-md02/) | CP1H-X40DT-D and CP1H-XA40DT-D | Sensor reads, errors and stale data |
+| [06 — XY-MD02 Modbus](examples/omron/06-cp2e-n30dt-d-xy-md02/) | CP2E-N30DT-D | Sensor communication |
+| [07 — Traffic light](examples/omron/07-cp1h-x40dt-d-traffic-light/) | CP1H-X40DT-D | Four approaches and a pedestrian phase |
 | [Six pilot lamps: physical bench test](examples/omron/cp2e-e20dr-a-six-lamps/) | CP2E-E20DR-A | Six 24 VDC lamps, one startup sequence, three real cycles on video |
 
 #### Omron CPU instruction probes
 
-Additional [seven CPU instruction probes](contoh/omron/cpu-probes/) cover CP1H
+Additional [seven CPU instruction probes](examples/omron/cpu-probes/) cover CP1H
 X/XA, CP2E N, CP1L M/L/L10 and CJ2M-CPU31. Each has a ready native CXP project,
 compiler output, source-pinned saved-project MCP read-back and a privacy-reviewed
 GIF of two actual native step captures. All compiled with **0 errors / 0 warnings**;
 none was run in CX-Simulator or on hardware. Rebuilding through MCP requires the
 documented local external-backend corrections; opening the supplied projects does
-not. A separate [extended package](contoh/omron/cpu-probes/extended/) adds the profiles and instructions below; broader vendor-runtime coverage remains planned.
+not. A separate [extended package](examples/omron/cpu-probes/extended/) adds the profiles and instructions below; broader vendor-runtime coverage remains planned.
 
 | Probe source | Representative PLC | Topic |
 | --- | --- | --- |
-| [CP1H X](contoh/omron/cpu-probes/CP1H_X.json) | CP1H-X40DT-D | Binary timers/counters, edges, latch and memory boundaries |
-| [CP1H XA](contoh/omron/cpu-probes/CP1H_XA.json) | CP1H-XA40DT-D | Binary timers/counters, edges, latch and memory boundaries |
-| [CP2E N](contoh/omron/cpu-probes/CP2E_N.json) | CP2E-N30DT-D | Binary timers/counters, edges, latch and memory boundaries |
-| [CP1L M](contoh/omron/cpu-probes/CP1L_M.json) | CP1L-M40DT-D | Instruction probe and allowed DM-segment read |
-| [CP1L L](contoh/omron/cpu-probes/CP1L_L.json) | CP1L-L20DT-D | Instruction probe and split DM boundaries |
-| [CP1L L10](contoh/omron/cpu-probes/CP1L_L10.json) | CP1L-L10DT-D | Instruction probe and split DM boundaries |
-| [CJ2M CPU31](contoh/omron/cpu-probes/CJ2M_CPU31.json) | CJ2M-CPU31 | Instruction probe and extended read-only Auxiliary access |
+| [CP1H X](examples/omron/cpu-probes/CP1H_X.json) | CP1H-X40DT-D | Binary timers/counters, edges, latch and memory boundaries |
+| [CP1H XA](examples/omron/cpu-probes/CP1H_XA.json) | CP1H-XA40DT-D | Binary timers/counters, edges, latch and memory boundaries |
+| [CP2E N](examples/omron/cpu-probes/CP2E_N.json) | CP2E-N30DT-D | Binary timers/counters, edges, latch and memory boundaries |
+| [CP1L M](examples/omron/cpu-probes/CP1L_M.json) | CP1L-M40DT-D | Instruction probe and allowed DM-segment read |
+| [CP1L L](examples/omron/cpu-probes/CP1L_L.json) | CP1L-L20DT-D | Instruction probe and split DM boundaries |
+| [CP1L L10](examples/omron/cpu-probes/CP1L_L10.json) | CP1L-L10DT-D | Instruction probe and split DM boundaries |
+| [CJ2M CPU31](examples/omron/cpu-probes/CJ2M_CPU31.json) | CJ2M-CPU31 | Instruction probe and extended read-only Auxiliary access |
 
-The [probe guide](contoh/omron/cpu-probes/) links each native CXP project, compiler evidence and step GIF. These boundary probes use internal memory and must not be downloaded to equipment.
+The [probe guide](examples/omron/cpu-probes/) links each native CXP project, compiler evidence and step GIF. These boundary probes use internal memory and must not be downloaded to equipment.
 
 #### Extended CP1L/CJ2 and CP1H/CP2E instruction examples
 
@@ -119,36 +119,36 @@ All **28 profiles** below were authored through MCP, compiled in CX-Programmer 9
 
 | CPU profile / source | Ready native project | Native step GIF |
 | --- | --- | --- |
-| [CP1H X](contoh/omron/cpu-probes/extended/sources/CP1H_X.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1H_X.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1H_X.gif) |
-| [CP1H XA](contoh/omron/cpu-probes/extended/sources/CP1H_XA.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1H_XA.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1H_XA.gif) |
-| [CP2E-N N](contoh/omron/cpu-probes/extended/sources/CP2E_N_N.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP2E_N_N.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP2E_N_N.gif) |
-| [CP1L M](contoh/omron/cpu-probes/extended/sources/CP1L_M.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1L_M.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1L_M.gif) |
-| [CP1L L](contoh/omron/cpu-probes/extended/sources/CP1L_L.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1L_L.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1L_L.gif) |
-| [CP1L L10](contoh/omron/cpu-probes/extended/sources/CP1L_L10.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1L_L10.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1L_L10.gif) |
-| [CP1L-E EM](contoh/omron/cpu-probes/extended/sources/CP1L_E_EM.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1L_E_EM.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1L_E_EM.gif) |
-| [CP1L-E EL](contoh/omron/cpu-probes/extended/sources/CP1L_E_EL.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CP1L_E_EL.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CP1L_E_EL.gif) |
-| [CJ2M CPU11](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU11.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU11.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU11.gif) |
-| [CJ2M CPU12](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU12.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU12.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU12.gif) |
-| [CJ2M CPU13](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU13.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU13.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU13.gif) |
-| [CJ2M CPU14](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU14.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU14.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU14.gif) |
-| [CJ2M CPU15](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU15.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU15.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU15.gif) |
-| [CJ2M CPU31](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU31.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU31.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU31.gif) |
-| [CJ2M CPU32](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU32.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU32.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU32.gif) |
-| [CJ2M CPU33](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU33.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU33.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU33.gif) |
-| [CJ2M CPU34](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU34.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU34.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU34.gif) |
-| [CJ2M CPU35](contoh/omron/cpu-probes/extended/sources/CJ2M_CPU35.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2M_CPU35.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2M_CPU35.gif) |
-| [CJ2H CPU64](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU64.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU64.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU64.gif) |
-| [CJ2H CPU65](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU65.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU65.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU65.gif) |
-| [CJ2H CPU66](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU66.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU66.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU66.gif) |
-| [CJ2H CPU67](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU67.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU67.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU67.gif) |
-| [CJ2H CPU68](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU68.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU68.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU68.gif) |
-| [CJ2H CPU64-EIP](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU64_EIP.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU64_EIP.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU64_EIP.gif) |
-| [CJ2H CPU65-EIP](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU65_EIP.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU65_EIP.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU65_EIP.gif) |
-| [CJ2H CPU66-EIP](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU66_EIP.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU66_EIP.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU66_EIP.gif) |
-| [CJ2H CPU67-EIP](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU67_EIP.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU67_EIP.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU67_EIP.gif) |
-| [CJ2H CPU68-EIP](contoh/omron/cpu-probes/extended/sources/CJ2H_CPU68_EIP.json) | [CXP](contoh/omron/cpu-probes/extended/projects/CJ2H_CPU68_EIP.cxp) | [GIF](contoh/omron/cpu-probes/extended/media/CJ2H_CPU68_EIP.gif) |
+| [CP1H X](examples/omron/cpu-probes/extended/sources/CP1H_X.json) | [CXP](examples/omron/cpu-probes/extended/projects/CP1H_X.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CP1H_X.gif) |
+| [CP1H XA](examples/omron/cpu-probes/extended/sources/CP1H_XA.json) | [CXP](examples/omron/cpu-probes/extended/projects/CP1H_XA.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CP1H_XA.gif) |
+| [CP2E-N N](examples/omron/cpu-probes/extended/sources/CP2E_N_N.json) | [CXP](examples/omron/cpu-probes/extended/projects/CP2E_N_N.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CP2E_N_N.gif) |
+| [CP1L M](examples/omron/cpu-probes/extended/sources/CP1L_M.json) | [CXP](examples/omron/cpu-probes/extended/projects/CP1L_M.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CP1L_M.gif) |
+| [CP1L L](examples/omron/cpu-probes/extended/sources/CP1L_L.json) | [CXP](examples/omron/cpu-probes/extended/projects/CP1L_L.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CP1L_L.gif) |
+| [CP1L L10](examples/omron/cpu-probes/extended/sources/CP1L_L10.json) | [CXP](examples/omron/cpu-probes/extended/projects/CP1L_L10.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CP1L_L10.gif) |
+| [CP1L-E EM](examples/omron/cpu-probes/extended/sources/CP1L_E_EM.json) | [CXP](examples/omron/cpu-probes/extended/projects/CP1L_E_EM.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CP1L_E_EM.gif) |
+| [CP1L-E EL](examples/omron/cpu-probes/extended/sources/CP1L_E_EL.json) | [CXP](examples/omron/cpu-probes/extended/projects/CP1L_E_EL.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CP1L_E_EL.gif) |
+| [CJ2M CPU11](examples/omron/cpu-probes/extended/sources/CJ2M_CPU11.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2M_CPU11.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2M_CPU11.gif) |
+| [CJ2M CPU12](examples/omron/cpu-probes/extended/sources/CJ2M_CPU12.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2M_CPU12.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2M_CPU12.gif) |
+| [CJ2M CPU13](examples/omron/cpu-probes/extended/sources/CJ2M_CPU13.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2M_CPU13.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2M_CPU13.gif) |
+| [CJ2M CPU14](examples/omron/cpu-probes/extended/sources/CJ2M_CPU14.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2M_CPU14.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2M_CPU14.gif) |
+| [CJ2M CPU15](examples/omron/cpu-probes/extended/sources/CJ2M_CPU15.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2M_CPU15.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2M_CPU15.gif) |
+| [CJ2M CPU31](examples/omron/cpu-probes/extended/sources/CJ2M_CPU31.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2M_CPU31.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2M_CPU31.gif) |
+| [CJ2M CPU32](examples/omron/cpu-probes/extended/sources/CJ2M_CPU32.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2M_CPU32.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2M_CPU32.gif) |
+| [CJ2M CPU33](examples/omron/cpu-probes/extended/sources/CJ2M_CPU33.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2M_CPU33.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2M_CPU33.gif) |
+| [CJ2M CPU34](examples/omron/cpu-probes/extended/sources/CJ2M_CPU34.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2M_CPU34.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2M_CPU34.gif) |
+| [CJ2M CPU35](examples/omron/cpu-probes/extended/sources/CJ2M_CPU35.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2M_CPU35.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2M_CPU35.gif) |
+| [CJ2H CPU64](examples/omron/cpu-probes/extended/sources/CJ2H_CPU64.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2H_CPU64.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2H_CPU64.gif) |
+| [CJ2H CPU65](examples/omron/cpu-probes/extended/sources/CJ2H_CPU65.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2H_CPU65.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2H_CPU65.gif) |
+| [CJ2H CPU66](examples/omron/cpu-probes/extended/sources/CJ2H_CPU66.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2H_CPU66.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2H_CPU66.gif) |
+| [CJ2H CPU67](examples/omron/cpu-probes/extended/sources/CJ2H_CPU67.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2H_CPU67.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2H_CPU67.gif) |
+| [CJ2H CPU68](examples/omron/cpu-probes/extended/sources/CJ2H_CPU68.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2H_CPU68.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2H_CPU68.gif) |
+| [CJ2H CPU64-EIP](examples/omron/cpu-probes/extended/sources/CJ2H_CPU64_EIP.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2H_CPU64_EIP.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2H_CPU64_EIP.gif) |
+| [CJ2H CPU65-EIP](examples/omron/cpu-probes/extended/sources/CJ2H_CPU65_EIP.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2H_CPU65_EIP.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2H_CPU65_EIP.gif) |
+| [CJ2H CPU66-EIP](examples/omron/cpu-probes/extended/sources/CJ2H_CPU66_EIP.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2H_CPU66_EIP.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2H_CPU66_EIP.gif) |
+| [CJ2H CPU67-EIP](examples/omron/cpu-probes/extended/sources/CJ2H_CPU67_EIP.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2H_CPU67_EIP.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2H_CPU67_EIP.gif) |
+| [CJ2H CPU68-EIP](examples/omron/cpu-probes/extended/sources/CJ2H_CPU68_EIP.json) | [CXP](examples/omron/cpu-probes/extended/projects/CJ2H_CPU68_EIP.cxp) | [GIF](examples/omron/cpu-probes/extended/media/CJ2H_CPU68_EIP.gif) |
 
-Instructions include binary timers/counters, edge/latch/reset behavior, word logic, byte swap, signed multiword arithmetic and CPU-specific memory boundaries. [Source-pinned evidence](contoh/omron/cpu-probes/extended/evidence.json) separates native results from the **56 Python-model scenarios / 784 assertions** and rejected missing-reset mutant. [CX-Simulator attempts](contoh/omron/cpu-probes/extended/simulator-result.json) on CP1L M and CJ2M CPU31 stopped before transfer with an actual CX-Server communication error; no vendor-runtime or physical-PLC pass is claimed. Each GIF contains two actual native editor captures, not runtime footage.
+Instructions include binary timers/counters, edge/latch/reset behavior, word logic, byte swap, signed multiword arithmetic and CPU-specific memory boundaries. [Source-pinned evidence](examples/omron/cpu-probes/extended/evidence.json) separates native results from the **56 Python-model scenarios / 784 assertions** and rejected missing-reset mutant. [CX-Simulator attempts](examples/omron/cpu-probes/extended/simulator-result.json) on CP1L M and CJ2M CPU31 stopped before transfer with an actual CX-Server communication error; no vendor-runtime or physical-PLC pass is claimed. Each GIF contains two actual native editor captures, not runtime footage.
 
 ### Siemens examples
 
@@ -156,46 +156,46 @@ TIA Portal V20 examples use genuine LAD networks with SCL timer/cycle helpers. A
 
 | Example | PLC / offline configuration | Topic |
 | --- | --- | --- |
-| [01 - Digital I/O](contoh/siemens/01-digital-interlock/) | S7-1200 CPU 1212C | Start/stop, interlock and warning horn |
-| [02 - Digital I/O](contoh/siemens/02-digital-start-stop/) | S7-1200 CPU 1212C | Start/stop and warning horn |
-| [03 - Analog I/O](contoh/siemens/03-analog-io/) | CPU 1212C + SM1231 AI4 + SM1232 AQ2 | Four raw analog inputs and two output commands |
-| [04 - Analog scaling](contoh/siemens/04-analog-scaling/) | CPU 1212C + SM1231 AI4 + SM1232 AQ2 | Clamped input/output scaling with DINT intermediates |
-| [07 - Traffic light](contoh/siemens/07-traffic-light/) | S7-1200 CPU 1212C; logical lamp signals | Four approaches and a pedestrian phase |
+| [01 - Digital I/O](examples/siemens/01-digital-interlock/) | S7-1200 CPU 1212C | Start/stop, interlock and warning horn |
+| [02 - Digital I/O](examples/siemens/02-digital-start-stop/) | S7-1200 CPU 1212C | Start/stop and warning horn |
+| [03 - Analog I/O](examples/siemens/03-analog-io/) | CPU 1212C + SM1231 AI4 + SM1232 AQ2 | Four raw analog inputs and two output commands |
+| [04 - Analog scaling](examples/siemens/04-analog-scaling/) | CPU 1212C + SM1231 AI4 + SM1232 AQ2 | Clamped input/output scaling with DINT intermediates |
+| [07 - Traffic light](examples/siemens/07-traffic-light/) | S7-1200 CPU 1212C; logical lamp signals | Four approaches and a pedestrian phase |
 
 ### Outseal examples
 
 | Example | PLC / offline configuration | Topic |
 | --- | --- | --- |
-| [01 - Digital I/O](contoh/outseal/01-digital-interlock/) | Nano V5 | Start/stop, interlock and warning horn |
-| [02 - Digital I/O](contoh/outseal/02-digital-start-stop/) | Nano V5 | Start/stop and warning horn |
-| [07 - Traffic light](contoh/outseal/07-traffic-light/) | Mega V3; fourteen separate output addresses | Four approaches and a pedestrian phase |
+| [01 - Digital I/O](examples/outseal/01-digital-interlock/) | Nano V5 | Start/stop, interlock and warning horn |
+| [02 - Digital I/O](examples/outseal/02-digital-start-stop/) | Nano V5 | Start/stop and warning horn |
+| [07 - Traffic light](examples/outseal/07-traffic-light/) | Mega V3; fourteen separate output addresses | Four approaches and a pedestrian phase |
 
 ### Haiwell examples
 
 | Example | PLC / offline configuration | Topic |
 | --- | --- | --- |
-| [01 - Digital I/O](contoh/haiwell/01-digital-interlock/) | AT16S0T/P | Start/stop, interlock and warning horn |
-| [02 - Digital I/O](contoh/haiwell/02-digital-start-stop/) | AT16S0T/P | Start/stop and warning horn |
-| [07 - Traffic light](contoh/haiwell/07-traffic-light/) | AT16S0T/P; internal lamp relays | Four approaches and a pedestrian phase |
+| [01 - Digital I/O](examples/haiwell/01-digital-interlock/) | AT16S0T/P | Start/stop, interlock and warning horn |
+| [02 - Digital I/O](examples/haiwell/02-digital-start-stop/) | AT16S0T/P | Start/stop and warning horn |
+| [07 - Traffic light](examples/haiwell/07-traffic-light/) | AT16S0T/P; internal lamp relays | Four approaches and a pedestrian phase |
 
 ### Delta examples
 
-These examples use **WPLSoft DVP-SS2**. The separate [DVP28SV3 examples](contoh/diadesigner/) use the opt-in [DIADesigner backend](backends/diadesigner/). `delta_dia_new_template` creates the empty project in the installed editor. Pin it locally before writing ladder. Reserve the unlocked Windows desktop, keyboard and mouse for the entire job. The backend never opens a live PLC connection.
+These examples use **WPLSoft DVP-SS2**. The separate [DVP28SV3 examples](examples/diadesigner/) use the opt-in [DIADesigner backend](backends/diadesigner/). `delta_dia_new_template` creates the empty project in the installed editor. Pin it locally before writing ladder. Reserve the unlocked Windows desktop, keyboard and mouse for the entire job. The backend never opens a live PLC connection.
 
 | Example | PLC / offline configuration | Topic |
 | --- | --- | --- |
-| [Conveyor](contoh/delta/01-dvp-ss2-conveyor/) | DVP-SS2 | Start/stop, 3 s warning horn and 10-part batch |
-| [01 - Digital I/O](contoh/delta/01-digital-interlock/) | DVP-SS2 | Start/stop, interlock and warning horn |
-| [02 - Digital I/O](contoh/delta/02-digital-start-stop/) | DVP-SS2 | Start/stop and warning horn |
-| [07 - Traffic light](contoh/delta/07-traffic-light/) | DVP-SS2; internal lamp relays | Four approaches and a pedestrian phase |
+| [Conveyor](examples/delta/01-dvp-ss2-conveyor/) | DVP-SS2 | Start/stop, 3 s warning horn and 10-part batch |
+| [01 - Digital I/O](examples/delta/01-digital-interlock/) | DVP-SS2 | Start/stop, interlock and warning horn |
+| [02 - Digital I/O](examples/delta/02-digital-start-stop/) | DVP-SS2 | Start/stop and warning horn |
+| [07 - Traffic light](examples/delta/07-traffic-light/) | DVP-SS2; internal lamp relays | Four approaches and a pedestrian phase |
 
 ### Schneider examples
 
 | Example | PLC / offline configuration | Topic |
 | --- | --- | --- |
-| [01 - Digital I/O](contoh/schneider/01-digital-interlock/) | M221 TM221M16R/G | Start/stop, interlock and warning horn |
-| [02 - Digital I/O](contoh/schneider/02-digital-start-stop/) | M221 TM221M16R/G | Start/stop and warning horn |
-| [07 - Traffic light](contoh/schneider/07-traffic-light/) | M221 TM221M16R/G; internal lamp bits | Four approaches and a pedestrian phase |
+| [01 - Digital I/O](examples/schneider/01-digital-interlock/) | M221 TM221M16R/G | Start/stop, interlock and warning horn |
+| [02 - Digital I/O](examples/schneider/02-digital-start-stop/) | M221 TM221M16R/G | Start/stop and warning horn |
+| [07 - Traffic light](examples/schneider/07-traffic-light/) | M221 TM221M16R/G; internal lamp bits | Four approaches and a pedestrian phase |
 
 ### CODESYS examples
 
@@ -203,21 +203,22 @@ These use the **Control Win V3 x64 software-PLC fixture**. Named signals are log
 
 | Example | PLC / offline configuration | Topic |
 | --- | --- | --- |
-| [01 - Digital I/O](contoh/codesys/01-digital-interlock/) | CODESYS Control Win V3 x64 | Start/stop, interlock and warning horn |
-| [02 - Digital I/O](contoh/codesys/02-digital-start-stop/) | CODESYS Control Win V3 x64 | Start/stop and warning horn |
-| [07 - Traffic light](contoh/codesys/07-traffic-light/) | CODESYS Control Win V3 x64; logical lamp signals | Four approaches and a pedestrian phase |
+| [01 - Digital I/O](examples/codesys/01-digital-interlock/) | CODESYS Control Win V3 x64 | Start/stop, interlock and warning horn |
+| [02 - Digital I/O](examples/codesys/02-digital-start-stop/) | CODESYS Control Win V3 x64 | Start/stop and warning horn |
+| [07 - Traffic light](examples/codesys/07-traffic-light/) | CODESYS Control Win V3 x64; logical lamp signals | Four approaches and a pedestrian phase |
 
 ### Beckhoff examples
 
-These use **TwinCAT x64 software targets**, not CX7000/ARM. Named signals are logical variables without verified terminal mapping. The original conveyor has a native step GIF. The OIP pilot adds an eight-rung physical-edge controller, native build/readback and an actual internal-simulation GIF. Its same nine scenarios / 54 checks passed on OIP IEC/Jolt, real OpenPLC v4.3.2 over Modbus TCP and native Beckhoff Usermode Runtime 1.27.1 over ADS. The earlier native timing miss is retained; usermode timing is not deterministic. Runtime evidence applies to the pilot, not automatically to every fixture below.
+The six-rung conveyor has separate RT x64 and CX7000 ARMV7-M builds. Named signals are logical variables without verified terminal mapping. The original conveyor has a native step GIF. The OIP pilot adds an eight-rung physical-edge controller, native build/readback and an actual internal-simulation GIF. Its same nine scenarios / 54 checks passed on OIP IEC/Jolt, real OpenPLC v4.3.2 over Modbus TCP and native Beckhoff Usermode Runtime 1.27.1 over ADS. The earlier native timing miss is retained; usermode timing is not deterministic. Runtime evidence applies to the pilot, not automatically to every fixture below.
 
 | Example | PLC / offline configuration | Topic |
 | --- | --- | --- |
-| [Conveyor](contoh/beckhoff/01-twincat-rt-x64-conveyor/) | TwinCAT RT x64 | Start/stop, 3 s warning horn and 10-part batch |
-| [OIP conveyor pilot](contoh/beckhoff/02-oip-conveyor/) | Native TwinCAT x64 + OIP; OpenPLC v4.3.2; Beckhoff Usermode 1.27.1 | Eight LD rungs; 9 scenarios / 54 checks on each engine; actual ADS/cargo traces; E-stop negative control; internal-simulation GIF; no hardware claim |
-| [01 - Digital I/O](contoh/beckhoff/01-digital-interlock/) | TwinCAT RT x64 | Start/stop, interlock and warning horn |
-| [02 - Digital I/O](contoh/beckhoff/02-digital-start-stop/) | TwinCAT RT x64 | Start/stop and warning horn |
-| [07 - Traffic light](contoh/beckhoff/07-traffic-light/) | TwinCAT RT x64; logical lamp signals | Four approaches and a pedestrian phase |
+| [Conveyor](examples/beckhoff/01-twincat-rt-x64-conveyor/) | TwinCAT RT x64 | Start/stop, 3 s warning horn and 10-part batch |
+| [OIP conveyor pilot](examples/beckhoff/02-oip-conveyor/) | Native TwinCAT x64 + OIP; OpenPLC v4.3.2; Beckhoff Usermode 1.27.1 | Eight LD rungs; 9 scenarios / 54 checks on each engine; actual ADS/cargo traces; E-stop negative control; internal-simulation GIF; no hardware claim |
+| [CX7000 conveyor](examples/beckhoff/03-cx7000-conveyor/) | TwinCAT OS (ARMV7-M) | Offline compiler and saved LD verification, no CX7028 mapping |
+| [01 - Digital I/O](examples/beckhoff/01-digital-interlock/) | TwinCAT RT x64 | Start/stop, interlock and warning horn |
+| [02 - Digital I/O](examples/beckhoff/02-digital-start-stop/) | TwinCAT RT x64 | Start/stop and warning horn |
+| [07 - Traffic light](examples/beckhoff/07-traffic-light/) | TwinCAT RT x64; logical lamp signals | Four approaches and a pedestrian phase |
 
 ## Demo
 
@@ -265,13 +266,13 @@ CODESYS runs headless while the agent creates the project, imports the LD progra
 
 ![CODESYS demo](docs/demo/demo-codesys.gif)
 
-Full-length MP4 videos (1080p) are kept on Google Drive, not on GitHub: see [docs/media.md](docs/media.md). Sysmac and Schneider recordings remain pending. The new [Delta](contoh/delta/01-dvp-ss2-conveyor/) and [Beckhoff](contoh/beckhoff/01-twincat-rt-x64-conveyor/) GIFs are explicitly native step captures, not continuous authoring videos or simulations.
+Full-length MP4 videos (1080p) are kept on Google Drive, not on GitHub: see [docs/media.md](docs/media.md). Sysmac and Schneider recordings remain pending. The new [Delta](examples/delta/01-dvp-ss2-conveyor/) and [Beckhoff](examples/beckhoff/01-twincat-rt-x64-conveyor/) GIFs are explicitly native step captures, not continuous authoring videos or simulations.
 
 ### Open Industry Project — conveyor simulation
 
-![Actual OIP conveyor simulation using the internal IEC and Jolt physics engines; not a Beckhoff runtime recording](contoh/beckhoff/02-oip-conveyor/media/oip-internal-conveyor.gif)
+![Actual OIP conveyor simulation using the internal IEC and Jolt physics engines; not a Beckhoff runtime recording](examples/beckhoff/02-oip-conveyor/media/oip-internal-conveyor.gif)
 
-Actual 30.8-second desktop recording, published as a 960×540, 5 fps GIF (1.43 MiB). Boxes move through the conveyor, photoeye and destination zone until the ten-part batch completes. The recording uses OIP's internal IEC/Jolt engine; it is not footage of the native Beckhoff runtime. The [complete example](contoh/beckhoff/02-oip-conveyor/) provides the native LD, nine scenarios / 54 checks, separate OpenPLC/ADS traces and the rejected E-stop mutant. The MP4 stays local; this preview reuses the example's single GIF rather than adding another binary.
+Actual 30.8-second desktop recording, published as a 960×540, 5 fps GIF (1.43 MiB). Boxes move through the conveyor, photoeye and destination zone until the ten-part batch completes. The recording uses OIP's internal IEC/Jolt engine; it is not footage of the native Beckhoff runtime. The [complete example](examples/beckhoff/02-oip-conveyor/) provides the native LD, nine scenarios / 54 checks, separate OpenPLC/ADS traces and the rejected E-stop mutant. The MP4 stays local; this preview reuses the example's single GIF rather than adding another binary.
 
 
 ## Install (Windows)
@@ -354,7 +355,7 @@ Downloading to a physical Omron PLC is a separate opt-in Windows tool, [`tools/o
 
 - **GX Works2.** Native compile and live ST/FBD sessions still require 1.635.0.1. On 1.580, only Ladder CSV import and export are enabled. Save the project in GX Works2 yourself, because the tool won't save an unnamed project. The 1.580 support lives in the fork; upstream focuses on editing `.gxw` files directly ([Arienax/gxworks-agent#11](https://github.com/Arienax/gxworks-agent/pull/11)).
 - **TIA Portal.** Add your Windows user to the `Siemens TIA Openness` group yourself and sign in again before the first start. Otherwise the server tries to do it through UAC and exits if that fails. TIA Portal asks for Openness access on every connect unless you choose "Yes to all".
-- **CX-Programmer.** The backend edits one project file, set by `--project`. Close that project before MCP writes; reopen the saved result rather than overwriting it from a stale editor. The upstream backend began with CP1E. The [extended probes](contoh/omron/cpu-probes/extended/) require documented local CPU/EM-bank/multiword corrections, not bundled without a redistribution license. Their native acceptance is not full CPU instruction coverage or a CS-series claim.
+- **CX-Programmer.** The backend edits one project file, set by `--project`. Close that project before MCP writes; reopen the saved result rather than overwriting it from a stale editor. The upstream backend began with CP1E. The [extended probes](examples/omron/cpu-probes/extended/) require documented local CPU/EM-bank/multiword corrections, not bundled without a redistribution license. Their native acceptance is not full CPU instruction coverage or a CS-series claim.
 - **Sysmac Studio.** Started by the backend with `-elevate`, which keeps Sysmac in the normal user session so UI Automation works (a plain launch restarts itself as Administrator, and then nothing can automate it). It writes into the open project, or creates an NX1P2 project if none is open. Read-back parses Sysmac's stored ladder listing, observed on 1.47. Map I/O to variables yourself. About 1 minute per write.
 - **CODESYS.** Runs CODESYS headless with your installed profile (`--profile`, default `CODESYS V3.5 SP21`); no window appears. Creates a new `.project` per write (an existing file is replaced only with `overwrite=true`, keeping a `.bak`). Variables are named IEC variables, optionally with `%IX`/`%QX` addresses. About 30 s per write. CODESYS 3.5 SP22+ also offers an official, licensed MCP Server add-on; this backend does not need it.
 - **Machine Expert - Basic.** Replaces all rungs of the first POU of a `.smbp`. Only the TM221M16R template is bundled; for another M221 save an empty project from the tool and pass its path. `compile` takes about 1 minute (2.5 minutes with `to_ladder`).

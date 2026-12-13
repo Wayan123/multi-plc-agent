@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-EXAMPLES = Path(__file__).resolve().parents[3] / 'contoh' / 'diadesigner'
+EXAMPLES = Path(__file__).resolve().parents[3] / 'examples' / 'diadesigner'
 
 
 def example(name):

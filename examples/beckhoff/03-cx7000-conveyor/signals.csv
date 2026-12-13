@@ -1,0 +1,10 @@
+signal,type,role,description,hmi_access
+StartPB,BOOL,input,Start request,read
+StopNC,BOOL,input,True while stop circuit status permits operation,read
+EStopHealthy,BOOL,input,Simulated permissive only; not a safety function,read
+PartSensor,BOOL,input,Part presence while the motor is commanded,read
+CountReset,BOOL,input,Independent counter reset,read
+RunReq,BOOL,internal,Sealed run request,read
+Horn,BOOL,output,Warning during the three-second delay,read
+Motor,BOOL,output,Motor command after the delay,read
+BatchLamp,BOOL,output,Counter reached ten,read

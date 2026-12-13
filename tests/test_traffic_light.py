@@ -5,13 +5,13 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'contoh' / 'omron'))
+sys.path.insert(0, str(ROOT / 'examples' / 'omron'))
 from offline import Machine
 
 
 class TrafficLightTest(unittest.TestCase):
     def test_all_lamps_have_expected_color_in_every_phase(self):
-        path = ROOT / 'contoh/omron/07-cp1h-x40dt-d-traffic-light/program.json'
+        path = ROOT / 'examples/omron/07-cp1h-x40dt-d-traffic-light/program.json'
         program = json.loads(path.read_text(encoding='utf-8'))
         rungs = [r for s in program['sections'] for r in s['rungs']]
         heads = [('100.00','100.01','100.02'), ('100.03','100.04','100.05'),

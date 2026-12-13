@@ -16,21 +16,21 @@ The full-length demo videos (MP4, 1080p) are kept outside GitHub so that the rep
 
 The folder contains `SHA256SUMS.txt` with a checksum for each file.
 
-The [Omron CPU instruction probes](../contoh/omron/cpu-probes/) include seven
+The [Omron CPU instruction probes](../examples/omron/cpu-probes/) include seven
 `omron-cpu-*.gif` previews in `docs/demo/`. Each uses two actual native window
 captures, before save and after reopen/recompile, cropped/resized and checked for
 private content. These are labelled step captures, not continuous recordings,
 runtime simulation or physical PLC evidence.
 
-The [Beckhoff conveyor](../contoh/beckhoff/01-twincat-rt-x64-conveyor/) and
-[Delta SS2 conveyor](../contoh/delta/01-dvp-ss2-conveyor/) each include a
+The [Beckhoff conveyor](../examples/beckhoff/01-twincat-rt-x64-conveyor/) and
+[Delta SS2 conveyor](../examples/delta/01-dvp-ss2-conveyor/) each include a
 `native-evidence.gif`: two actual owned native-window step captures, inspected
 frame by frame. Beckhoff shows LD/native build; Delta shows saved LD and IL with
 the native compile-complete message. Neither is continuous authoring, runtime
 simulation or hardware evidence.
 
-The [OIP conveyor pilot](../contoh/beckhoff/02-oip-conveyor/) includes one
-[actual simulation GIF](../contoh/beckhoff/02-oip-conveyor/media/oip-internal-conveyor.gif),
+The [OIP conveyor pilot](../examples/beckhoff/02-oip-conveyor/) includes one
+[actual simulation GIF](../examples/beckhoff/02-oip-conveyor/media/oip-internal-conveyor.gif),
 also embedded in the root README without duplicating the binary. It is a
 30.8-second, 960×540, 5 fps recording of the internal OIP IEC/Jolt simulation,
 not a Beckhoff runtime recording. Its 1,495,016 bytes fit the existing preview

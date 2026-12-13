@@ -9,7 +9,7 @@ plus a small fix to this repository's original MCP example client. It is not a n
 in-repository Omron backend. The external implementation has no published license;
 its source and local modifications are not bundled or published here.
 
-The public client fix is in `contoh/omron/mcp_build.py`: the tool selector argument
+The public client fix is in `examples/omron/mcp_build.py`: the tool selector argument
 is named `tool_name`, so `omron_set_symbol` can receive its required `name` payload
 without a Python argument collision.
 
@@ -75,7 +75,7 @@ and read-back, not instruction execution or timer accuracy.
 
 The initial machine-local inputs, CXT/CXP pairs and RPC receipts remain under
 `_scratch/omron-cpu-validation-20261102/`. The corrected sources are now published
-with the [seven CPU probes](../../contoh/omron/cpu-probes/), separately from the
+with the [seven CPU probes](../../examples/omron/cpu-probes/), separately from the
 canonical teaching-case manifests and HMI bindings. Restart an already-running
 Omron backend to load local source corrections; a mounted server may retain its
 old module.
@@ -196,7 +196,7 @@ empty editor-only rungs. CP2E's three-digit formatting initially failed the stri
 comparison; its actual values were inspected before adding that formatting rule.
 Different addresses, presets, opcodes or function codes are not normalized away.
 
-[Source-pinned evidence](../../contoh/omron/cpu-probes/mcp-evidence.json) includes
+[Source-pinned evidence](../../examples/omron/cpu-probes/mcp-evidence.json) includes
 the native compiler input and final saved hashes, original CXP projects, decoded
 CXT references, exact compiler output and seven GIFs. Decoded CXT is reference
 text, not a separately tested vendor GUI export. Native view/save metadata can
@@ -223,7 +223,7 @@ every separately installed vendor/backend environment.
 
 ## Extended CP1L and CJ2 profiles — 2026-11-04
 
-The original [28-profile package](../../contoh/omron/cpu-probes/extended/) was
+The original [28-profile package](../../examples/omron/cpu-probes/extended/) was
 authored through actual `multi-plc-agent` stdio and fresh external Omron MCP
 processes, not manual LD entry or changes to the unrelated mounted MCP project.
 
@@ -290,7 +290,7 @@ installation/repair changes require separate authorization.
 
 ### Artifacts and publication boundary
 
-The [evidence manifest](../../contoh/omron/cpu-probes/extended/evidence.json) pins
+The [evidence manifest](../../examples/omron/cpu-probes/extended/evidence.json) pins
 28 native CXP projects, decoded CXT references, source JSON, exact compiler logs,
 model/simulator outcomes and 28 reviewed GIFs. The CXP copies come from the
 byte-pinned accepted read-back snapshots, not later simulator/editor view-state

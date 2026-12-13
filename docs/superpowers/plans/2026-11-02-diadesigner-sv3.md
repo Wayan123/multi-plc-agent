@@ -55,7 +55,7 @@
 
 ## Task 3: Router, conveyor, examples and evidence
 
-**Files:** Modify `config.example.json`, README support/detail sections, `ROADMAP.md`, `CHANGELOG.md`; add original artifacts under `contoh/diadesigner/` and a reviewed GIF under `docs/demo/` only after success.
+**Files:** Modify `config.example.json`, README support/detail sections, `ROADMAP.md`, `CHANGELOG.md`; add original artifacts under `examples/diadesigner/` and a reviewed GIF under `docs/demo/` only after success.
 
 - [ ] Register the real backend with explicit prefix `delta_dia_` so existing WPLSoft `delta_` callers retain their meaning. Exercise it through `Router` rather than only direct Python handlers.
 - [ ] Through MCP generate the shared conveyor: start/stop seal-in, simulated E-stop permissive, three-second horn, product counter/reset, stop at ten and batch lamp. Native compile, save/reopen, persisted task/declarations and semantic read-back must all pass.

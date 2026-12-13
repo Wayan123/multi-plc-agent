@@ -6,7 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / 'examples/omron/cp2e-e20dr-a-six-lamps-ping-pong/program.json'
-sys.path.insert(0, str(ROOT / 'contoh' / 'omron'))
+sys.path.insert(0, str(ROOT / 'examples' / 'omron'))
 from offline import Machine
 
 EXPECTED = [1] + [2, 3, 4, 5, 6, 5, 4, 3, 2, 1] * 5
