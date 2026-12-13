@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any, TextIO
 
 from . import __version__
-from .backend import Backend, BackendError, BackendRPCError, BackendSpec
+from .backend import Backend, BackendError, BackendRPCError, BackendSpec, PendingReply
 
 PROTOCOL_VERSION = "2025-06-18"
 LIST_TOOL = "list_plc_backends"
@@ -35,7 +35,7 @@ class Router:
             try:
                 backend.start(PROTOCOL_VERSION, client_info)
             except BackendError as error:
-                backend.error = str(error)
+                backend.error = str(error) or "backend initialization failed"
                 backend.stop()
         with ThreadPoolExecutor(max_workers=max(1, len(self.backends))) as pool:
             list(pool.map(launch, self.backends))
@@ -52,19 +52,32 @@ class Router:
             "description": "List configured PLC backends: vendor, software, start status, server identity and exposed tool count.",
             "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         }]
+        # Distinct prefixes can still produce the same final tool name.
+        candidates: dict[str, tuple[Backend, dict[str, Any]]] = {}
         for backend in self.backends:
             if backend.error:
                 continue
             for tool in backend.tools:
-                original = tool["name"]
-                if original in backend.spec.deny:
+                if tool["name"] in backend.spec.deny:
                     continue
-                name = backend.spec.prefix + original
-                routes[name] = (backend, original)
-                exposed = dict(tool)
-                exposed["name"] = name
-                exposed["description"] = f"[{backend.spec.vendor} · {backend.spec.software or backend.spec.name}] " + str(tool.get("description", ""))
-                tools.append(exposed)
+                name = backend.spec.prefix + tool["name"]
+                if name == LIST_TOOL or name in candidates:
+                    backend.error = f"duplicate tool name {name!r}; check tool names and prefixes"
+                    if name in candidates:
+                        candidates[name][0].error = backend.error
+                else:
+                    candidates[name] = (backend, tool)
+        for backend in self.backends:
+            if backend.error:
+                backend.stop()
+        for name, (backend, tool) in candidates.items():
+            if backend.error:
+                continue
+            routes[name] = (backend, tool["name"])
+            exposed = dict(tool)
+            exposed["name"] = name
+            exposed["description"] = f"[{backend.spec.vendor} · {backend.spec.software or backend.spec.name}] " + str(tool.get("description", ""))
+            tools.append(exposed)
         self._routes, self._tools = routes, tools
 
     # -- MCP methods -----------------------------------------------------
@@ -89,9 +102,11 @@ class Router:
             })
         return {"backends": rows}
 
-    def call_tool(self, params: dict[str, Any]) -> dict[str, Any]:
+    def call_tool(self, params: dict[str, Any], *, reply: PendingReply | None = None) -> dict[str, Any]:
         name = params.get("name")
-        arguments = params.get("arguments") or {}
+        arguments = params.get("arguments", {})
+        if not isinstance(name, str) or not name or not isinstance(arguments, dict):
+            raise BackendRPCError({"code": -32602, "message": "expected a tool name and object arguments"})
         if name == LIST_TOOL:
             return _text_result(self.backend_status())
         route = self._routes.get(name)
@@ -100,10 +115,14 @@ class Router:
         backend, original = route
         if original in backend.spec.proxy_tools:
             inner = arguments.get("name")
-            if inner in backend.spec.deny:
+            if not isinstance(inner, str) or not inner:
+                raise BackendRPCError({"code": -32602, "message": "expected an inner tool name"})
+            normalized = inner.strip().casefold()
+            if (any(normalized == tool.casefold() for tool in backend.spec.deny)
+                    or any(normalized == tool.casefold() for tool in backend.spec.proxy_tools)):
                 return _text_result({"error": f"{inner!r} is not exposed through multi-plc-agent"}, is_error=True)
         try:
-            return backend.request("tools/call", {"name": original, "arguments": arguments})
+            return backend.request("tools/call", {"name": original, "arguments": arguments}, reply=reply)
         except BackendRPCError:
             raise
         except BackendError as error:
@@ -126,12 +145,26 @@ class StdioServer:
         self.stdin = stdin
         self.stdout = stdout
         self._write_lock = threading.Lock()
+        self._calls_lock = threading.Lock()
+        self._calls: dict[str | int, PendingReply] = {}
         self._started = False
 
     def write(self, message: dict[str, Any]) -> None:
         with self._write_lock:
             self.stdout.write(json.dumps(message, ensure_ascii=False) + "\n")
             self.stdout.flush()
+
+    def _cancel(self, params: Any) -> None:
+        if not isinstance(params, dict):
+            return
+        key = params.get("requestId")
+        reason = params.get("reason", "Client cancelled")
+        if type(key) not in (str, int) or not isinstance(reason, str):
+            return
+        with self._calls_lock:
+            reply = self._calls.get(key)
+            if reply is not None:
+                reply.cancel(reason)
 
     def serve(self) -> None:
         workers: list[threading.Thread] = []
@@ -145,10 +178,25 @@ class StdioServer:
                 except ValueError:
                     self.write({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}})
                     continue
+                if (not isinstance(message, dict) or message.get("jsonrpc") != "2.0"
+                        or not isinstance(message.get("method"), str)
+                        or ("id" in message and type(message["id"]) not in (str, int))):
+                    self.write({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "invalid request"}})
+                    continue
                 if "id" not in message:
-                    continue  # notifications (initialized, cancelled) need no reply
-                if message.get("method") == "tools/call":
-                    worker = threading.Thread(target=self._handle, args=(message,), daemon=True)
+                    if message["method"] == "notifications/cancelled":
+                        self._cancel(message.get("params"))
+                    continue
+                if message["method"] == "tools/call":
+                    key = message["id"]
+                    with self._calls_lock:
+                        if key in self._calls:
+                            self.write({"jsonrpc": "2.0", "id": key,
+                                        "error": {"code": -32600, "message": "duplicate in-flight request ID"}})
+                            continue
+                        reply = PendingReply()
+                        self._calls[key] = reply
+                    worker = threading.Thread(target=self._handle, args=(message, reply), daemon=True)
                     worker.start()
                     workers = [w for w in workers if w.is_alive()] + [worker]
                 else:
@@ -159,17 +207,20 @@ class StdioServer:
         finally:
             self.router.stop()
 
-    def _handle(self, message: dict[str, Any]) -> None:
+    def _handle(self, message: dict[str, Any], reply: PendingReply | None = None) -> None:
         request_id = message["id"]
+        response: dict[str, Any] = {"jsonrpc": "2.0", "id": request_id}
         method = message.get("method")
-        params = message.get("params") or {}
+        params = message.get("params", {})
         try:
+            if not isinstance(params, dict):
+                raise BackendRPCError({"code": -32602, "message": "expected object params"})
             if method == "initialize":
                 if not self._started:
                     self.router.start({"name": "multi-plc-agent", "version": __version__})
                     self._started = True
                 result: dict[str, Any] = {
-                    "protocolVersion": params.get("protocolVersion") or PROTOCOL_VERSION,
+                    "protocolVersion": PROTOCOL_VERSION,
                     "capabilities": {"tools": {"listChanged": False}},
                     "serverInfo": {"name": "multi-plc-agent", "version": __version__},
                     "instructions": INSTRUCTIONS,
@@ -179,14 +230,17 @@ class StdioServer:
             elif method == "tools/list":
                 result = self.router.list_tools()
             elif method == "tools/call":
-                result = self.router.call_tool(params)
+                result = self.router.call_tool(params, reply=reply)
             else:
-                self.write({"jsonrpc": "2.0", "id": request_id,
-                            "error": {"code": -32601, "message": f"method not found: {method}"}})
-                return
-            self.write({"jsonrpc": "2.0", "id": request_id, "result": result})
+                raise BackendRPCError({"code": -32601, "message": f"method not found: {method}"})
+            response["result"] = result
         except BackendRPCError as error:
-            self.write({"jsonrpc": "2.0", "id": request_id, "error": error.rpc_error})
+            response["error"] = error.rpc_error
         except Exception as error:  # report, never crash the stdio loop
-            self.write({"jsonrpc": "2.0", "id": request_id,
-                        "error": {"code": -32603, "message": f"{type(error).__name__}: {error}"}})
+            response["error"] = {"code": -32603, "message": f"{type(error).__name__}: {error}"}
+        if reply is not None:
+            with self._calls_lock:
+                del self._calls[request_id]
+                if reply.cancel_reason is not None:
+                    return
+        self.write(response)

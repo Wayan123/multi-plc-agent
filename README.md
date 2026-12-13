@@ -303,7 +303,11 @@ Set `"enabled": false` on any backend you don't use. Check that every backend st
 multi-plc-agent --config config.json --check
 ```
 
-The command exits with 0 only when every enabled backend reports `running`.
+The command exits with 0 only if at least one backend is enabled and every enabled backend reports `running`. An empty `backends` result means none were enabled. This checks MCP discovery, not a vendor build or PLC connection.
+
+The router negotiates MCP `2025-06-18` over stdio. Each backend has one `start_timeout_s` budget (default 180 seconds) for initialization and all `tools/list` pages. A bad page or repeated cursor invalidates that backend's entire catalog. If two exposed names collide after prefixing, both backends are isolated. Check `list_plc_backends`, fix the conflicting prefixes or duplicate tool names, then restart.
+
+`timeout_s` (default 600 seconds) limits the wait for a tool reply. On timeout the router requests cancellation and reports an unknown outcome. When a client cancels an in-flight tool call, the router forwards `notifications/cancelled` for that call only and discards late replies. A vendor may finish a write despite cancellation. Check the saved project before retrying; the router never retries automatically.
 
 ## Connect an MCP client
 
@@ -336,7 +340,7 @@ Ask the agent to call `list_plc_backends` first. It returns each backend's statu
 
 | Backend | Withheld by default | Why |
 | --- | --- | --- |
-| Siemens | `DownloadToPlc`, `GoOnline`, `SetWatchTableModifyValue`, every `Delete*`, `ClearExports`, `EnsureOpennessUserGroup`, `Doctor` | Live PLC writes, deletions, and a group change that runs through UAC |
+| Siemens | `DownloadToPlc`, `GoOnline`, `GoOffline`, `SetWatchTableModifyValue`, every `Delete*`, `ClearExports`, `EnsureOpennessUserGroup`, `Doctor` | PLC connection changes, live writes, deletions, and a group change that runs through UAC |
 | Siemens | The same names called through `CallTool` | `CallTool` reaches tools that aren't listed, so the router checks the inner name |
 | Omron CX-Programmer | `delete_rung` | Deletion |
 | In-repo backends | (nothing to withhold) | They have no tools that go online, download or upload |

@@ -41,13 +41,14 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     router = Router(specs)
     if args.check:
-        router.start({"name": "multi-plc-agent-check", "version": __version__})
         try:
+            router.start({"name": "multi-plc-agent-check", "version": __version__})
             status = router.backend_status()
         finally:
             router.stop()
         print(json.dumps(status, ensure_ascii=False, indent=2))
-        return 0 if all(row["status"] == "running" for row in status["backends"]) else 1
+        rows = status["backends"]
+        return 0 if rows and all(row["status"] == "running" for row in rows) else 1
     stdin = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8")
     stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", line_buffering=True)
     StdioServer(router, stdin, stdout).serve()
