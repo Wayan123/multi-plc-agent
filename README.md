@@ -239,6 +239,8 @@ The original recordings below are continuous runs: the agent's MCP calls appear 
 
 The agent imports 5 rungs and 11 device comments into MAIN, and Check Program reports "No error found".
 
+The [three FX3U teaching examples](examples/mitsubishi/) are separate from this demo. They include the English editor exports, saved-project MCP readbacks and GX Simulator2 observations for interlock, timed start/stop and pedestrian traffic control.
+
 ![GX Works2 demo](docs/demo/demo-gxworks2.gif)
 
 ### Omron CX-Programmer 9.75 (CP1E-NA)
@@ -358,7 +360,7 @@ Downloading to a physical Omron PLC is a separate opt-in Windows tool, [`tools/o
 
 ## Per-backend notes
 
-- **GX Works2.** Native compile and live ST/FBD sessions still require 1.635.0.1. On 1.580, only Ladder CSV import and export are enabled. Save the project in GX Works2 yourself, because the tool won't save an unnamed project. The 1.580 support lives in the fork; upstream focuses on editing `.gxw` files directly ([Arienax/gxworks-agent#11](https://github.com/Arienax/gxworks-agent/pull/11)).
+- **GX Works2.** The native compiler adapter and live ST/FBD sessions require 1.635.0.1. With the [1.580 fork](https://github.com/Wayan123/gxworks-agent), build and save unnamed Ladder projects in the editor. On English 1.580E the session snapshot parser rejected the CSV header. Use `mitsubishi_inspect_gxw_project` on the saved file and [verify MAIN and the comments](examples/mitsubishi/). Successful CSV import alone is not sufficient.
 - **TIA Portal.** Add your Windows user to the `Siemens TIA Openness` group yourself and sign in again before the first start. Otherwise the server tries to do it through UAC and exits if that fails. TIA Portal asks for Openness access on every connect unless you choose "Yes to all".
 - **CX-Programmer.** The backend edits one project file, set by `--project`. Close that project before MCP writes; reopen the saved result rather than overwriting it from a stale editor. The upstream backend began with CP1E. The [extended probes](examples/omron/cpu-probes/extended/) require documented local CPU/EM-bank/multiword corrections, not bundled without a redistribution license. Their native acceptance is not full CPU instruction coverage or a CS-series claim.
 - **Sysmac Studio.** Start with Sysmac closed. The first `sysmac_write_program` opens a new non-elevated editor and creates a project. Keep the same MCP session for subsequent writes, `sysmac_build` and `sysmac_read_program`. Use a unique `project_name` or omit it for an automatic name. Replacing an existing POU requires `overwrite: true` and a new backup, except for the blank Program0 in a fresh project. The writer refuses changes that would reorder other programs. Leave the desktop idle during automation. The editor stays open for review. Map I/O separately.

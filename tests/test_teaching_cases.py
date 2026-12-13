@@ -8,6 +8,24 @@ import pytest
 from examples.teaching_cases import VENDORS, request_for, symbol_map
 
 
+def gx_rungs(request):
+    """Decode the compact Ladder subset actually submitted to GXWorks Agent."""
+    def instruction(text):
+        op, *args = text.split()
+        return {'kind': op, 'args': args}
+
+    for row in request['r']:
+        branch, = row['b']
+        output, = branch['o']
+        elements = [instruction(text) for text in row['c']]
+        for part in branch['i']:
+            if isinstance(part, str):
+                elements.append(instruction(part))
+            else:
+                elements.append({'branch': [[instruction(item) for item in leg] for leg in part['or']]})
+        yield {'elements': [*elements, instruction(output)]}
+
+
 class ScanModel:
     """Test-only boolean/TON interpreter; reject anything outside this explicit subset."""
     def __init__(self, vendor, number):
@@ -16,7 +34,7 @@ class ScanModel:
         mapping = symbol_map(vendor, number)
         inverse = {address: name for name, address in mapping.items()}
         request = request_for(vendor, number)
-        self.rungs = request.get('main', request.get('rungs'))
+        self.rungs = list(gx_rungs(request)) if vendor == 'mitsubishi' else request.get('main', request.get('rungs'))
         self.inverse = inverse
 
     def ref(self, address):
@@ -41,12 +59,12 @@ class ScanModel:
             powered = contacts(condition)
             kind, args = output['kind'], output['args']
             name = self.ref(args[0])
-            if kind == 'OUT':
+            if kind in ('OUT', 'COIL'):
                 self.values[name] = powered
             elif kind in ('SET', 'OUTL'):
                 if powered:
                     self.values[name] = True
-            elif kind in ('TON', 'TMR'):
+            elif kind in ('TON', 'TMR', 'TIMER'):
                 if args[0].startswith('%'):
                     done_address = args[0] + '.Q'
                 elif '.' in args[0] and not args[0].endswith('.Q'):
@@ -56,7 +74,7 @@ class ScanModel:
                 else:
                     done_address = args[0] + '.Q'
                 name = self.ref(done_address).removesuffix('.Q')
-                if kind == 'TMR':
+                if kind in ('TMR', 'TIMER'):
                     duration = int(args[1].removeprefix('K')) / 10
                 elif len(args) == 3:
                     duration = int(args[1]) * int(args[2]) / 1000 if '.' in args[0] and not args[0].startswith('%') else int(args[1])

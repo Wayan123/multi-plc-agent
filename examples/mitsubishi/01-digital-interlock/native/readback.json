@@ -1,0 +1,170 @@
+{
+  "kind": "gxw_file_snapshot",
+  "cpu_menu": "FX3U/FX3UC",
+  "program_name": "MAIN.Program.pou",
+  "target_mode": "ladder",
+  "coverage": {
+    "parse_status": "complete",
+    "network_count": 2,
+    "parsed_network_count": 2,
+    "unknown_instructions": [],
+    "semantic_status": "static_only",
+    "runtime_verified": false
+  },
+  "device_comments": {
+    "X0": "StartPB",
+    "X1": "StopHealthy",
+    "X2": "EStopHealthy",
+    "X3": "GuardHealthy",
+    "M0": "Armed",
+    "M1": "RunRequest",
+    "Y0": "Motor",
+    "Y1": "Horn",
+    "T0": "StartDelay"
+  },
+  "networks": [
+    {
+      "id": "N0001",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "X1"
+          ]
+        },
+        {
+          "op": "AND",
+          "args": [
+            "X2"
+          ]
+        },
+        {
+          "op": "AND",
+          "args": [
+            "X3"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "LD",
+          "args": [
+            "M0"
+          ]
+        },
+        {
+          "op": "ORI",
+          "args": [
+            "X0"
+          ]
+        },
+        {
+          "op": "ANB",
+          "args": []
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M0"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "LD",
+          "args": [
+            "M1"
+          ]
+        },
+        {
+          "op": "LD",
+          "args": [
+            "X0"
+          ]
+        },
+        {
+          "op": "AND",
+          "args": [
+            "M0"
+          ]
+        },
+        {
+          "op": "ORB",
+          "args": []
+        },
+        {
+          "op": "ANB",
+          "args": []
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0002",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M1"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "T0",
+            "K30"
+          ]
+        },
+        {
+          "op": "MRD",
+          "args": []
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "T0"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "Y1"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "T0"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "Y0"
+          ]
+        },
+        {
+          "op": "END",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

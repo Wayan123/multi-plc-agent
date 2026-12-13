@@ -1,0 +1,1020 @@
+{
+  "r": [
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M11"
+          ],
+          "o": [
+            "TIMER T0 K20"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M12"
+          ],
+          "o": [
+            "TIMER T1 K100"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M13"
+          ],
+          "o": [
+            "TIMER T2 K30"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M14"
+          ],
+          "o": [
+            "TIMER T3 K20"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M15"
+          ],
+          "o": [
+            "TIMER T4 K100"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M16"
+          ],
+          "o": [
+            "TIMER T5 K30"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M17"
+          ],
+          "o": [
+            "TIMER T6 K20"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M18"
+          ],
+          "o": [
+            "TIMER T7 K50"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M11",
+            "NC T0"
+          ],
+          "o": [
+            "COIL M19"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M11",
+            "NO T0"
+          ],
+          "o": [
+            "COIL M27"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M12",
+            "NC T1"
+          ],
+          "o": [
+            "COIL M20"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M12",
+            "NO T1"
+          ],
+          "o": [
+            "COIL M28"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M13",
+            "NC T2"
+          ],
+          "o": [
+            "COIL M21"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M13",
+            "NO T2"
+          ],
+          "o": [
+            "COIL M29"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M14",
+            "NC T3"
+          ],
+          "o": [
+            "COIL M22"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M14",
+            "NO T3"
+          ],
+          "o": [
+            "COIL M30"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M15",
+            "NC T4"
+          ],
+          "o": [
+            "COIL M23"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M15",
+            "NO T4"
+          ],
+          "o": [
+            "COIL M31"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M16",
+            "NC T5"
+          ],
+          "o": [
+            "COIL M24"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M16",
+            "NO T5"
+          ],
+          "o": [
+            "COIL M32"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M17",
+            "NC T6"
+          ],
+          "o": [
+            "COIL M25"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M17",
+            "NO T6"
+          ],
+          "o": [
+            "COIL M33"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M18",
+            "NC T7"
+          ],
+          "o": [
+            "COIL M26"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M18",
+            "NO T7"
+          ],
+          "o": [
+            "COIL M34"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            {
+              "or": [
+                [
+                  "NO M19"
+                ],
+                [
+                  "NO M34"
+                ],
+                [
+                  "NC M10"
+                ]
+              ]
+            }
+          ],
+          "o": [
+            "COIL M11"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            {
+              "or": [
+                [
+                  "NO M20"
+                ],
+                [
+                  "NO M27"
+                ]
+              ]
+            }
+          ],
+          "o": [
+            "COIL M12"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            {
+              "or": [
+                [
+                  "NO M21"
+                ],
+                [
+                  "NO M28"
+                ]
+              ]
+            }
+          ],
+          "o": [
+            "COIL M13"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            {
+              "or": [
+                [
+                  "NO M22"
+                ],
+                [
+                  "NO M29"
+                ]
+              ]
+            }
+          ],
+          "o": [
+            "COIL M14"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            {
+              "or": [
+                [
+                  "NO M23"
+                ],
+                [
+                  "NO M30"
+                ]
+              ]
+            }
+          ],
+          "o": [
+            "COIL M15"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            {
+              "or": [
+                [
+                  "NO M24"
+                ],
+                [
+                  "NO M31"
+                ]
+              ]
+            }
+          ],
+          "o": [
+            "COIL M16"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            {
+              "or": [
+                [
+                  "NO M25"
+                ],
+                [
+                  "NO M32"
+                ]
+              ]
+            }
+          ],
+          "o": [
+            "COIL M17"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            {
+              "or": [
+                [
+                  "NO M26"
+                ],
+                [
+                  "NO M33"
+                ]
+              ]
+            }
+          ],
+          "o": [
+            "COIL M18"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NC M10"
+          ],
+          "o": [
+            "SET M10"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M12",
+            "NC M11",
+            "NC M13",
+            "NC M14",
+            "NC M15",
+            "NC M16",
+            "NC M17",
+            "NC M18"
+          ],
+          "o": [
+            "COIL M35"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M13",
+            "NC M11",
+            "NC M12",
+            "NC M14",
+            "NC M15",
+            "NC M16",
+            "NC M17",
+            "NC M18"
+          ],
+          "o": [
+            "COIL M36"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M15",
+            "NC M11",
+            "NC M12",
+            "NC M13",
+            "NC M14",
+            "NC M16",
+            "NC M17",
+            "NC M18"
+          ],
+          "o": [
+            "COIL M37"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M16",
+            "NC M11",
+            "NC M12",
+            "NC M13",
+            "NC M14",
+            "NC M15",
+            "NC M17",
+            "NC M18"
+          ],
+          "o": [
+            "COIL M38"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M18",
+            "NC M11",
+            "NC M12",
+            "NC M13",
+            "NC M14",
+            "NC M15",
+            "NC M16",
+            "NC M17"
+          ],
+          "o": [
+            "COIL M39"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NC M35",
+            "NC M36"
+          ],
+          "o": [
+            "COIL M100"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M36"
+          ],
+          "o": [
+            "COIL M101"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M35"
+          ],
+          "o": [
+            "COIL M102"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NC M35",
+            "NC M36"
+          ],
+          "o": [
+            "COIL M103"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M36"
+          ],
+          "o": [
+            "COIL M104"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M35"
+          ],
+          "o": [
+            "COIL M105"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NC M37",
+            "NC M38"
+          ],
+          "o": [
+            "COIL M106"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M38"
+          ],
+          "o": [
+            "COIL M107"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M37"
+          ],
+          "o": [
+            "COIL M108"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NC M37",
+            "NC M38"
+          ],
+          "o": [
+            "COIL M109"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M38"
+          ],
+          "o": [
+            "COIL M110"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M37"
+          ],
+          "o": [
+            "COIL M111"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NC M39"
+          ],
+          "o": [
+            "COIL M112"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M39"
+          ],
+          "o": [
+            "COIL M113"
+          ]
+        }
+      ]
+    }
+  ],
+  "device_comments": [
+    {
+      "address": "M10",
+      "comment": "Initialised"
+    },
+    {
+      "address": "M11",
+      "comment": "Stage0"
+    },
+    {
+      "address": "M12",
+      "comment": "Stage1"
+    },
+    {
+      "address": "M13",
+      "comment": "Stage2"
+    },
+    {
+      "address": "M14",
+      "comment": "Stage3"
+    },
+    {
+      "address": "M15",
+      "comment": "Stage4"
+    },
+    {
+      "address": "M16",
+      "comment": "Stage5"
+    },
+    {
+      "address": "M17",
+      "comment": "Stage6"
+    },
+    {
+      "address": "M18",
+      "comment": "Stage7"
+    },
+    {
+      "address": "M19",
+      "comment": "Hold0"
+    },
+    {
+      "address": "M20",
+      "comment": "Hold1"
+    },
+    {
+      "address": "M21",
+      "comment": "Hold2"
+    },
+    {
+      "address": "M22",
+      "comment": "Hold3"
+    },
+    {
+      "address": "M23",
+      "comment": "Hold4"
+    },
+    {
+      "address": "M24",
+      "comment": "Hold5"
+    },
+    {
+      "address": "M25",
+      "comment": "Hold6"
+    },
+    {
+      "address": "M26",
+      "comment": "Hold7"
+    },
+    {
+      "address": "M27",
+      "comment": "Advance0"
+    },
+    {
+      "address": "M28",
+      "comment": "Advance1"
+    },
+    {
+      "address": "M29",
+      "comment": "Advance2"
+    },
+    {
+      "address": "M30",
+      "comment": "Advance3"
+    },
+    {
+      "address": "M31",
+      "comment": "Advance4"
+    },
+    {
+      "address": "M32",
+      "comment": "Advance5"
+    },
+    {
+      "address": "M33",
+      "comment": "Advance6"
+    },
+    {
+      "address": "M34",
+      "comment": "Advance7"
+    },
+    {
+      "address": "M35",
+      "comment": "NSGreenPermit"
+    },
+    {
+      "address": "M36",
+      "comment": "NSYellowPermit"
+    },
+    {
+      "address": "M37",
+      "comment": "EWGreenPermit"
+    },
+    {
+      "address": "M38",
+      "comment": "EWYellowPermit"
+    },
+    {
+      "address": "M39",
+      "comment": "PedGreenPermit"
+    },
+    {
+      "address": "M100",
+      "comment": "NorthRed"
+    },
+    {
+      "address": "M101",
+      "comment": "NorthYellow"
+    },
+    {
+      "address": "M102",
+      "comment": "NorthGreen"
+    },
+    {
+      "address": "M103",
+      "comment": "SouthRed"
+    },
+    {
+      "address": "M104",
+      "comment": "SouthYellow"
+    },
+    {
+      "address": "M105",
+      "comment": "SouthGreen"
+    },
+    {
+      "address": "M106",
+      "comment": "EastRed"
+    },
+    {
+      "address": "M107",
+      "comment": "EastYellow"
+    },
+    {
+      "address": "M108",
+      "comment": "EastGreen"
+    },
+    {
+      "address": "M109",
+      "comment": "WestRed"
+    },
+    {
+      "address": "M110",
+      "comment": "WestYellow"
+    },
+    {
+      "address": "M111",
+      "comment": "WestGreen"
+    },
+    {
+      "address": "M112",
+      "comment": "PedRed"
+    },
+    {
+      "address": "M113",
+      "comment": "PedGreen"
+    },
+    {
+      "address": "T0",
+      "comment": "StageTimer0"
+    },
+    {
+      "address": "T1",
+      "comment": "StageTimer1"
+    },
+    {
+      "address": "T2",
+      "comment": "StageTimer2"
+    },
+    {
+      "address": "T3",
+      "comment": "StageTimer3"
+    },
+    {
+      "address": "T4",
+      "comment": "StageTimer4"
+    },
+    {
+      "address": "T5",
+      "comment": "StageTimer5"
+    },
+    {
+      "address": "T6",
+      "comment": "StageTimer6"
+    },
+    {
+      "address": "T7",
+      "comment": "StageTimer7"
+    }
+  ]
+}
