@@ -1,6 +1,7 @@
 """Delta backend: validation, IL generation, DVP word codec and .dvp patching."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -50,6 +51,19 @@ OBSERVED = {
     "RST C199": [0x0007, 0x86C7, 0x840E], "OUT S7": [0xC007],
     "TMR T200 K32767": [0x0003, 0x81C8, 0x80FF, 0x807F], "CNT C199 K32767": [0x0005, 0x83C7, 0x80FF, 0x807F],
     "OUT Y377": [0xC5FF],
+    # WPLSoft 2.52, ES2, entered in Instruction List mode and saved.
+    "LDP X0": [0x0101, 0x8400, 0x8004], "LDF Y3": [0x0102, 0x8403, 0x8005],
+    "ANDP M1536": [0x0103, 0x8400, 0x8010], "ANDF M10": [0x0104, 0x840A, 0x8008],
+    "ORP X10": [0x0105, 0x8408, 0x8004], "ORF S7": [0x0106, 0x8407, 0x8000],
+    "LD= D0 K5": [0x01D0, 0x8600, 0x8600, 0x8005, 0x8000],
+    "AND<> D100 D0": [0x01E8, 0x86C8, 0x8600, 0x8600, 0x8600],
+    "OR<= D5 K6": [0x01FA, 0x860A, 0x8600, 0x8006, 0x8000],
+    "MOV K-12 D0": [0x0028, 0x80F4, 0x80FF, 0x8600, 0x8600],
+    "MOV D9999 D4999": [0x0028, 0x861E, 0x864E, 0x860E, 0x8627],
+    "ADD D100 K200 D12": [0x0038, 0x86C8, 0x8600, 0x80C8, 0x8000, 0x8618, 0x8600],
+    "SUB D1 D2 D100": [0x003A, 0x8602, 0x8600, 0x8604, 0x8600, 0x86C8, 0x8600],
+    "MUL D7 K100 D20": [0x003C, 0x860E, 0x8600, 0x8064, 0x8000, 0x8628, 0x8600],
+    "DIV D20 K5 D30": [0x003E, 0x8628, 0x8600, 0x8005, 0x8000, 0x863C, 0x8600],
 }
 
 
@@ -134,7 +148,70 @@ def test_server_write_requires_flag_and_validates(tmp_path):
     assert on.call("read_il", {"path": made["path"]})["il"] == []
     with pytest.raises(RuntimeError):  # GUI step needs --gui-python
         on.call("write_ladder", {"path": made["path"], "rungs": CONVEYOR})
-    assert on.call("list_templates", {})["templates"] == ["SS2"]
+    assert dvp.read_il(Path(made["path"]).read_bytes()) == []
+    assert on.call("list_templates", {})["templates"] == ["ES2", "SS2"]
+
+
+@pytest.mark.parametrize("op,args", [
+    ("DIV", ["D5", "K-0", "D20"]), ("DIV", ["D5", "D4", "D20"]),
+    ("DIV", ["D5", "K1", "D999"]), ("MUL", ["K3", "D1", "D4999"]),
+    ("MOV", ["D5000", "D2"]), ("ADD", ["D1", "K32768", "D0"]),
+    ("SUB", ["K-32769", "K1", "D1"]), ("MOV", ["D0", "K2"]), ("MOV", ["D1000", "D1"]),
+])
+def test_word_operands_rejected_before_native_write(op, args):
+    assert validate([{"elements": [c("X1"), {"kind": op, "args": args}]}])
+
+
+def test_guard_cannot_be_bypassed_by_or_leg():
+    guard = {"kind": "NE", "args": ["D4", "K0"]}
+    div = {"kind": "DIV", "args": ["D0", "D4", "D4998"]}
+    assert validate([{"elements": [{"branch": [[guard], [c("M0")]]}, div]}])
+    assert not validate([{"elements": [guard, div]}])
+
+
+def test_es2_register_limit_and_notes():
+    op = {"kind": "MOV", "args": ["K-32768", "D9999"], "note": "Sample"}
+    rungs = [{"elements": [c("X0", "LDP"), op]}]
+    assert validate(rungs, model="SS2")
+    assert not validate(rungs, model="ES2")
+    assert device_notes(rungs, {}) == {"D9999": "Sample"}
+    assert il_text(decode(encode(expected_il(rungs)))) == ["LDP X0", "MOV K-32768 D9999", "END"]
+    assert validate(rungs, {"D10000": "Invalid"}, model="ES2")
+
+
+def test_model_and_overwrite_are_explicit(tmp_path):
+    s = server.Server(None, None, True)
+    path = tmp_path / "active.dvp"
+    with pytest.raises(ValueError):
+        s.call("new_project", {"path": str(path), "template": "../templates/SS2"})
+    s.call("new_project", {"path": str(path), "template": "ES2"})
+    original = path.read_bytes()
+    assert dvp.program_area(original)[1] == 15872 and not dvp.device_comments(original)
+    assert not s.call("write_ladder", {"path": str(path), "model": "SS2", "rungs": CONVEYOR})["ok"]
+    populated = dvp.patch(original, expected_il(CONVEYOR), {})
+    path.write_bytes(populated)
+    with pytest.raises(FileExistsError):
+        s.call("write_ladder", {"path": str(path), "rungs": CONVEYOR})
+    assert path.read_bytes() == populated
+
+
+def test_native_es2_branches_and_segment_placement():
+    case = Path(__file__).resolve().parents[3] / "examples/delta/08-es2-batch-progress"
+    req = json.loads((case / "request.json").read_text())
+    saved = (case / "native/ES2Batch.dvp").read_bytes()
+    assert dvp.project_model(saved) == "ES2"
+    assert dvp.read_il(saved) == expected_il(req["rungs"])
+    assert dvp.device_comments(saved) == req["aliases"]
+    assert dvp.segments_match(saved, req["rungs"])
+    assert not dvp.segments_match(saved.replace(b"<SMT>", b"<BAD>", 1), req["rungs"])
+    assert not dvp.segments_match(saved.replace(b"five-part", b"nine-part"), req["rungs"])
+
+
+def test_reject_invalid_comment_delimiters_and_truncation():
+    for text in ("</SegCmt>", "<DataEnd>", "a" * 61):
+        assert validate([dict(CONVEYOR[0], comment=text)])
+    with pytest.raises(dvp.DvpError):
+        dvp.segment_comments(b"<SegCmt>\n<0><Cnt=3>\nab</SegCmt>")
 
 
 def test_win_path():

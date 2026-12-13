@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
-from .dvp import device_comments, patch, read_il, segment_comments
+from .dvp import device_comments, insert_segments, patch, project_model, read_il, segment_comments, segments_match
 from .il import expected_il, il_text, device_notes, validate
 
 PROTOCOL_VERSION = "2025-06-18"
@@ -34,6 +34,8 @@ RUNG_SCHEMA = {
     "required": ["elements"],
 }
 LADDER_PROPS = {
+    "model": {"type": "string", "enum": ["SS2", "ES2"],
+              "description": "Validation defaults to SS2. Writes infer the file model and reject mismatches."},
     "rungs": {"type": "array", "items": RUNG_SCHEMA},
     "aliases": {"type": "object", "additionalProperties": {"type": "string"},
                 "description": "Device comment per address, e.g. {\"X0\": \"Start PB\"}"},
@@ -42,12 +44,13 @@ LADDER_PROPS = {
 INSTRUCTIONS = (
     "Delta DVP-ES2/SS2 addresses: inputs X0.. and outputs Y0.. (octal: X7 then X10), relays M0..M4095, "
     "steps S0..S1023, timers T0..T255 (T0..T199 count in 100 ms: K30 = 3 s), 16-bit counters C0..C199. "
-    "Rung elements: contacts {kind: NO|NC, args: [addr], note?}, parallel {branch: [[...], [...]]} (legs are "
-    "series of contacts/branches, nesting allowed), then exactly one output: OUT [Y|M|S], SET [Y|M|S], "
-    "RST [addr], TMR [Tn, Kpreset], CNT [Cn, Kpreset]. Notes and aliases become device comments. Rung "
-    "comments are not written (WPLSoft segment comments need a binary record this backend does not "
-    "produce). Call delta_validate, then delta_write_ladder (replaces the whole program of a .dvp, checks "
-    "it in WPLSoft and saves), then delta_read_il to verify."
+    "Contacts NO/NC/LDP/LDF [bit], comparisons EQ/NE/GT/GE/LT/LE [Dn, Dn|K], parallel "
+    "{branch: [[...], [...]]}, then one output OUT/SET/RST, TMR/CNT [device, Kpreset], MOV [src, Ddest] "
+    "or ADD/SUB/MUL/DIV [src1, src2, Ddest]. Sources: K-32768..K32767 or D0..999, D2000..4999 "
+    "(ES2: ..9999). MUL/DIV write two registers. Guard DIV register divisors with series NE [divisor,K0]. "
+    "Use {kind, args, note?}. Rung comment is a segment; aliases and notes are device comments. "
+    "Call delta_validate with model, then delta_new_project with matching template, delta_write_ladder, "
+    "delta_compile and delta_read_il. Use a dedicated idle desktop. No PLC connection."
 )
 
 
@@ -58,11 +61,11 @@ def _tools() -> list[dict[str, Any]]:
         {"name": "list_templates", "description": "Empty project templates (PLC models) new_project can copy.",
          "inputSchema": schema({})},
         {"name": "new_project", "description": "Create an empty .dvp from a template (saved from WPLSoft 2.52). Refuses to overwrite.",
-         "inputSchema": schema({"path": {"type": "string"}, "template": {"type": "string"}}, ["path"])},
+         "inputSchema": schema({"path": {"type": "string"}, "template": {"type": "string", "enum": ["SS2", "ES2"]}}, ["path"])},
         {"name": "validate", "description": "Check rungs (structure, ES2/SS2 device ranges, presets) and return the IL they compile to. Writes nothing.",
          "inputSchema": schema(LADDER_PROPS, ["rungs"])},
-        {"name": "write_ladder", "description": "Replace the whole program of a .dvp with the rungs, add device comments, run WPLSoft's grammar check (Instruction => Ladder, Ladder => Instruction) and save through WPLSoft. Keeps a .bak copy; the file is restored if the check fails.",
-         "inputSchema": schema({**LADDER_PROPS, "path": {"type": "string"}}, ["path", "rungs"])},
+        {"name": "write_ladder", "description": "Stage and verify a native WPLSoft save including segment and device comments. A populated project requires overwrite=true and is rebuilt from its model template. Keeps a backup.",
+         "inputSchema": schema({**LADDER_PROPS, "path": {"type": "string"}, "overwrite": {"type": "boolean"}}, ["path", "rungs"])},
         {"name": "compile", "description": "Open a .dvp in WPLSoft and run Compiler > Instruction => Ladder and Ladder => Instruction. Returns error count and messages. Does not save.",
          "inputSchema": schema({"path": {"type": "string"}}, ["path"])},
         {"name": "read_il", "description": "Decode the program of a .dvp into instruction list, with device and segment comments. Needs no WPLSoft.",
@@ -100,32 +103,80 @@ class Server:
         if not self.allow_write:
             raise PermissionError("writing is disabled; start the server with --allow-write")
         p = Path(path)
-        if p.suffix.lower() != ".dvp":
-            raise ValueError("path must end with .dvp")
-        return p
+        if p.suffix.lower() != ".dvp" or p.is_symlink():
+            raise ValueError("expected a non-symlink .dvp path")
+        return p.resolve()
+
+    def _write(self, path: Path, original: bytes, base: bytes, model: str, rungs: list, aliases: dict) -> dict:
+        want = expected_il(rungs)
+        notes = device_notes(rungs, aliases)
+        comments = any(r.get("comment") for r in rungs)
+        with tempfile.TemporaryDirectory(dir=path.parent, prefix="wpl_") as work:
+            # WPLSoft can reuse segment rows by file stem, even across different directories.
+            prefix = Path(work) / Path(work).name
+            stage = prefix.with_suffix(".dvp")
+            saved = prefix.with_name(prefix.name + "_il.dvp")
+            stage.write_bytes(patch(base, want, notes))
+            result = self._gui({"path": _win_path(str(stage)), "save_as": _win_path(str(saved))})
+            result.update(written=False, model=model, rungs=len(rungs), rung_comments_written=False)
+            for pass_number in range(2 if comments else 1):
+                if not result.get("ok") or not result.get("saved"):
+                    result["ok"] = False
+                    return result
+                data = saved.read_bytes()
+                got = read_il(data)
+                actual = device_comments(data)
+                result.update(il=il_text(got), il_matches=got == want, model_matches=project_model(data) == model,
+                              aliases_match=all(actual.get(k) == v for k, v in notes.items()))
+                if not (result["il_matches"] and result["model_matches"] and result["aliases_match"]):
+                    result.update(ok=False, expected_il=il_text(want), error="native readback mismatch")
+                    return result
+                if comments and pass_number == 0:
+                    stage = prefix.with_name(prefix.name + "_ld.dvp")
+                    stage.write_bytes(insert_segments(data, rungs))
+                    saved = prefix.with_name(prefix.name + "_final.dvp")
+                    check = self._gui({"path": _win_path(str(stage)), "save_as": _win_path(str(saved)),
+                                       "from_ladder": True})
+                    result["segment_compile"] = check
+                    if not check.get("ok") or not check.get("saved"):
+                        result.update(ok=False, saved=False, error_count=check.get("error_count"),
+                                      error=check.get("error", "segment compile failed"))
+                        return result
+            if comments:
+                if not segments_match(data, rungs):
+                    result.update(ok=False, error="segment text or native rung placement mismatch")
+                    return result
+                result["rung_comments_written"] = True
+            if path.is_symlink() or path.read_bytes() != original:
+                raise RuntimeError("project changed during native compile; refusing to replace it")
+            with tempfile.NamedTemporaryFile(dir=path.parent, prefix=path.name + ".", suffix=".bak",
+                                             delete=False) as backup:
+                backup.write(original)
+            os.replace(saved, path)
+            result.update(written=True, backup=backup.name)
+            return result
 
     def call(self, name: str, args: dict[str, Any]) -> Any:
         if name == "list_templates":
-            return {"templates": sorted(p.stem for p in TEMPLATES.glob("*.dvp")),
-                    "note": "SS2 also fits ES2 programs of this size. Other models: create the project in WPLSoft (File > New) and pass its path."}
+            return {"templates": ["ES2", "SS2"], "note": "Select the actual model. Default: SS2."}
         if name == "new_project":
             dest = self._writable(args["path"])
-            template = TEMPLATES / f"{args.get('template') or 'SS2'}.dvp"
-            if not template.exists():
-                raise FileNotFoundError(f"unknown template {template.stem!r}")
-            if dest.exists():
-                raise FileExistsError(f"{dest} exists")
+            model = args.get("template", "SS2")
+            if model not in ("SS2", "ES2"):
+                raise ValueError("expected template SS2 or ES2")
+            template = TEMPLATES / f"{model}.dvp"
             dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(template, dest)
+            with template.open("rb") as source, dest.open("xb") as target:
+                shutil.copyfileobj(source, target)
             return {"ok": True, "path": str(dest.resolve()), "template": template.stem}
         if name == "read_il":
             data = Path(args["path"]).read_bytes()
             notes = {a: t for a, t in device_comments(data).items() if not _builtin_comment(a)}
-            return {"il": il_text(read_il(data)), "device_comments": notes,
+            return {"model": project_model(data), "il": il_text(read_il(data)), "device_comments": notes,
                     "segment_comments": [{"row": r, "text": t} for r, t in segment_comments(data)]}
-        rungs, aliases = args.get("rungs", []), args.get("aliases") or {}
+        rungs, aliases = args.get("rungs", []), args.get("aliases", {})
         if name == "validate":
-            findings = validate(rungs, aliases)
+            findings = validate(rungs, aliases, args.get("model", "SS2"))
             ok = not findings
             return {"ok": ok, "findings": [f.to_json() for f in findings],
                     "expected_il": il_text(expected_il(rungs)) if ok else None}
@@ -133,48 +184,28 @@ class Server:
             path = self._writable(args["path"])
             if not path.exists():
                 raise FileNotFoundError(f"{path} does not exist; use new_project first")
-            findings = validate(rungs, aliases)
+            original = path.read_bytes()
+            model = project_model(original)
+            if args.get("model", model) != model:
+                return {"ok": False, "written": False, "error": f"project model is {model}"}
+            findings = validate(rungs, aliases, model)
             if findings:
                 return {"ok": False, "written": False, "findings": [f.to_json() for f in findings]}
-            want = expected_il(rungs)
-            template = TEMPLATES / "SS2.dvp"
-            original = path.read_bytes()
-            # Start from an empty project with the same header so WPLSoft draws the
-            # ladder from the new program (a filled project keeps its old layout).
-            base = original if not read_il(original) else _same_model_template(original, template)
-            backup = Path(str(path) + ".bak")
-            shutil.copy2(path, backup)
-            path.write_bytes(patch(base, want, device_notes(rungs, aliases)))
-            result = self._gui({"op": "compile", "path": _win_path(str(path.resolve())), "save": True})
-            got = read_il(path.read_bytes())
-            result["il"] = il_text(got)
-            result["il_matches"] = got == want
-            if not result.get("ok") or got != want:
-                result["ok"] = False
-                result["expected_il"] = il_text(want)
-                shutil.copy2(backup, path)
-                result["restored_backup"] = True
-            result.update({"written": result["ok"], "backup": str(backup), "rungs": len(rungs),
-                           "rung_comments_written": False})
-            return result
+            base = original
+            if read_il(original) or segment_comments(original):
+                if args.get("overwrite") is not True:
+                    raise FileExistsError("populated project; overwrite=true rebuilds from the model template")
+                base = (TEMPLATES / f"{model}.dvp").read_bytes()
+            return self._write(path, original, base, model, rungs, aliases)
         if name == "compile":
-            return self._gui({"op": "compile", "path": _win_path(str(Path(args["path"]).resolve())), "save": False})
+            return self._gui({"path": _win_path(str(Path(args["path"]).resolve()))})
         raise KeyError(f"unknown tool {name!r}")
 
 
 def _builtin_comment(addr: str) -> bool:
     """WPLSoft ships preset comments for special relays M1000.. and registers D1000.."""
     kind, number = addr[:1], addr[1:]
-    return kind not in "XYMSTC" or (kind == "M" and number.isdigit() and int(number) >= 1000)
-
-
-def _same_model_template(original: bytes, template: Path) -> bytes:
-    """Empty template for a project that already holds a program (same model only)."""
-    data = template.read_bytes()
-    if original[0x4A:0x56] != data[0x4A:0x56]:
-        raise ValueError("this project already has a program and is not an SS2 project; "
-                         "create an empty project for its model in WPLSoft and write into that")
-    return data
+    return kind not in "XYMSTCD" or (kind in "MD" and number.isdigit() and 1000 <= int(number) < 2000)
 
 
 def _win_path(path: str) -> str:

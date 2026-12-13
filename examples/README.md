@@ -9,7 +9,7 @@ Browse by engineering tool. Each example describes what was verified: native com
 - [Siemens TIA Portal](../README.md#siemens-examples): conveyor, interlocks, analog I/O, and traffic lights.
 - [Outseal Studio](../README.md#outseal-examples): conveyor, interlocks, start/stop, and traffic lights.
 - [Haiwell Happy](../README.md#haiwell-examples): conveyor, interlocks, start/stop, and traffic lights.
-- [Delta WPLSoft](../README.md#delta-examples): conveyor, interlocks, start/stop, and traffic lights.
+- [Delta WPLSoft](../README.md#delta-examples): SS2 conveyor, interlocks, start/stop, traffic lights and [ES2 batch progress](delta/08-es2-batch-progress/).
 - [Delta DIADesigner](diadesigner/): DVP28SV3 conveyor, traffic light, interlock and sequencer.
 - [Schneider Machine Expert Basic](../README.md#schneider-examples): conveyor, interlocks, start/stop, traffic lights and [TM221C24R batch progress](schneider/08-batch-progress/) (vendor-specific, outside the seven-case matrix).
 - [CODESYS](../README.md#codesys-examples): conveyor, interlocks, start/stop, and traffic lights.

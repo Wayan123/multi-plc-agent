@@ -1,0 +1,192 @@
+{
+  "date": "2026-12-13",
+  "route": "multi-plc-agent / delta_",
+  "editor": "WPLSoft 2.52.0.0 English",
+  "system_dpi": 120,
+  "mode": "offline",
+  "simulation": "not run",
+  "hardware": "not connected",
+  "project": "native/ES2Batch.dvp",
+  "model": "ES2",
+  "template_sha256": "b51e81ff859fe46cb0102aa075ae27caafab483c2050348d0a911a534e5eff40",
+  "backup_matches_template": true,
+  "saved_sha256": "f033d85512d482ec3e51a761117fb75b4c606f37a0997c4de73c284f42687fbd",
+  "validate": {
+    "ok": true,
+    "findings": [],
+    "expected_il": [
+      "LD M1",
+      "MOV K5 D1",
+      "LD M1",
+      "MOV K0 D0",
+      "LDP M0",
+      "ANI M1",
+      "AND< D0 D1",
+      "ADD D0 K1 D0",
+      "LDF M0",
+      "MOV D0 D5000",
+      "LD< D0 K0",
+      "OR> D0 D1",
+      "OUT M2",
+      "LDI M2",
+      "SUB D1 D0 D2",
+      "LDI M2",
+      "AND>= D0 K0",
+      "AND<= D0 K5",
+      "MUL D0 K100 D4",
+      "LD> D1 K0",
+      "ANI M2",
+      "AND<= D0 K5",
+      "DIV D4 D1 D6",
+      "LD= D0 D1",
+      "AND<> D1 K0",
+      "ANI M2",
+      "OUT M3",
+      "END"
+    ]
+  },
+  "write_ladder": {
+    "ok": true,
+    "error_count": 0,
+    "errors": [],
+    "warning_count": null,
+    "instruction_to_ladder": {
+      "errors": [],
+      "messages": [
+        "Diagram is complete!"
+      ]
+    },
+    "ladder_to_instruction": {
+      "errors": [],
+      "messages": [
+        "Compiling is complete!"
+      ]
+    },
+    "saved": true,
+    "written": true,
+    "model": "ES2",
+    "rungs": 9,
+    "rung_comments_written": true,
+    "il_matches": true,
+    "model_matches": true,
+    "aliases_match": true,
+    "segment_compile": {
+      "ok": true,
+      "error_count": 0,
+      "errors": [],
+      "warning_count": null,
+      "instruction_to_ladder": null,
+      "ladder_to_instruction": {
+        "errors": [],
+        "messages": [
+          "Compiling is complete!"
+        ]
+      },
+      "saved": true
+    }
+  },
+  "compile_after_reopen": {
+    "ok": true,
+    "error_count": 0,
+    "errors": [],
+    "warning_count": null,
+    "instruction_to_ladder": {
+      "errors": [],
+      "messages": [
+        "Diagram is complete!"
+      ]
+    },
+    "ladder_to_instruction": {
+      "errors": [],
+      "messages": [
+        "Compiling is complete!"
+      ]
+    },
+    "saved": false
+  },
+  "read_il": {
+    "model": "ES2",
+    "il": [
+      "LD M1",
+      "MOV K5 D1",
+      "LD M1",
+      "MOV K0 D0",
+      "LDP M0",
+      "ANI M1",
+      "AND< D0 D1",
+      "ADD D0 K1 D0",
+      "LDF M0",
+      "MOV D0 D5000",
+      "LD< D0 K0",
+      "OR> D0 D1",
+      "OUT M2",
+      "LDI M2",
+      "SUB D1 D0 D2",
+      "LDI M2",
+      "AND>= D0 K0",
+      "AND<= D0 K5",
+      "MUL D0 K100 D4",
+      "LD> D1 K0",
+      "ANI M2",
+      "AND<= D0 K5",
+      "DIV D4 D1 D6",
+      "LD= D0 D1",
+      "AND<> D1 K0",
+      "ANI M2",
+      "OUT M3",
+      "END"
+    ],
+    "device_comments": {
+      "M0": "PartPulse",
+      "M1": "ResetBatch",
+      "M2": "OutOfRange",
+      "M3": "Complete",
+      "D0": "Parts",
+      "D1": "Target",
+      "D2": "Remaining",
+      "D4": "ScaledLow",
+      "D5": "ScaledHigh",
+      "D6": "Percent",
+      "D7": "Remainder",
+      "D5000": "LastRelease"
+    },
+    "segment_comments": [
+      {
+        "row": 0,
+        "text": "Reset sets a five-part target"
+      },
+      {
+        "row": 2,
+        "text": "Clear the count while reset is held"
+      },
+      {
+        "row": 4,
+        "text": "Count one rising edge up to the target"
+      },
+      {
+        "row": 6,
+        "text": "Record count at the falling edge"
+      },
+      {
+        "row": 8,
+        "text": "Reject a negative or excessive count"
+      },
+      {
+        "row": 11,
+        "text": "Calculate remaining parts"
+      },
+      {
+        "row": 13,
+        "text": "Scale the bounded count to percent units"
+      },
+      {
+        "row": 15,
+        "text": "Divide only with a positive target"
+      },
+      {
+        "row": 17,
+        "text": "Mark completion only at a nonzero target"
+      }
+    ]
+  }
+}

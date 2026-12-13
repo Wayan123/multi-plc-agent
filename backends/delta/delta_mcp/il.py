@@ -34,8 +34,18 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-CONTACTS = {"NO": ("LD", "AND", "OR"), "NC": ("LDI", "ANI", "ORI")}
-OUTPUTS = {"OUT": 1, "SET": 1, "RST": 1, "TMR": 2, "CNT": 2}
+CONTACTS = {"NO": ("LD", "AND", "OR"), "NC": ("LDI", "ANI", "ORI"),
+            "LDP": ("LDP", "ANDP", "ORP"), "LDF": ("LDF", "ANDF", "ORF")}
+EDGES = {"LDP": 0x101, "LDF": 0x102, "ANDP": 0x103, "ANDF": 0x104, "ORP": 0x105, "ORF": 0x106}
+COMPARE = {"EQ": "=", "GT": ">", "LT": "<", "NE": "<>", "LE": "<=", "GE": ">="}
+FORMS = ("LD", "AND", "OR")
+MATH = {"MOV": 0x28, "ADD": 0x38, "SUB": 0x3A, "MUL": 0x3C, "DIV": 0x3E}
+WORD_OPS = {prefix + suffix: base + offset for prefix, base in zip(FORMS, (0x1D0, 0x1E0, 0x1F0))
+            for suffix, offset in (("=", 0), (">", 2), ("<", 4), ("<>", 8), ("<=", 10), (">=", 12))}
+WORD_OPS.update(MATH)
+OUTPUTS = {"OUT": 1, "SET": 1, "RST": 1, "TMR": 2, "CNT": 2,
+           "MOV": 2, "ADD": 3, "SUB": 3, "MUL": 3, "DIV": 3}
+D_LAST = {"SS2": 4999, "ES2": 9999}
 
 # Device ranges of DVP-ES2/SS2 (WPLSoft DeviceRange.ini, [ES2_*] and [SS2_*]).
 RANGES = {"X": 0o377, "Y": 0o377, "M": 4095, "S": 1023, "T": 255, "C": 255}
@@ -109,10 +119,29 @@ def address_name(address: int) -> str:
 
 # -- validation -----------------------------------------------------------------
 def _text_ok(text: str) -> bool:
-    return all(32 <= ord(ch) < 127 for ch in text) and "$&" not in text and len(text) <= COMMENT_MAX
+    return (isinstance(text, str) and len(text) <= COMMENT_MAX and all(32 <= ord(ch) < 127 for ch in text)
+            and not any(token in text for token in ("$&", "<DataEnd>", "<SegCmt>", "</SegCmt>")))
 
 
-def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None) -> list[Finding]:
+def _word(token: str, last: int, *, register: bool = False, width: int = 1) -> str:
+    if re.fullmatch(r"D[0-9]+", token):
+        n = int(token[1:])
+        end = n + width - 1
+        if end > last or (n <= 1999 and end >= 1000):
+            raise ValueError(f"{token} ({width} word(s)) outside D0..D999 or D2000..D{last}")
+        return f"D{n}"
+    if register:
+        raise ValueError(f"expected D register, got {token!r}")
+    if re.fullmatch(r"K-?[0-9]+", token) and -32768 <= (n := int(token[1:])) <= 32767:
+        return f"K{n}"
+    raise ValueError(f"expected D register or K-32768..K32767, got {token!r}")
+
+
+def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None,
+             model: str = "SS2") -> list[Finding]:
+    if not isinstance(model, str) or model not in D_LAST:
+        return [Finding("error", None, "expected SS2 or ES2")]
+    last = D_LAST[model]
     out: list[Finding] = []
 
     def err(i: int | None, msg: str) -> None:
@@ -126,7 +155,7 @@ def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None)
             return None
 
     def check_note(i: int, e: dict, where: str) -> None:
-        if "note" in e and not _text_ok(str(e["note"])):
+        if "note" in e and not _text_ok(e["note"]):
             err(i, f"{where}: note must be printable ASCII, at most {COMMENT_MAX} chars, without '$&'")
 
     def check_series(i: int, series: Any, where: str) -> None:
@@ -142,23 +171,36 @@ def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None)
                     continue
                 for k, leg in enumerate(legs):
                     check_series(i, leg, f"{here} leg {k}")
-            elif isinstance(e, dict) and e.get("kind") in CONTACTS:
-                args = e.get("args") or []
-                if len(args) != 1:
+            elif isinstance(e, dict) and str(e.get("kind")) in COMPARE:
+                args = e.get("args")
+                if not isinstance(args, list) or len(args) != 2:
+                    err(i, f"{here}: comparison takes two word operands")
+                    continue
+                try:
+                    _word(str(args[0]), last, register=True)
+                    _word(str(args[1]), last)
+                except ValueError as ex:
+                    err(i, f"{here}: {ex}")
+                check_note(i, e, here)
+            elif isinstance(e, dict) and str(e.get("kind")) in CONTACTS:
+                args = e.get("args")
+                if not isinstance(args, list) or len(args) != 1:
                     err(i, f"{here}: a contact takes one address")
                 else:
                     check_address(i, args[0], here)
                 check_note(i, e, here)
             else:
-                err(i, f"{here}: expected a contact {{kind: NO|NC, args: [addr]}} or {{branch: [...]}}, got {e!r}")
+                err(i, f"{here}: expected a bit contact, comparison or branch, got {e!r}")
 
-    if not rungs:
-        err(None, "no rungs")
+    if not isinstance(rungs, list) or not rungs:
+        return [Finding("error", None, "no rungs; expected a non-empty list")]
+    if aliases is not None and not isinstance(aliases, dict):
+        return [Finding("error", None, "aliases must be an object")]
     for i, rung in enumerate(rungs):
         if not isinstance(rung, dict) or not isinstance(rung.get("elements"), list):
             err(i, "rung must be {comment?, elements: [...]}")
             continue
-        if rung.get("comment") is not None and not _text_ok(str(rung["comment"])):
+        if "comment" in rung and not _text_ok(rung["comment"]):
             err(i, f"rung comment must be printable ASCII, at most {COMMENT_MAX} chars")
         elems = rung["elements"]
         if len(elems) < 2:
@@ -167,14 +209,31 @@ def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None)
         *inputs, output = elems
         check_series(i, inputs, "inputs")
         kind = output.get("kind") if isinstance(output, dict) else None
-        if kind not in OUTPUTS:
+        if not isinstance(kind, str) or kind not in OUTPUTS:
             err(i, f"last element must be one of {sorted(OUTPUTS)} (got {kind!r}); one output per rung")
             continue
-        args = [str(a) for a in output.get("args") or []]
+        args = [str(a) for a in output["args"]] if isinstance(output.get("args"), list) else []
         if len(args) != OUTPUTS[kind]:
             err(i, f"{kind} takes {OUTPUTS[kind]} argument(s), got {args!r}")
             continue
         check_note(i, output, "output")
+        if kind in MATH:
+            try:
+                sources = [_word(a, last) for a in args[:-1]]
+                _word(args[-1], last, register=True, width=2 if kind in ("MUL", "DIV") else 1)
+                if kind == "DIV":
+                    divisor = sources[1]
+                    if divisor == "K0":
+                        err(i, "DIV divisor cannot be zero")
+                    # A comparison inside an OR leg may be bypassed.
+                    if divisor.startswith("D") and not any(
+                        isinstance(e, dict) and "branch" not in e and e.get("kind") in ("NE", "GT", "LT")
+                        and e.get("args") == [divisor, "K0"] for e in inputs
+                    ):
+                        err(i, f"DIV needs a series NE, GT or LT guard on {divisor} and K0")
+            except ValueError as ex:
+                err(i, f"{kind}: {ex}")
+            continue
         dev = check_address(i, args[0], kind)
         if dev is None:
             continue
@@ -195,21 +254,28 @@ def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None)
                 err(i, f"{kind} preset must be K1..K32767, got {args[1]!r}")
     for addr, text in (aliases or {}).items():
         try:
-            parse_address(addr)
+            if addr.startswith("D"):
+                _word(addr, last, register=True)
+            else:
+                parse_address(addr)
         except ValueError as e:
             err(None, f"alias {addr!r}: {e}")
-        if not _text_ok(str(text)):
+        if not _text_ok(text):
             err(None, f"alias {addr!r}: text must be printable ASCII, at most {COMMENT_MAX} chars, without '$&'")
     return out
 
 
 # -- rung -> IL -------------------------------------------------------------------
 def _canon(addr: str) -> str:
+    if addr.startswith(("D", "K")):
+        return _word(addr, D_LAST["ES2"])
     kind, number = parse_address(addr)
     return f"{kind}{number:o}" if kind in "XY" else f"{kind}{number}"
 
 
 def _contact(e: dict[str, Any], form: int) -> Instr:
+    if e["kind"] in COMPARE:
+        return FORMS[form] + COMPARE[e["kind"]], tuple(_canon(a) for a in e["args"])
     return (CONTACTS[e["kind"]][form], (_canon(str(e["args"][0])),))
 
 
@@ -238,9 +304,7 @@ def _branch(legs: list[list[Any]]) -> list[Instr]:
 
 def _output(o: dict[str, Any]) -> Instr:
     kind, args = o["kind"], [str(a) for a in o["args"]]
-    if kind in ("TMR", "CNT"):
-        return (kind, (_canon(args[0]), f"K{int(args[1][1:])}"))
-    return (kind, (_canon(args[0]),))
+    return kind, tuple(_canon(a) for a in args)
 
 
 def rung_il(rung: dict[str, Any]) -> list[Instr]:
@@ -267,15 +331,41 @@ def _pair(address: int) -> list[int]:
     return [0x8400 | (address & 0xFF), 0x8000 | (address >> 8)]
 
 
+def _word_pair(token: str) -> tuple[int, int]:
+    value = int(token[1:])
+    if token.startswith("D"):
+        # DVP encodes the byte offset, not the register number.
+        return 0x8600 | ((2 * value) & 0xFF), 0x8600 | (value >> 7)
+    if token.startswith("K") and -32768 <= value <= 32767:
+        return 0x8000 | (value & 0xFF), 0x8000 | ((value >> 8) & 0xFF)
+    raise ValueError(f"unsupported word operand {token!r}")
+
+
+def _decode_word(lo: int, hi: int) -> str:
+    value = (lo & 255) | ((hi & 255) << 8)
+    if lo >> 8 == hi >> 8 == 0x86 and value % 2 == 0:
+        return f"D{value // 2}"
+    if lo >> 8 == hi >> 8 == 0x80:
+        return f"K{value if value < 32768 else value - 65536}"
+    raise ValueError("unsupported DVP word operand")
+
+
 def encode(il: list[Instr]) -> list[int]:
     words: list[int] = []
     for mnemonic, ops in il:
         if mnemonic in NOARG:
             words.append(NOARG[mnemonic])
             continue
+        if mnemonic in WORD_OPS:
+            words.append(WORD_OPS[mnemonic])
+            for operand in ops:
+                words.extend(_word_pair(operand))
+            continue
         kind, number = parse_address(ops[0])
         address = device_address(kind, number)
-        if mnemonic in BASIC:
+        if mnemonic in EDGES:
+            words += [EDGES[mnemonic], *_pair(address)]
+        elif mnemonic in BASIC:
             if address < 0x1000:
                 words.append(((BASIC[mnemonic] | (address >> 8)) << 8) | (address & 0xFF))
             else:
@@ -298,7 +388,8 @@ def encode(il: list[Instr]) -> list[int]:
 
 
 _BASIC_BY_OP = {v: k for k, v in BASIC.items()}
-_EXT_BY_OP = {v: k for k, v in EXTENDED.items()}
+_EXT_BY_OP = {v: k for k, v in (EXTENDED | EDGES).items()}
+_WORD_BY_OP = {v: k for k, v in WORD_OPS.items()}
 _NOARG_BY_WORD = {v: k for k, v in NOARG.items()}
 
 
@@ -319,6 +410,12 @@ def decode(words: list[int]) -> list[Instr]:
             if w in _NOARG_BY_WORD:
                 out.append((_NOARG_BY_WORD[w], ()))
                 i += 1
+            elif w in _WORD_BY_OP:
+                mnemonic = _WORD_BY_OP[w]
+                count = OUTPUTS.get(mnemonic, 2)
+                args = tuple(_decode_word(words[j], words[j + 1]) for j in range(i + 1, i + 1 + 2 * count, 2))
+                out.append((mnemonic, args))
+                i += 1 + 2 * count
             elif w in _EXT_BY_OP:
                 out.append((_EXT_BY_OP[w], (address_name(pair(i + 1)),)))
                 i += 3
@@ -361,7 +458,8 @@ def device_notes(rungs: list[dict[str, Any]], aliases: dict[str, str] | None) ->
                 for leg in e["branch"]:
                     walk(leg)
             elif e.get("note"):
-                notes[_canon(str(e["args"][0]))] = str(e["note"])
+                operand = e["args"][-1 if e["kind"] in MATH else 0]
+                notes[_canon(str(operand))] = str(e["note"])
 
     for rung in rungs:
         *inputs, output = rung["elements"]

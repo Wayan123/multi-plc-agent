@@ -31,7 +31,7 @@ The native project family is **SS2**. No exact physical ordering code, transisto
 | Y1 | Warning horn | M0 and not T0 complete |
 | Y2 | Batch-complete lamp | C0 complete |
 
-Rung order: run seal-in -> start delay -> horn -> motor -> count -> reset -> batch lamp. The count contact inhibits the next run-request evaluation after batch completion. Reset takes effect at its own rung; scan-cycle transitions, timer accuracy, actual product sensing and physical stopping are **not runtime-tested**. Reset does not by itself create a fresh start request, although a held start button is a continuing start request. Rung descriptions live in request.json; the backend stores device aliases but does not write WPLSoft segment comments.
+Rung order: run seal-in -> start delay -> horn -> motor -> count -> reset -> batch lamp. The count contact inhibits the next run-request evaluation after batch completion. Reset takes effect at its own rung; scan-cycle transitions, timer accuracy, actual product sensing and physical stopping are **not runtime-tested**. Reset does not by itself create a fresh start request, although a held start button is a continuing start request. This historical project predates segment writing. Its rung descriptions are in request.json. New writes also save them as native segment comments.
 
 ## Recreate through MCP
 
