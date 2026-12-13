@@ -36,19 +36,29 @@ CONTACTS = {"NO": "", "NC": "N", "RE": "R", "FE": "F"}
 # bit output kind -> IL instruction
 COILS = {"OUT": "ST", "OUTN": "STN", "SET": "S", "RST": "R"}
 TIMERS = {"TON": None, "TOF": "TOF", "TP": "TP"}  # None = default type, no <Type> element
-BLOCKS = (*TIMERS, "CTU")
+COUNTERS = {"CTU": ("R", "CU"), "CTD": ("S", "CD")}
+COMPARISONS = {"EQ": "=", "NE": "<>", "GT": ">", "GE": ">=", "LT": "<", "LE": "<="}
+ARITHMETIC = {"ADD": "+", "SUB": "-", "MUL": "*", "DIV": "/"}
+OPERATIONS = ("MOVE", *ARITHMETIC)
+BLOCKS = (*TIMERS, *COUNTERS, *OPERATIONS)
 TIME_BASES = {"1ms": "OneMilliSeconds", "10ms": "TenMilliSeconds", "100ms": "OneHundredMilliSeconds",
               "1s": "OneSecond", "1min": "OneMinute"}
 KINDS = {**{k: "contact: [bit]" for k in CONTACTS}, **{k: "output: [bit]" for k in COILS},
          **{k: "timer block: [%TMn, preset, time base 1ms|10ms|100ms|1s|1min (default 1s)]" for k in TIMERS},
-         "CTU": "up-counter block: [%Cn, preset, optional reset input bit]"}
+         "CTU": "up-counter: [%Cn, preset 0..9999, optional reset bit]",
+         "CTD": "down-counter: [%Cn, preset 0..9999, load bit]; S loads the preset, CD decrements on rising edges",
+         **{k: f"comparison {op}: [word, word or signed integer]" for k, op in COMPARISONS.items()},
+         "MOVE": "assignment: [%MW destination, word or signed integer]",
+         **{k: f"operation {op}: [%MW destination, word, word or signed integer]" for k, op in ARITHMETIC.items()}}
 
 INPUT = re.compile(r"^%I0\.(\d+)$")
 OUTPUT = re.compile(r"^%Q0\.(\d+)$")
 MEMORY = re.compile(r"^%M(\d+)$")
+WORD = re.compile(r"%MW(0|[1-9][0-9]{0,3})")
+COUNTER_VALUE = re.compile(r"%C(0|[1-9][0-9]{0,2})\.V")
 SYSTEM = re.compile(r"^%S(\d+)$")
 TIMER = re.compile(r"^%TM(\d+)$")
-COUNTER = re.compile(r"^%C(\d+)$")
+COUNTER = re.compile(r"%C(0|[1-9][0-9]{0,2})\Z")
 TIMER_BIT = re.compile(r"^%TM(\d+)\.Q$")
 COUNTER_BIT = re.compile(r"^%C(\d+)\.(D|E|F)$")
 SYMBOL = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
@@ -74,12 +84,13 @@ class Limits:
     memory_bits: int = 512
     timers: int = 255
     counters: int = 255
+    memory_words: int = 2000
 
 
 # ---------------------------------------------------------------- validation
 
 def _is_contact(e: Any) -> bool:
-    return isinstance(e, dict) and e.get("kind") in CONTACTS
+    return isinstance(e, dict) and (e.get("kind") in CONTACTS or e.get("kind") in COMPARISONS)
 
 
 def _is_branch(e: Any) -> bool:
@@ -132,6 +143,21 @@ def validate(rungs: list[dict[str, Any]], symbols: dict[str, str] | None = None,
         else:
             return err(i, f"{addr!r} is not an M221 bit address (%I0.x, %Q0.x, %Mn, %Sn, %TMn.Q, %Cn.D)")
 
+    def check_word(i: int | None, value: Any, *, dest: bool = False, literal: bool = False) -> None:
+        text = str(value)
+        if m := WORD.fullmatch(text):
+            if int(m[1]) >= limits.memory_words:
+                err(i, f"{text} outside allocation of {limits.memory_words} memory words")
+        elif not dest and (m := COUNTER_VALUE.fullmatch(text)):
+            if int(m[1]) >= limits.counters:
+                err(i, f"{text} outside allocation of {limits.counters} counters")
+        elif not (literal and re.fullmatch(r"-?(0|[1-9][0-9]{0,4})", text)
+                  and -32768 <= int(text) <= 32767):
+            want = "%MWn" if dest else "%MWn or %Cn.V"
+            if literal:
+                want += " or an integer -32768..32767"
+            err(i, f"expected {want}, got {value!r}")
+
     def check_args(i: int, e: dict[str, Any], low: int, high: int) -> list[Any] | None:
         args = e.get("args")
         if not isinstance(args, list) or not low <= len(args) <= high:
@@ -149,10 +175,14 @@ def validate(rungs: list[dict[str, Any]], symbols: dict[str, str] | None = None,
         if not isinstance(items, list) or not items:
             return err(i, f"{where} must be a non-empty list")
         if not (_is_contact(items[0]) or (branch_first and _is_branch(items[0]))):
-            err(i, f"{where} must start with a contact (NO, NC, RE, FE)" + (" or a branch" if branch_first else ""))
+            err(i, f"{where} must start with a contact or comparison" + (" or a branch" if branch_first else ""))
         for e in items:
             if _is_contact(e):
-                if args := check_args(i, e, 1, 1):
+                if e["kind"] in COMPARISONS:
+                    if args := check_args(i, e, 2, 2):
+                        check_word(i, args[0])
+                        check_word(i, args[1], literal=True)
+                elif args := check_args(i, e, 1, 1):
                     check_bit(i, args[0], writable=False)
                 check_note(i, e)
             elif _is_branch(e):
@@ -193,13 +223,30 @@ def validate(rungs: list[dict[str, Any]], symbols: dict[str, str] | None = None,
         check_series(i, logic, "the rung", branch_first=True)
         blocks = [o for o in outputs if o["kind"] in BLOCKS]
         if blocks and len(outputs) > 1:
-            err(i, "a timer or counter block must be the only output of its rung")
+            err(i, "a timer, counter or word operation must be the only output of its rung")
         for o in outputs:
             kind = o["kind"]
             check_note(i, o)
             if kind in COILS:
                 if args := check_args(i, o, 1, 1):
                     check_bit(i, args[0], writable=True)
+            elif kind in OPERATIONS:
+                arity = 2 if kind == "MOVE" else 3
+                if not (args := check_args(i, o, arity, arity)):
+                    continue
+                check_word(i, args[0], dest=True)
+                if kind in ARITHMETIC:
+                    check_word(i, args[1])
+                check_word(i, args[-1], literal=True)
+                if kind == "DIV":
+                    divisor = args[2]
+                    if str(divisor).startswith("%"):
+                        # A guard buried in an OR leg does not protect all paths.
+                        if not any(_is_contact(e) and e["kind"] in ("NE", "GT", "LT")
+                                   and e.get("args") in ([divisor, 0], [divisor, "0"]) for e in logic):
+                            err(i, f"DIV requires a series NE, GT or LT comparison of {divisor} with 0")
+                    elif _number(divisor, 0, 0) == 0:
+                        err(i, "DIV by zero")
             elif kind in TIMERS:
                 if not (args := check_args(i, o, 2, 3)):
                     continue
@@ -214,27 +261,30 @@ def validate(rungs: list[dict[str, Any]], symbols: dict[str, str] | None = None,
                     err(i, f"timer preset must be an integer 1..65535, got {args[1]!r}")
                 if len(args) == 3 and args[2] not in TIME_BASES:
                     err(i, f"time base must be one of {', '.join(TIME_BASES)}, got {args[2]!r}")
-            else:  # CTU
-                if not (args := check_args(i, o, 2, 3)):
+            else:
+                if not (args := check_args(i, o, 3 if kind == "CTD" else 2, 3)):
                     continue
                 m = COUNTER.match(str(args[0]))
                 if not m or int(m[1]) >= limits.counters:
-                    err(i, f"CTU needs a counter like %C0..%C{limits.counters - 1}, got {args[0]!r}")
+                    err(i, f"{kind} needs a counter like %C0..%C{limits.counters - 1}, got {args[0]!r}")
                 elif args[0] in seen_counters:
                     err(i, f"{args[0]} is already used by rung {seen_counters[args[0]]}")
                 else:
                     seen_counters[args[0]] = i
-                if _number(args[1], 1, 65535) is None:
-                    err(i, f"counter preset must be an integer 1..65535, got {args[1]!r}")
+                if _number(args[1], 0, 9999) is None:
+                    err(i, f"counter preset must be an integer 0..9999, got {args[1]!r}")
                 if len(args) == 3:
                     check_bit(i, args[2], writable=False)
 
     names: dict[str, str] = {}
     for addr, name in (symbols or {}).items():
-        if not (INPUT.match(addr) or OUTPUT.match(addr) or MEMORY.match(addr)
-                or TIMER.match(addr) or COUNTER.match(addr)):
-            err(None, f"symbols: {addr!r} must be %I0.x, %Q0.x, %Mn, %TMn or %Cn")
-        elif not isinstance(name, str) or not SYMBOL.match(name):
+        if WORD.fullmatch(addr):
+            check_word(None, addr, dest=True)
+        elif not (INPUT.match(addr) or OUTPUT.match(addr) or MEMORY.match(addr)
+                  or TIMER.match(addr) or COUNTER.match(addr)):
+            err(None, f"symbols: {addr!r} must be %I0.x, %Q0.x, %Mn, %MWn, %TMn or %Cn")
+            continue
+        if not isinstance(name, str) or not SYMBOL.match(name):
             err(None, f"symbols: {name!r} for {addr} must be 1-32 letters, digits or _ and not start with a digit")
         elif name.upper() in names:
             err(None, f"symbols: {name!r} is used for both {names[name.upper()]} and {addr}")
@@ -246,6 +296,9 @@ def validate(rungs: list[dict[str, Any]], symbols: dict[str, str] | None = None,
 # ---------------------------------------------------------------- IL
 
 def _contact(op: str, e: dict[str, Any]) -> str:
+    if e["kind"] in COMPARISONS:
+        left, right = e["args"]
+        return f"{op} [{left}{COMPARISONS[e['kind']]}{right}]"
     return f"{op}{CONTACTS[e['kind']]} {e['args'][0]}"
 
 
@@ -290,12 +343,16 @@ def rung_il(rung: dict[str, Any]) -> list[str]:
     while cut and _is_output(elements[cut - 1]):
         cut -= 1
     logic, outputs = _logic(elements[:cut]), elements[cut:]
-    first = outputs[0]
-    if first["kind"] in TIMERS:
-        return [f"BLK {first['args'][0]}", *logic, "IN", "END_BLK"]
-    if first["kind"] == "CTU":
-        reset = [f"LD {first['args'][2]}", "R"] if len(first["args"]) == 3 else []
-        return [f"BLK {first['args'][0]}", *reset, *logic, "CU", "END_BLK"]
+    kind, args = outputs[0]["kind"], outputs[0]["args"]
+    if kind in TIMERS:
+        return [f"BLK {args[0]}", *logic, "IN", "END_BLK"]
+    if kind in COUNTERS:
+        control, count = COUNTERS[kind]
+        setup = [f"LD {args[2]}", control] if len(args) == 3 else []
+        return [f"BLK {args[0]}", *setup, *logic, count, "END_BLK"]
+    if kind in OPERATIONS:
+        expr = args[1] if kind == "MOVE" else f"{args[1]}{ARITHMETIC[kind]}{args[2]}"
+        return [*logic, f"[{args[0]}:={expr}]"]
     return logic + [f"{COILS[o['kind']]} {o['args'][0]}" for o in outputs]
 
 
@@ -305,7 +362,11 @@ def expected_il(rungs: list[dict[str, Any]]) -> list[list[str]]:
 
 def normalize_il(line: str) -> str:
     """Machine Expert - Basic pads the operator column on save ("LD    %I0.0")."""
-    return " ".join(line.split())
+    line = " ".join(line.split())
+    if "[" in line:
+        prefix, expr = line.split("[", 1)
+        return prefix + "[" + expr.replace(" ", "")
+    return line
 
 
 # ---------------------------------------------------------------- .smbp I/O
@@ -344,13 +405,16 @@ def limits_of(root: ET.Element) -> Limits:
     if cpu is not None:
         limits.inputs = len(cpu.findall("DigitalInputs/DiscretInput")) or limits.inputs
         limits.outputs = len(cpu.findall("DigitalOutputs/DiscretOutput")) or limits.outputs
-        for tag, attr in (("TimersMax", "timers"), ("CountersMax", "counters")):
+        for tag, attr in (("TimersMax", "timers"), ("CountersMax", "counters"), ("MemoryWordsMax", "memory_words")):
             found = cpu.find(f".//{tag}")
             if found is not None and (found.text or "").isdigit():
                 setattr(limits, attr, int(found.text))
     forced = root.find("SoftwareConfiguration/MemoryBitsMemoryAllocation/ForcedCount")
     if forced is not None and (forced.text or "").isdigit():
         limits.memory_bits = int(forced.text)
+    allocation = root.find("SoftwareConfiguration/MemoryWordsMemoryAllocation")
+    if allocation is not None and allocation.findtext("Allocation") == "Manual":
+        limits.memory_words = min(limits.memory_words, int(allocation.findtext("ForcedCount") or 0))
     return limits
 
 
@@ -400,7 +464,7 @@ def _annotations(rungs: list[dict[str, Any]]) -> dict[str, str]:
                     walk(leg)
             elif e.get("note"):
                 addr = e["args"][0]
-                notes.setdefault(re.sub(r"\.(Q|D|E|F)$", "", addr), e["note"])
+                notes.setdefault(re.sub(r"\.(Q|D|E|F|V)$", "", addr), e["note"])
 
     for r in rungs:
         walk(r["elements"])
@@ -453,7 +517,7 @@ def apply_program(root: ET.Element, rungs: list[dict[str, Any]] | None, symbols:
             _set_child(entry, "Type", TIMERS[block["kind"]], ("Address", "Index", "Symbol", "Comment"))
             _set_child(entry, "Preset", preset, ("Address", "Index", "Symbol", "Comment", "Type"))
             _set_child(entry, "Base", base, ("Address", "Index", "Symbol", "Comment", "Type", "Preset"))
-        elif block.get("kind") == "CTU":
+        elif block.get("kind") in COUNTERS:
             addr = block["args"][0]
             entry = _ensure(counters, "Counter", addr, int(COUNTER.match(addr)[1]))
             _set_child(entry, "Preset", str(int(block["args"][1])), ("Address", "Index", "Symbol", "Comment"))
@@ -468,6 +532,8 @@ def apply_program(root: ET.Element, rungs: list[dict[str, Any]] | None, symbols:
             entry = _ensure(cpu.find("DigitalOutputs"), "DiscretOutput", addr, int(m[1]))
         elif m := MEMORY.match(addr):
             entry = _ensure(sw.find("MemoryBits"), "MemoryBit", addr, int(m[1]))
+        elif m := WORD.fullmatch(addr):
+            entry = _ensure(sw.find("MemoryWords"), "MemoryWord", addr, int(m[1]))
         elif m := TIMER.match(addr):
             entry = _ensure(timers, "TimerTM", addr, int(m[1]))
         elif m := COUNTER.match(addr):
@@ -507,12 +573,15 @@ def read_project(path: str | Path) -> dict[str, Any]:
                 "comment": r.findtext("MainComment") or "",
                 "il": [normalize_il(e.findtext("InstructionLine") or "") for e in r.findall("InstructionLines/InstructionLineEntity")],
                 "ladder": r.findtext("IsLadderSelected") == "true" and len(r.findall("LadderElements/*")) > 0,
+                "ladder_expressions": [normalize_il(f"[{e.text}]") for e in r.findall("LadderElements/LadderEntity/*")
+                                       if e.tag in ("ComparisonExpression", "OperationExpression")],
             })
         pous.append({"name": pou.findtext("Name") or "", "rungs": rungs})
     symbols, comments = {}, {}
     cpu = root.find("HardwareConfiguration/Plc/Cpu")
     entries = [*cpu.findall("DigitalInputs/DiscretInput"), *cpu.findall("DigitalOutputs/DiscretOutput"),
-               *sw.findall("MemoryBits/MemoryBit"), *sw.findall("Timers/TimerTM"), *sw.findall("Counters/Counter")]
+               *sw.findall("MemoryBits/MemoryBit"), *sw.findall("MemoryWords/MemoryWord"),
+               *sw.findall("Timers/TimerTM"), *sw.findall("Counters/Counter")]
     for e in entries:
         if e.findtext("Symbol"):
             symbols[e.findtext("Address")] = e.findtext("Symbol")
@@ -530,10 +599,23 @@ def read_project(path: str | Path) -> dict[str, Any]:
 
 def compare(path: str | Path, rungs: list[dict[str, Any]]) -> dict[str, Any]:
     """Compare the first POU's IL in a project file with the IL expected for `rungs`."""
-    got = [r["il"] for r in read_project(path)["pous"][0]["rungs"]]
+    return compare_program(read_project(path), rungs)
+
+
+def compare_program(project: dict[str, Any], rungs: list[dict[str, Any]]) -> dict[str, Any]:
+    saved = project["pous"][0]["rungs"]
+    got = [r["il"] for r in saved]
     want = expected_il(rungs)
     diffs = [{"rung": i, "expected": w, "found": g}
              for i, (w, g) in enumerate(zip(want, got)) if w != g]
     if len(got) != len(want):
         diffs.append({"rung": None, "expected": f"{len(want)} rungs", "found": f"{len(got)} rungs"})
-    return {"il_matches": not diffs, "differences": diffs}
+    counters = {c["address"]: c["preset"] for c in project["counters"]}
+    presets_match = all(counters.get(e["args"][0]) == int(e["args"][1])
+                        for r in rungs for e in r["elements"] if e.get("kind") in COUNTERS)
+    result = {"il_matches": not diffs, "differences": diffs, "counter_presets_match": presets_match}
+    if saved and all(r["ladder"] for r in saved):
+        result["ladder_expressions_match"] = len(saved) == len(want) and all(
+            sorted(r["ladder_expressions"]) == sorted(line[line.index("["):] for line in lines if "[" in line)
+            for r, lines in zip(saved, want))
+    return result

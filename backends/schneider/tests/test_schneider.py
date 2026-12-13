@@ -96,13 +96,13 @@ def test_il_forms(elements, il):
     ({"elements": [c("%I0.0"), {"kind": "TON", "args": ["%TM0", "0"]}]}, "1..65535"),
     ({"elements": [c("%I0.0"), {"kind": "TON", "args": ["%TM0", "3", "2s"]}]}, "time base"),
     ({"elements": [c("%I0.0"), {"kind": "CTU", "args": ["%TM0", "3"]}]}, "counter like %C0"),
-    ({"elements": [c("%I0.0"), {"kind": "CTU", "args": ["%C0", "abc"]}]}, "1..65535"),
+    ({"elements": [c("%I0.0"), {"kind": "CTU", "args": ["%C0", "abc"]}]}, "0..9999"),
     ({"elements": [c("%I0.0"), {"kind": "TON", "args": ["%TM0", "3"]}, out("%Q0.0")]}, "only output"),
     ({"elements": [out("%Q0.0"), c("%I0.0"), out("%Q0.1")]}, "start with a contact"),
     ({"elements": [{"branch": [[c("%I0.0")]]}, out("%Q0.0")]}, "two legs"),
     ({"elements": [{"branch": [[c("%I0.0")], [out("%Q0.1")]]}, out("%Q0.0")]}, "not inside a branch"),
     ({"elements": [c("%I0.0", note="a\nb"), out("%Q0.0")]}, "single-line"),
-    ({"elements": [{"kind": "MOVE", "args": []}, out("%Q0.0")]}, "unknown element"),
+    ({"elements": [{"kind": "UNKNOWN", "args": []}, out("%Q0.0")]}, "unknown element"),
 ])
 def test_validate_rejects(rung, fragment):
     messages = [f.message for f in codec.validate([rung])]
@@ -205,7 +205,7 @@ def test_server_tools(tmp_path):
     with pytest.raises(PermissionError):
         read_only.call("new_project", {"path": str(tmp_path / "p.smbp")})
     server = Server(gui_python=None, exe=None, allow_write=True)
-    assert server.call("list_templates", {})["templates"] == ["TM221M16R"]
+    assert "TM221C24R" in server.call("list_templates", {})["templates"]
     target = tmp_path / "p.smbp"
     with pytest.raises(ValueError):
         server.call("new_project", {"path": str(tmp_path / "p.plc")})
@@ -222,6 +222,95 @@ def test_server_tools(tmp_path):
     assert server.call("read_program", {"path": str(target)})["pous"][0]["rungs"][4]["il"][0] == "BLK %C0"
     with pytest.raises(RuntimeError):
         server.call("compile", {"path": str(target)})
+
+
+@pytest.mark.parametrize("element", [
+    {"kind": "MOVE", "args": ["%Q0.0", 1]},
+    {"kind": "MOVE", "args": ["%MW0", -32769]},
+    {"kind": "MOVE", "args": ["%MW0", 32768]},
+    {"kind": "MOVE", "args": ["%MW0", True]},
+    {"kind": "MOVE", "args": ["%MW0", "1] ST %M0"]},
+    {"kind": "ADD", "args": ["%MW0", "%MW1"]},
+    {"kind": "DIV", "args": ["%MW0", "%MW1", "0"]},
+    {"kind": "DIV", "args": ["%MW0", "%MW1", "%MW2"]},
+    {"kind": "MUL", "args": ["%MW0", "%MW2000", 5]},
+    {"kind": "CTD", "args": ["%C0", 10]},
+    {"kind": "CTD", "args": ["%C0", 10000, "%M0"]},
+    {"kind": "CTD", "args": ["%C0", 1, "%MW1"]},
+])
+def test_invalid_word_or_countdown_never_replaces_project(tmp_path, element):
+    path = tmp_path / "original.smbp"
+    original = TEMPLATE.read_bytes()
+    path.write_bytes(original)
+    reply = Server(None, None, True).call("write_program", {
+        "path": str(path), "rungs": [{"elements": [c("%M0"), element]}]})
+    assert not reply["written"] and reply["findings"]
+    assert path.read_bytes() == original and not path.with_suffix(".smbp.bak").exists()
+
+
+def test_countdown_and_word_limits(tmp_path):
+    root = codec.parse(codec.read_text(TEMPLATE))
+    root.find("SoftwareConfiguration/MemoryWordsMemoryAllocation/ForcedCount").text = "2"
+    limits = codec.limits_of(root)
+    load = {"kind": "CTD", "args": ["%C1", 9999, "%M0"]}
+    down = {"elements": [c("%I0.0"), {"kind": "GT", "args": ["%C1.V", 0]}, load]}
+    move = {"elements": [c("%M1"), {"kind": "MOVE", "args": ["%MW1", -32768], "note": "Offset"}]}
+    assert not codec.validate([down, move], {"%MW1": "OFFSET_RAW"}, limits)
+    assert codec.validate([move], {"%MW2": "OUTSIDE"}, limits)
+    assert codec.validate([down, {"elements": [c("%M1"), {"kind": "CTU", "args": ["%C1", 1]}]}])
+    path = tmp_path / "saved.smbp"
+    codec.write_project(path, TEMPLATE, [down, move], {"%MW1": "OFFSET_RAW"})
+    got = codec.read_project(path)
+    assert got["counters"] == [{"address": "%C1", "preset": 9999}]
+    assert got["symbols"]["%MW1"] == "OFFSET_RAW" and got["comments"]["%MW1"] == "Offset"
+    assert got["pous"][0]["rungs"][0]["il"] == [
+        "BLK %C1", "LD %M0", "S", "LD %I0.0", "AND [%C1.V>0]", "CD", "END_BLK"]
+    root = codec.parse(codec.read_text(path))
+    root.find("SoftwareConfiguration/Counters/Counter/Preset").text = "3"
+    path.write_bytes(codec.encode(root, codec.read_text(path)))
+    check = codec.compare(path, [down, move])
+    assert check["il_matches"] and not check["counter_presets_match"]
+
+
+def test_comparison_in_branch_and_guarded_division():
+    branches = {"branch": [[{"kind": "EQ", "args": ["%MW0", 32767]}], [c("%M0")]]}
+    guard = {"kind": "NE", "args": ["%MW2", 0]}
+    divide = {"kind": "DIV", "args": ["%MW3", "%MW1", "%MW2"]}
+    rung = {"elements": [branches, guard, divide]}
+    assert not codec.validate([rung])
+    assert codec.rung_il(rung) == ["LD [%MW0=32767]", "OR %M0", "AND [%MW2<>0]", "[%MW3:=%MW1/%MW2]"]
+    assert codec.validate([{"elements": [{"branch": [[guard], [c("%M0")]]}, divide]}])
+    for invalid in ("%MW2000", "%MW-1", "%MW1\n", "%C255.V", "%I0.0", 1):
+        assert codec.validate([{"elements": [{"kind": "LE", "args": [invalid, 10]}, out("%M0")]}])
+
+
+def test_c24_io_limits(tmp_path):
+    path = tmp_path / "test.smbp"
+    server = Server(None, None, True)
+    server.call("new_project", {"path": str(path), "template": "TM221C24R"})
+    assert codec.read_project(path)["cpu"] == "TM221C24R"
+    for i, q, ok in ((13, 9, True), (14, 9, False), (13, 10, False)):
+        reply = server.call("validate", {"path": str(path), "rungs": [
+            {"elements": [c(f"%I0.{i}"), out(f"%Q0.{q}")]}]})
+        assert reply["ok"] is ok
+
+
+def test_native_batch_matches_request_and_detects_ld_only_edit(tmp_path):
+    directory = Path(__file__).resolve().parents[3] / "examples/schneider/08-batch-progress"
+    request = json.loads((directory / "request.json").read_text())
+    native = directory / "native/BatchProgress.smbp"
+    project = codec.read_project(native)
+    assert project["symbols"] == request["symbols"]
+    assert not codec.validate(**request, limits=codec.limits_of(codec.parse(codec.read_text(native))))
+    check = codec.compare_program(project, request["rungs"])
+    assert check["il_matches"] and check["counter_presets_match"] and check["ladder_expressions_match"]
+    xml = codec.read_text(native)
+    root = codec.parse(xml)
+    root.find(".//OperationExpression").text = "%MW50 := 6"
+    modified = tmp_path / "changed.smbp"
+    modified.write_bytes(codec.encode(root, xml))
+    check = codec.compare(modified, request["rungs"])
+    assert check["il_matches"] and not check["ladder_expressions_match"]
 
 
 def test_stdio_protocol():

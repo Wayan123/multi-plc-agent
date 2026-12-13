@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -27,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
-from .codec import (DEFAULT_TEMPLATE, KINDS, TEMPLATES, FormatError, compare, expected_il, limits_of,
+from .codec import (DEFAULT_TEMPLATE, KINDS, TEMPLATES, FormatError, compare, compare_program, expected_il, limits_of,
                     normalize_il, parse, read_project, read_text, validate, win_path, write_project)
 
 PROTOCOL_VERSION = "2025-06-18"
@@ -58,8 +59,12 @@ INSTRUCTIONS = (
     "Contacts NO, NC, RE (rising edge), FE (falling edge); outputs OUT, OUTN (negated), SET, RST; "
     "several outputs may end one rung. Timer: {kind: TON|TOF|TP, args: [%TMn, preset, base]} with base "
     "1ms|10ms|100ms|1s|1min (default 1s), so [%TM0, 3, 1s] is 3 s; use %TMn.Q in later rungs. Counter: "
-    "{kind: CTU, args: [%Cn, preset, reset_bit?]}; use %Cn.D in later rungs. A timer or counter is the only "
-    "output of its rung. Use new_project, then write_program (validates, writes IL, reads it back), then "
+    "CTU [%Cn, preset, reset_bit?] or CTD [%Cn, preset, load_bit]. Presets 0..9999. %Cn.D means preset "
+    "reached; test %Cn.V against 0 to stop counting down before wrap. "
+    "EQ/NE/GT/GE/LT/LE [word, value] act as contacts. Word = %MWn or read-only %Cn.V; value = word or "
+    "integer -32768..32767. MOVE [%MWdest, value]; ADD/SUB/MUL/DIV [%MWdest, word, value]. "
+    "DIV needs a nonzero literal or a series NE/GT/LT [divisor, 0] outside any branch. "
+    "A timer, counter or word operation must be the only output. Use new_project, then write_program, then "
     "compile to check it in Machine Expert - Basic (to_ladder=true also converts the rungs to ladder and "
     "saves). Nothing is downloaded to a controller."
 )
@@ -112,12 +117,13 @@ class Server:
             return {"templates": sorted(p.stem for p in TEMPLATES.glob("*.smbp")),
                     "note": "Other controllers: create and save an empty project in Machine Expert - Basic and pass its path."}
         if name == "instructions":
-            return {"kinds": KINDS}
+            return {"kinds": KINDS, "instructions": INSTRUCTIONS}
         if name == "new_project":
             dest = self._writable(args["path"])
-            template = TEMPLATES / f"{args.get('template') or DEFAULT_TEMPLATE}.smbp"
-            if not template.exists():
-                raise FileNotFoundError(f"unknown template {template.stem!r}")
+            model = args.get("template") or DEFAULT_TEMPLATE
+            if model not in self.call("list_templates", {})["templates"]:
+                raise FileNotFoundError(f"unknown template {model!r}")
+            template = TEMPLATES / f"{model}.smbp"
             if dest.exists():
                 raise FileExistsError(f"{dest} exists")
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -142,10 +148,11 @@ class Server:
             shutil.copy2(path, backup)
             tmp = path.with_name(path.name + ".tmp")
             write_project(tmp, path, rungs, symbols, target=path)
+            check = compare(tmp, rungs)
+            if not check["il_matches"] or not check["counter_presets_match"]:
+                tmp.unlink()
+                raise FormatError(f"written file does not read back as expected: {check}")
             os.replace(tmp, path)
-            check = compare(path, rungs)
-            if not check["il_matches"]:
-                raise FormatError(f"written file does not read back as expected: {check['differences']}")
             return {"ok": True, "written": True, "path": str(path.resolve()), "backup": backup,
                     "rungs": len(rungs), "il": expected_il(rungs), **check}
         if name == "compile":
@@ -158,7 +165,12 @@ class Server:
         if to_ladder and not self.allow_write:
             raise PermissionError("to_ladder saves the project; start the server with --allow-write")
         resolved = Path(path).resolve()
-        read_text(resolved)  # fail early on a wrong file
+        if rungs is not None:
+            findings = validate(rungs, limits=self._limits(str(resolved)))
+            if findings:
+                return {"ok": False, "findings": [f.to_json() for f in findings]}
+        else:
+            read_text(resolved)
         job = {"op": "compile", "path": win_path(str(resolved)), "to_ladder": to_ladder, "save": to_ladder}
         if self.exe:
             job["exe"] = self.exe
@@ -175,23 +187,26 @@ class Server:
         if not lines:
             return {"ok": False, "error": "GUI driver printed no result", "stderr": done.stderr[-800:]}
         result = json.loads(lines[-1])
+        project = read_project(resolved)
         if rungs is not None and "ui_il" in result:
-            # the editor shows symbols instead of addresses ("LD START_PB", "LD C_PRODUCTS.D")
-            names = {name: addr for addr, name in read_project(resolved)["symbols"].items()}
-
-            def unsymbol(line: str) -> str:
-                op, _, operand = normalize_il(line).partition(" ")
-                base, dot, member = operand.partition(".")
-                return f"{op} {names.get(base, base)}{dot}{member}" if operand else op
-            shown = [[unsymbol(line) for line in rung] for rung in result["ui_il"]]
-            result["ui_il"] = shown
-            result["ui_il_matches"] = shown == expected_il(rungs)
+            names = {name: addr for addr, name in project["symbols"].items()}
+            result["ui_il"] = [[_resolve_symbols(line, names) for line in rung] for rung in result["ui_il"]]
+            result["ui_il_matches"] = result["ui_il"] == expected_il(rungs)
         if to_ladder and result.get("saved"):
-            saved = read_project(resolved)["pous"][0]["rungs"]
+            saved = project["pous"][0]["rungs"]
             result["ladder_rungs"] = sum(1 for r in saved if r["ladder"])
+            result["ok"] = result["ok"] and bool(saved) and result["ladder_rungs"] == len(saved)
             if rungs is not None:
-                result.update(compare(resolved, rungs))
+                result.update(compare_program(project, rungs))
+                result["ok"] = (result["ok"] and result["il_matches"] and result["counter_presets_match"]
+                                and result["ladder_expressions_match"])
         return result
+
+
+def _resolve_symbols(line: str, names: dict[str, str]) -> str:
+    line = normalize_il(line)
+    start = 0 if line.startswith("[") else len(line.partition(" ")[0])
+    return line[:start] + re.sub(r"(?<![%.\w])[A-Za-z_]\w*", lambda m: names.get(m[0], m[0]), line[start:])
 
 
 def _result(payload: Any, is_error: bool = False) -> dict[str, Any]:
