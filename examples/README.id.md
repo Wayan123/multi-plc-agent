@@ -11,7 +11,7 @@ Pilih perangkat lunak engineering. Tiap contoh menjelaskan bukti yang tersedia: 
 - [Haiwell Happy](../README.md#haiwell-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
 - [Delta WPLSoft](../README.md#delta-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
 - [Delta DIADesigner](diadesigner/): konveyor, lampu lalu lintas, interlock, dan sekuens DVP28SV3.
-- [Schneider Machine Expert Basic](../README.md#schneider-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
+- [Schneider Machine Expert Basic](../README.md#schneider-examples): konveyor, interlock, start/stop, lampu lalu lintas dan [progres batch TM221C24R](schneider/08-batch-progress/README.id.md) (khusus vendor, di luar matriks tujuh kasus).
 - [CODESYS](../README.md#codesys-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
 - [Beckhoff TwinCAT](../README.md#beckhoff-examples): [konveyor CX7000 ARMV7-M](beckhoff/03-cx7000-conveyor/README.id.md), [pemetaan digital CX7028](beckhoff/04-cx7028-digital-conveyor/README.id.md), contoh ladder RT x64 dan simulasi proses terpisah.
 

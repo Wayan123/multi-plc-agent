@@ -1,0 +1,11 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "README.id.md": "085ca528b41fdca8570e943b6e55115c6100faaf2c850be6d2986b92ed901f05",
+    "README.md": "f1f02990199b1cc8eb3979c155b9c1631cb82c3e56888145b16410d51865ecb7",
+    "native/BatchProgress.smbp": "d2593cd67c7a5b68803b0189a601bb51a5e5450c69b6fccd8eea65c4e72d04ec",
+    "native-evidence.json": "52bf44503459b4ca74a069370c68a034ca7bacc6e72429c8be6b0d24951f2334",
+    "request.json": "59e0739d62cc6049cb54b596f03f3eae59a6b572174c2cdda592246b36e010f8",
+    "signals.csv": "41b015e74f5b0b97dedc6580dbb0dd1bcd31cef3f297764394bb3d1c869f9f36"
+  }
+}

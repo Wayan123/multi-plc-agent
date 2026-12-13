@@ -11,7 +11,7 @@ Browse by engineering tool. Each example describes what was verified: native com
 - [Haiwell Happy](../README.md#haiwell-examples): conveyor, interlocks, start/stop, and traffic lights.
 - [Delta WPLSoft](../README.md#delta-examples): conveyor, interlocks, start/stop, and traffic lights.
 - [Delta DIADesigner](diadesigner/): DVP28SV3 conveyor, traffic light, interlock and sequencer.
-- [Schneider Machine Expert Basic](../README.md#schneider-examples): conveyor, interlocks, start/stop, and traffic lights.
+- [Schneider Machine Expert Basic](../README.md#schneider-examples): conveyor, interlocks, start/stop, traffic lights and [TM221C24R batch progress](schneider/08-batch-progress/) (vendor-specific, outside the seven-case matrix).
 - [CODESYS](../README.md#codesys-examples): conveyor, interlocks, start/stop, and traffic lights.
 - [Beckhoff TwinCAT](../README.md#beckhoff-examples): [CX7000 ARMV7-M conveyor](beckhoff/03-cx7000-conveyor/), [CX7028 digital mapping](beckhoff/04-cx7028-digital-conveyor/), RT x64 ladder examples and a separate process-simulation pilot.
 

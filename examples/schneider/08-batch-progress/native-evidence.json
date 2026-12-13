@@ -1,0 +1,292 @@
+{
+  "date": "2026-12-13",
+  "software": "EcoStruxure Machine Expert - Basic 1.3.0.215 (English)",
+  "model": "TM221C24R",
+  "authorship": "multi-plc-agent router, Schneider MCP stdio backend, fresh offline hosts",
+  "canonical_rungs": 7,
+  "simulation_verified": false,
+  "hardware_verified": false,
+  "functional_safety_verified": false,
+  "warning_count": null,
+  "native_receipts": {
+    "new_project": {
+      "ok": true,
+      "template": "TM221C24R"
+    },
+    "write": {
+      "ok": true,
+      "written": true,
+      "rungs": 7,
+      "il": [
+        [
+          "LD %I0.13",
+          "[%MW50:=5]"
+        ],
+        [
+          "BLK %C1",
+          "LD %I0.13",
+          "S",
+          "LD %I0.12",
+          "ANDN %I0.13",
+          "AND [%C1.V>0]",
+          "CD",
+          "END_BLK"
+        ],
+        [
+          "LD [%MW50=5]",
+          "[%MW51:=%MW50-%C1.V]"
+        ],
+        [
+          "LD [%MW51<=5]",
+          "[%MW52:=%MW51*100]"
+        ],
+        [
+          "LD [%MW50<>0]",
+          "[%MW53:=%MW52/%MW50]"
+        ],
+        [
+          "LD [%MW51<5]",
+          "[%MW54:=%MW51+1]"
+        ],
+        [
+          "LD [%MW50=5]",
+          "AND [%MW53>=100]",
+          "ST %Q0.9"
+        ]
+      ],
+      "il_matches": true,
+      "differences": [],
+      "counter_presets_match": true
+    },
+    "compile_and_save": {
+      "status": "No error",
+      "ui_il": [
+        [
+          "LD %I0.13",
+          "[%MW50:=5]"
+        ],
+        [
+          "BLK %C1",
+          "LD %I0.13",
+          "S",
+          "LD %I0.12",
+          "ANDN %I0.13",
+          "AND [%C1.V>0]",
+          "CD",
+          "END_BLK"
+        ],
+        [
+          "LD [%MW50=5]",
+          "[%MW51:=%MW50-%C1.V]"
+        ],
+        [
+          "LD [%MW51<=5]",
+          "[%MW52:=%MW51*100]"
+        ],
+        [
+          "LD [%MW50<>0]",
+          "[%MW53:=%MW52/%MW50]"
+        ],
+        [
+          "LD [%MW51<5]",
+          "[%MW54:=%MW51+1]"
+        ],
+        [
+          "LD [%MW50=5]",
+          "AND [%MW53>=100]",
+          "ST %Q0.9"
+        ]
+      ],
+      "error_lines": [],
+      "error_count": 0,
+      "advisory": false,
+      "ok": true,
+      "languages": {
+        "0": "LD",
+        "1": "LD",
+        "2": "LD",
+        "3": "LD",
+        "4": "LD",
+        "5": "LD",
+        "6": "LD"
+      },
+      "status_after_ladder": "No error",
+      "saved": true,
+      "ui_il_matches": true,
+      "ladder_rungs": 7,
+      "il_matches": true,
+      "differences": [],
+      "counter_presets_match": true,
+      "ladder_expressions_match": true
+    },
+    "reopen_compile": {
+      "status": "No error",
+      "ui_il": [
+        [
+          "LD LOAD_BATCH"
+        ],
+        [
+          "BLK REMAINING"
+        ],
+        [
+          "LD [ BATCH_SIZE = 5 ]"
+        ],
+        [
+          "LD [ COMPLETED <= 5 ]"
+        ],
+        [
+          "LD [ BATCH_SIZE <> 0 ]"
+        ],
+        [
+          "LD [ COMPLETED < 5 ]"
+        ],
+        [
+          "LD [ BATCH_SIZE = 5 ]"
+        ]
+      ],
+      "error_lines": [],
+      "error_count": 0,
+      "advisory": false,
+      "ok": true
+    },
+    "reopen_read_program": {
+      "name": "BatchProgress",
+      "cpu": "TM221C24R",
+      "pous": [
+        {
+          "name": "New POU",
+          "rungs": [
+            {
+              "name": "Load target",
+              "comment": "",
+              "il": [
+                "LD %I0.13",
+                "[%MW50:=5]"
+              ],
+              "ladder": true,
+              "ladder_expressions": [
+                "[%MW50:=5]"
+              ]
+            },
+            {
+              "name": "Count remaining",
+              "comment": "Load takes priority. Stop at zero before the counter wraps.",
+              "il": [
+                "BLK %C1",
+                "LD %I0.13",
+                "S",
+                "LD %I0.12",
+                "ANDN %I0.13",
+                "AND [%C1.V>0]",
+                "CD",
+                "END_BLK"
+              ],
+              "ladder": true,
+              "ladder_expressions": [
+                "[%C1.V>0]"
+              ]
+            },
+            {
+              "name": "Completed units",
+              "comment": "",
+              "il": [
+                "LD [%MW50=5]",
+                "[%MW51:=%MW50-%C1.V]"
+              ],
+              "ladder": true,
+              "ladder_expressions": [
+                "[%MW50=5]",
+                "[%MW51:=%MW50-%C1.V]"
+              ]
+            },
+            {
+              "name": "Scale numerator",
+              "comment": "",
+              "il": [
+                "LD [%MW51<=5]",
+                "[%MW52:=%MW51*100]"
+              ],
+              "ladder": true,
+              "ladder_expressions": [
+                "[%MW51<=5]",
+                "[%MW52:=%MW51*100]"
+              ]
+            },
+            {
+              "name": "Progress percent",
+              "comment": "",
+              "il": [
+                "LD [%MW50<>0]",
+                "[%MW53:=%MW52/%MW50]"
+              ],
+              "ladder": true,
+              "ladder_expressions": [
+                "[%MW50<>0]",
+                "[%MW53:=%MW52/%MW50]"
+              ]
+            },
+            {
+              "name": "Next unit",
+              "comment": "",
+              "il": [
+                "LD [%MW51<5]",
+                "[%MW54:=%MW51+1]"
+              ],
+              "ladder": true,
+              "ladder_expressions": [
+                "[%MW51<5]",
+                "[%MW54:=%MW51+1]"
+              ]
+            },
+            {
+              "name": "Batch complete",
+              "comment": "",
+              "il": [
+                "LD [%MW50=5]",
+                "AND [%MW53>=100]",
+                "ST %Q0.9"
+              ],
+              "ladder": true,
+              "ladder_expressions": [
+                "[%MW50=5]",
+                "[%MW53>=100]"
+              ]
+            }
+          ]
+        }
+      ],
+      "timers": [],
+      "counters": [
+        {
+          "address": "%C1",
+          "preset": 5
+        }
+      ],
+      "symbols": {
+        "%I0.12": "UNIT_PULSE",
+        "%I0.13": "LOAD_BATCH",
+        "%Q0.9": "BATCH_DONE",
+        "%MW50": "BATCH_SIZE",
+        "%MW51": "COMPLETED",
+        "%MW52": "NUMERATOR",
+        "%MW53": "PROGRESS_PCT",
+        "%MW54": "UNIT_NUMBER",
+        "%C1": "REMAINING"
+      },
+      "comments": {
+        "%MW50": "Units in one batch"
+      }
+    }
+  },
+  "portable_project": {
+    "sanitization": "FullName contains only the project filename; paths omitted from receipts.",
+    "sha256": "d2593cd67c7a5b68803b0189a601bb51a5e5450c69b6fccd8eea65c4e72d04ec",
+    "reopen_bytes_unchanged": true,
+    "read_program_unchanged": true
+  },
+  "limits": [
+    "The IL view before conversion was complete. On reopen the LD view exposes only a partial IL preview; use read_program for the saved instructions.",
+    "No separate warning count or execution evidence. The catalog-derived template was not created by dragging a CPU into a fresh editor.",
+    "An exploratory host exited without a result during cleanup. It is not counted as a successful run."
+  ]
+}

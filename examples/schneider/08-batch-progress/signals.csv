@@ -1,0 +1,10 @@
+signal,reference,data_type,role,access
+LOAD_BATCH,%I0.13,BOOL,input,read-only
+UNIT_PULSE,%I0.12,BOOL,input,read-only
+REMAINING,%C1.V,INT,internal,read-only
+BATCH_SIZE,%MW50,INT,internal,read-only
+COMPLETED,%MW51,INT,internal,read-only
+NUMERATOR,%MW52,INT,internal,read-only
+PROGRESS_PCT,%MW53,INT,internal,read-only
+UNIT_NUMBER,%MW54,INT,internal,read-only
+BATCH_DONE,%Q0.9,BOOL,output,read-only

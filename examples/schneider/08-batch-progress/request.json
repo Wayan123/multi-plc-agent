@@ -1,0 +1,14 @@
+{
+  "rungs": [
+    {"name":"Load target", "elements":[{"kind":"NO","args":["%I0.13"]},{"kind":"MOVE","args":["%MW50",5],"note":"Units in one batch"}]},
+    {"name":"Count remaining", "comment":"Load takes priority. Stop at zero before the counter wraps.", "elements":[{"kind":"NO","args":["%I0.12"]},{"kind":"NC","args":["%I0.13"]},{"kind":"GT","args":["%C1.V",0]},{"kind":"CTD","args":["%C1",5,"%I0.13"]}]},
+    {"name":"Completed units", "elements":[{"kind":"EQ","args":["%MW50",5]},{"kind":"SUB","args":["%MW51","%MW50","%C1.V"]}]},
+    {"name":"Scale numerator", "elements":[{"kind":"LE","args":["%MW51",5]},{"kind":"MUL","args":["%MW52","%MW51",100]}]},
+    {"name":"Progress percent", "elements":[{"kind":"NE","args":["%MW50",0]},{"kind":"DIV","args":["%MW53","%MW52","%MW50"]}]},
+    {"name":"Next unit", "elements":[{"kind":"LT","args":["%MW51",5]},{"kind":"ADD","args":["%MW54","%MW51",1]}]},
+    {"name":"Batch complete", "elements":[{"kind":"EQ","args":["%MW50",5]},{"kind":"GE","args":["%MW53",100]},{"kind":"OUT","args":["%Q0.9"]}]}
+  ],
+  "symbols": {
+    "%I0.13":"LOAD_BATCH", "%I0.12":"UNIT_PULSE", "%C1":"REMAINING", "%MW50":"BATCH_SIZE", "%MW51":"COMPLETED", "%MW52":"NUMERATOR", "%MW53":"PROGRESS_PCT", "%MW54":"UNIT_NUMBER", "%Q0.9":"BATCH_DONE"
+  }
+}

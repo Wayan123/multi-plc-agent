@@ -85,11 +85,11 @@ class MachineExpert:
             if self.proc.poll() is not None:
                 raise RuntimeError("Machine Expert - Basic exited during start-up")
             for h in self.tops():
-                if win32gui.GetWindowText(h).endswith(TITLE_SUFFIX):
+                if win32gui.GetWindowText(h) == "New project - " + TITLE_SUFFIX:
                     window = self.desktop.window(handle=h)
                     if any(c.element_info.automation_id == "Open"
                            for c in window.descendants(control_type="Button")):
-                        return window
+                        return window.wrapper_object()
             time.sleep(1)
         raise TimeoutError("Machine Expert - Basic main window did not appear")
 
@@ -254,8 +254,13 @@ class MachineExpert:
                     if not numbers or numbers[0].rectangle().width() == 0:
                         continue
                     number = int(numbers[0].window_text())
-                    words = [t.window_text().strip() for t in texts[1:4]
-                             if t.window_text().strip() and t.window_text() != "Comment"]
+                    words = []
+                    for text in texts[1:]:
+                        token = text.window_text().strip()
+                        if token == "Comment":
+                            break
+                        if token:
+                            words.append(token)
                     entry["il"][number] = " ".join(words)
                     box = numbers[0].rectangle()
                     colour = pixel(box.left + 1, box.top + 1)
@@ -299,7 +304,7 @@ class MachineExpert:
         return result
 
     def close(self, save: bool) -> None:
-        if self.proc.poll() is not None:
+        if self.proc.poll() is not None or not win32gui.IsWindow(self.main.handle):
             return
         try:
             button = [b for b in self.main.children(control_type="Button")
@@ -346,7 +351,7 @@ def run(job: dict) -> dict:
         rungs, errors = me.read_rungs(task)
         result["ui_il"] = [[rungs[i]["il"][n] for n in sorted(rungs[i]["il"])] for i in sorted(rungs)]
         result["error_lines"] = errors
-        result["error_count"] = len(errors) or (1 if result["status"] == STATUS_TEXTS[1] else 0)
+        result["error_count"] = 0 if result["status"] in (STATUS_TEXTS[0], STATUS_TEXTS[2]) and not errors else None
         result["advisory"] = result["status"] == STATUS_TEXTS[2]
         result["ok"] = result["status"] in (STATUS_TEXTS[0], STATUS_TEXTS[2]) and not errors
         if job.get("to_ladder") and result["ok"]:
