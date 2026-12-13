@@ -2,6 +2,12 @@
 
 Date: 2026-11-03. Track: resume the existing Build plans with a technical readiness gate and correct-course target selection.
 
+## DVP28SV3 follow-up — 2026-12-13
+
+The previous SV3 placement blocker below is resolved for the English 1.15.0.334 profile. An agent-created empty project was reused as a pinned local fixture, not a prewritten ladder. Releasing the desktop, selecting the owned LD editor, focusing `CanvasScroll` and sending a virtual instruction key opened the native text dialog. The Programming context menu provides an independent **Export Programs to Text** operation. Never decode private files or treat the compiler listing as a writable interchange format.
+
+The [DIADesigner backend](../backends/diadesigner/) passed router `validate`, `write_ladder`, `compile` and `read_program` for the [seven-rung conveyor](../contoh/diadesigner/01-dvp28sv3-conveyor/). Fresh recompiles matched 23 IL lines, empty local declarations and active `Freewheeling (0)` → `MAIN_Digital`; 0 errors and 0 warnings. The [receipt](../contoh/diadesigner/01-dvp28sv3-conveyor/native-evidence.json) distinguishes engineering from simulation and hardware. Further model, locale and runtime work remains separate.
+
 ## Authorized outcome
 
 Provide real offline LD engineering through the multi-plc-agent router for Delta and Beckhoff. The user permits choosing the easiest PLC target compatible with the installed engineering software. Do not ask the operator to draw LD manually. Use the existing Windows account and owned synthetic projects; no account/VM prerequisite. Separate accounts do not isolate machine-wide components.

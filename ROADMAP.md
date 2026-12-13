@@ -34,11 +34,11 @@ GX Works3 will be listed as supported only once that run passes.
 
 ## Installed engineering tools: digital I/O priorities
 
-The development workstation has **TwinCAT XAE Shell 64-bit 9.0.2.0** and **DIADesigner 1.15.0.334**. On 2026-11-03 the user approved choosing the easiest installed-software-compatible target: TwinCAT RT x64 offline engineering now has a real verified MCP backend. CX7000/ARM and DIADesigner SV3 LD remain separate unchecked milestones. Installation alone is not support evidence.
+The development workstation has **TwinCAT XAE Shell 64-bit 9.0.2.0** and **DIADesigner 1.15.0.334**. On 2026-11-03 the user approved choosing the easiest installed-software-compatible target: TwinCAT RT x64 offline engineering now has a real verified MCP backend. DVP28SV3 offline LD passed on 2026-12-13. CX7000/ARM remains unchecked. Installation alone is not support evidence.
 
 | Priority | Digital target and evidence | Planned write path | First acceptance check |
 | --- | --- | --- | --- |
-| 1 | [Delta DVP28SV311S](https://landing.deltaww.com/en-US/products/PLC-Programmable-Logic-Controllers/DVP-SV3): SV3, 24 V DC, 16 DI / 12 PNP transistor DO, Ethernet; [Delta DVP catalog](https://deltaacdrives.com/Accessories/Delta-DVP-Series-PLC-Catalog.pdf), p.10 specifies DIADesigner | Build a separate DIADesigner MCP backend; preserve the existing WPLSoft ES2/SS2 backend. Investigate supported POU import/export or an official automation interface before considering scoped editor automation | Through the router, generate the shared conveyor from rung JSON, build in DIADesigner, save/reopen and compare vendor-produced read-back, including declarations and task assignment. A manually authored ladder is not backend acceptance |
+| 1 | [Delta DVP28SV311S](https://landing.deltaww.com/en-US/products/PLC-Programmable-Logic-Controllers/DVP-SV3): SV3, 24 V DC, 16 DI / 12 PNP transistor DO, Ethernet; [Delta DVP catalog](https://deltaacdrives.com/Accessories/Delta-DVP-Series-PLC-Catalog.pdf), p.10 specifies DIADesigner | Separate DIADesigner backend implemented for offline DVP28SV3 on the English 1.15.0.334 profile. The order code remains a hardware target, not a verified device. | Through the router, generate the shared conveyor from rung JSON, build in DIADesigner, save/reopen and compare vendor-produced read-back, including declarations and task assignment. A manually authored ladder is not backend acceptance |
 | 2 | [Beckhoff CX7000](https://www.beckhoff.com/en-us/products/ipc/embedded-pcs/cx7000-arm-r-cortex-r/cx7000.html): physical/ARM target, still unverified | Extend the implemented public-Automation-Interface TwinCAT backend from its verified RT x64 target only after device/compiler/I/O configuration is established | Shared conveyor built for a verified CX7000 configuration and matching persisted task/LD readback; an x64 build alone is not CX7000 verification |
 
 The CX7000's multifunction I/O also includes analog input capabilities; choosing it here does not imply the hardware is digital-only. Analog work, the DVP20SX311S, and the CX7000 + EL4374 + EL9011 configuration are outside these initial digital-only milestones.
@@ -54,9 +54,11 @@ The CX7000's multifunction I/O also includes analog input capabilities; choosing
 
 Separate later result (2026-11-04): the [OIP conveyor pilot](contoh/beckhoff/02-oip-conveyor/) now runs its eight-rung native program on a dedicated **Usermode Runtime 1.27.1** after an operator-completed official TC1200 trial. The compiled/active boot app matches, and one full native ADS/Jolt wall-clock run passed **9 scenarios / 54 checks**. The initial timing miss is retained because usermode execution is not deterministic. This approved lab runner is separate from the offline MCP backend; no kernel configuration, additional driver or physical I/O was changed. CX7000/ARM remains unchecked.
 
-**Current Delta result:** the agent created its own DVP28SV3 project, LD POU and Freewheeling (0) assignment and produced a genuine native `.export` with password protection disabled. That artifact is binary, not standard PLCopen XML/ZIP. A reliable supported LD placement/write/readback seam is still unproven; no DIADesigner backend or success GIF is advertised. Do not ask the operator to draw seed LD or decode/decrypt private vendor formats.
+**DIADesigner milestone — 2026-12-13.** The [offline backend](backends/diadesigner/) entered the [seven-network conveyor](contoh/diadesigner/01-dvp28sv3-conveyor/) through the native instruction dialog on a fresh copy of the agent's empty DVP28SV3 LD project. The router write, independent compile and readback passed with 0 errors / 0 warnings. In fresh processes without previous compiler output, `MAIN_Digital` was active under `Freewheeling (0)`, the local declaration grid was empty, and all 23 lines of **Export Programs to Text** matched. No private `.export` or `.diail` decoding. The backend requires the exact local template profile and an operator-released desktop. No runtime or physical SKU claim.
 
-**User-approved Delta delivery:** use DVP-SS2 with installed WPLSoft 2.52 rather than block the current multi-vendor demonstration on the unverified SV3 seam. The existing `delta_` backend authored the [new original seven-rung example](contoh/delta/01-dvp-ss2-conveyor/), saved through WPLSoft, matched all saved instructions/device aliases and reopened/recompiled with 0 grammar errors. Native LD/IL step GIFs are included. No separate warning count, new family/backend, simulation or physical PLC claim is made. DIADesigner remains planned.
+**DIADesigner expansion.** `delta_dia_new_template` creates the empty project from the installed catalog and reopens a clean copy. Launch settings still pin the template explicitly. The [SV3 catalog](contoh/diadesigner/) includes traffic lights, direction interlocking and a one-cycle sequencer. [COMMGR preflight](docs/operations/diadesigner-sv3.md) stopped before connection: the simulator listened on all IPv4 interfaces. Isolated runtime testing is on hold.
+
+**Earlier Delta delivery — 2026-11-03.** The existing `delta_` backend authored the [DVP-SS2 seven-rung example](contoh/delta/01-dvp-ss2-conveyor/), saved through WPLSoft 2.52, matched all saved instructions/device aliases and reopened/recompiled with 0 grammar errors. This separate WPLSoft result has no warning count, simulation or hardware claim.
 
 
 
@@ -81,12 +83,12 @@ The deliverable is two engineering backends exposed through the existing router,
 
 | Seam | DIADesigner SV3 | TwinCAT RT x64 verified; CX7000 still planned |
 | --- | --- | --- |
-| Proposed implementation location | `backends/diadesigner/diadesigner_mcp/` | `backends/beckhoff/beckhoff_mcp/` |
-| Router identity | Proposed backend `diadesigner`, vendor `delta`, explicit prefix `delta_dia_` to avoid the existing `delta_` WPLSoft tools | Implemented backend `twincat`, vendor `beckhoff`, prefix `beckhoff_` |
-| Surfaces | Read-only discovery and validate; gated project creation/write; native compile and vendor readback, once a real write seam is established | Implemented `list_targets`, `validate`, `write_ladder`, `build`, `export_pou`; no live-controller or general COM/shell executor |
-| Remaining target prerequisite | Supported LD write/readback for the DVP28SV3 engine, declarations and persisted task binding | CX7000/ARM device/compiler/I/O identity; RT x64 libraries and native acceptance are resolved |
+| Implementation location | `backends/diadesigner/diadesigner_mcp/` | `backends/beckhoff/beckhoff_mcp/` |
+| Router identity | Implemented backend `diadesigner`, vendor `delta`, explicit prefix `delta_dia_` to avoid the existing `delta_` WPLSoft tools | Implemented backend `twincat`, vendor `beckhoff`, prefix `beckhoff_` |
+| Surfaces | `list_targets`, `validate`, gated `new_template`, `write_ladder` (creates, saves, reopens and verifies), `compile` and `read_program` | Implemented `list_targets`, `validate`, `write_ladder`, `build`, `export_pou`; no live-controller or general COM/shell executor |
+| Remaining target prerequisite | Further CPU variants, symbolic programs and additional instruction shapes require independent verification | CX7000/ARM device/compiler/I/O identity; RT x64 libraries and native acceptance are resolved |
 
-DIADesigner names remain proposals, not implemented tools. The TwinCAT backend is implemented only for the verified RT x64 scope. Keep WPLSoft callers unchanged; register no fake success tools or empty adapters.
+The two offline profiles cover only the tested targets. The DIADesigner configuration is disabled by default; WPLSoft callers retain their original `delta_` prefix.
 
 Implementation sequence:
 

@@ -26,6 +26,8 @@ The [CP2E-E20DR-A six-pilot-lamp bench example](omron/cp2e-e20dr-a-six-lamps/) i
 
 **23 new native-accepted cases:** three digital/traffic cases on seven backends, plus Siemens analog I/O and scaling. Case 02 is a different behavior specification, not a claim of a distinct analog-equipped CPU on every backend.
 
+**Delta DVP28SV3 offline LD.** The [DIADesigner catalog](diadesigner/) includes the conveyor, two-way traffic light, forward/reverse interlock and three-step sequencer. All four have native build and saved-program readback evidence. The DVP-SS2 examples use WPLSoft instead.
+
 ### Unchecked topics and concrete prerequisites
 
 - [ ] **XY-MD02 cases 05 and 06 on the new target set.** None of the six in-repository backend dialects used here exposes a verified serial Modbus master transaction for this sensor. For Siemens, a real RS-485 module/port configuration, installed native Modbus FB/interface, request-buffer ownership and timeout/error/stale-data contract still need native integration and independent validation. The presence of an RS-485 port or successful boolean-LD build is not proof of that integration. Use the existing [Omron Modbus examples](omron/README.md), not a renamed or mocked serial driver.
@@ -34,7 +36,7 @@ The [CP2E-E20DR-A six-pilot-lamp bench example](omron/cp2e-e20dr-a-six-lamps/) i
 - [ ] **Analog/scaling on CODESYS and TwinCAT in this catalog.** Current targets are logical software-PLC fixtures; physical terminal/device mapping, analog representation and quality bits are not configured. The CPU/runtime name alone does not establish analog I/O support.
 - [ ] **Sysmac examples.** Actual case 01 XML import, native build (0 errors / 0 warnings) and saved five-rung comparison passed, but the saved task configuration had no assigned program. Also, the existing project-creation combo lookup failed before an exact native UIA model selection was used. No runnable Sysmac case is published here until native task assignment and reopen verification are complete; the existing backend remains available for its previously documented scope.
 - [ ] **Mitsubishi variants in this catalog.** The existing conveyor demonstration is not evidence that these new teaching cases were compiled/read back in a fresh GX Works2 fixture. No new support claim is inferred from it.
-- [ ] **Delta SV3/DIADesigner and Beckhoff CX7000.** Delta cases use WPLSoft DVP-SS2; Beckhoff cases use TwinCAT RT x64. Previously unverified target families remain unchecked.
+- [ ] **Beckhoff CX7000.** TwinCAT RT x64 evidence does not cover CX7000.
 
 ## Conveyor process-simulation pilot
 

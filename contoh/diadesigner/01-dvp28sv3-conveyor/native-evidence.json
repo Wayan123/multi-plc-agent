@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-13",
+  "backend": "diadesigner",
+  "prefix": "delta_dia_",
+  "transport": "stdio / MCP 2025-06-18",
+  "target_family": "DVP28SV3",
+  "physical_order_code_verified": false,
+  "designer": "1.15.0.334 English",
+  "runner": "Windows, pywinauto 0.6.9",
+  "fixture_sha256": "5b262cab7114a5e13a5596a1df742a6a858d510428e06c6755ee78bfb93627d3",
+  "source_sha256": "918681f1b3ffffc9cac7e90034432058f57186aef0faf770350f5fcd598f55e7",
+  "native_text_sha256": "897fded3a338f1eb05357fea8968c87e15e18b55d2e5813d2d4235bc1462b246",
+  "program_il_normalization": "Whitespace only; native lines in original order",
+  "rungs": 7,
+  "il_lines_including_task_and_end": 23,
+  "task": [
+    [
+      "Freewheeling (0)",
+      "Checked"
+    ],
+    [
+      "MAIN_Digital",
+      "Checked"
+    ]
+  ],
+  "local_declarations": [],
+  "calls": {
+    "delta_dia_validate": {
+      "ok": true,
+      "compiled": false
+    },
+    "delta_dia_write_ladder": {
+      "ok": true,
+      "written": true,
+      "build": {
+        "errors": 0,
+        "warnings": 0,
+        "messages": [
+          "Compile start : PLC_DVP28SV3",
+          "Compile complete : 0 Error, 0 Warning"
+        ]
+      },
+      "rebuild": {
+        "errors": 0,
+        "warnings": 0,
+        "messages": [
+          "Compile start : PLC_DVP28SV3",
+          "Compile complete : 0 Error, 0 Warning"
+        ]
+      },
+      "readback_match": true
+    },
+    "delta_dia_compile": {
+      "ok": true,
+      "written": false,
+      "rebuild": {
+        "errors": 0,
+        "warnings": 0,
+        "messages": [
+          "Compile start : PLC_DVP28SV3",
+          "Compile complete : 0 Error, 0 Warning"
+        ]
+      },
+      "readback_match": true
+    },
+    "delta_dia_read_program": {
+      "ok": true,
+      "written": false,
+      "rebuild": {
+        "errors": 0,
+        "warnings": 0,
+        "messages": [
+          "Compile start : PLC_DVP28SV3",
+          "Compile complete : 0 Error, 0 Warning"
+        ]
+      },
+      "readback_match": true
+    }
+  },
+  "simulation_verified": false,
+  "hardware_verified": false,
+  "images": "Two native step captures during read_program: opened LD before rebuild and Task Manager after rebuild. Not continuous video.",
+  "files": {
+    "request.json": "81df00e65c6ce68bc786d2e751dc3daee164a4efdc15904addef90dbe950288e",
+    "program.il": "3c190b6bcd9bac1ff54d55e91962564a863453a3259098999555ce11fa4c80d8",
+    "signals.csv": "aa368505b5f3c7145cea4f98bf2158e6dc0d8e05911cc97372530dd0c3108fb8",
+    "native-evidence.gif": "55081ffa1656673ee08341909b34dbf58775ba04cbe3b49f5885e8dbfa3d3ad2"
+  }
+}

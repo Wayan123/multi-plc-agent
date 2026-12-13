@@ -63,6 +63,16 @@
       "args": ["-m", "delta_mcp", "--allow-write", "--gui-python", "${GUI_PYTHON}"],
       "cwd": "${MULTIPLC_DIR}\\backends\\delta"
     },
+    "diadesigner": {
+      "enabled": false,
+      "vendor": "delta",
+      "prefix": "delta_dia_",
+      "software": "DIADesigner 1.15.0.334 (DVP28SV3, offline)",
+      "command": "${GUI_PYTHON}",
+      "args": ["-m", "diadesigner_mcp", "--workspace", "${SV3_WORKSPACE}", "--template", "${SV3_TEMPLATE}", "--template-sha256", "${SV3_TEMPLATE_SHA256}"],
+      "cwd": "${MULTIPLC_DIR}\\backends\\diadesigner",
+      "timeout_s": 900
+    },
     "twincat": {
       "vendor": "beckhoff",
       "software": "TwinCAT XAE 4026.27 (offline TwinCAT RT x64)",

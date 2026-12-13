@@ -1,0 +1,10 @@
+{
+  "model": "DVP28SV3",
+  "rungs": [
+    {"comment": "Forward accepted only after a neutral scan", "elements": [{"kind": "NO", "args": ["M100"]}, {"kind": "NO", "args": ["X1"]}, {"kind": "NC", "args": ["X2"]}, {"kind": "OUT", "args": ["M101"]}]},
+    {"comment": "Reverse accepted only after a neutral scan", "elements": [{"kind": "NO", "args": ["M100"]}, {"kind": "NO", "args": ["X2"]}, {"kind": "NC", "args": ["X1"]}, {"kind": "OUT", "args": ["M102"]}]},
+    {"comment": "Seal forward; drop on reverse or lost permissive", "elements": [{"kind": "NO", "args": ["X0"]}, {"branch": [[{"kind": "NO", "args": ["M101"]}], [{"kind": "NO", "args": ["Y10"]}]]}, {"kind": "NC", "args": ["X2"]}, {"kind": "NC", "args": ["Y11"]}, {"kind": "OUT", "args": ["Y10"]}]},
+    {"comment": "Seal reverse; drop on forward or lost permissive", "elements": [{"kind": "NO", "args": ["X0"]}, {"branch": [[{"kind": "NO", "args": ["M102"]}], [{"kind": "NO", "args": ["Y11"]}]]}, {"kind": "NC", "args": ["X1"]}, {"kind": "NC", "args": ["Y10"]}, {"kind": "OUT", "args": ["Y11"]}]},
+    {"comment": "Arm only at rest with both commands released", "elements": [{"kind": "NO", "args": ["X0"]}, {"kind": "NC", "args": ["X1"]}, {"kind": "NC", "args": ["X2"]}, {"kind": "NC", "args": ["Y10"]}, {"kind": "NC", "args": ["Y11"]}, {"kind": "OUT", "args": ["M100"]}]}
+  ]
+}

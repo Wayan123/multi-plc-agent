@@ -1,0 +1,15 @@
+editor,export,meaning
+X10,X0.8,Start station 1
+X11,X0.9,Start station 2
+X12,X0.10,Start station 3
+X17,X0.15,Sequence enable
+M200,M200,Any start held
+M201,M201,Armed for next scan
+M202,M202,Active cycle
+M203,M203,Accepted start
+T20,T20,Step one complete
+T21,T21,Step two complete
+T22,T22,Step three complete
+Y11,Y0.9,Step one
+Y12,Y0.10,Step two
+Y13,Y0.11,Step three

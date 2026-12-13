@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-13",
+  "backend": "diadesigner",
+  "prefix": "delta_dia_",
+  "tool": "delta_dia_write_ladder",
+  "template_tool": "delta_dia_new_template",
+  "template_source_sha256": "f21651739f03a7694f791d9a3b0bf0b1baab2592e28a50c15dd153e95f751abd",
+  "saved_source_sha256": "9b5e3c30c1f6cd3c786e4e632b57534e0a8f326c7d2dffe191b2b8fc2b3ad6d5",
+  "vendor_export_sha256": "5305d406596c63ec62299f93163c62f0aa4ad3f01e16fd51a2373892722dbcff",
+  "il_lines": 30,
+  "model": "DVP28SV3",
+  "designer": "1.15.0.334",
+  "build": {
+    "errors": 0,
+    "warnings": 0,
+    "messages": [
+      "Compile start : PLC_DVP28SV3",
+      "Compile complete : 0 Error, 0 Warning"
+    ]
+  },
+  "rebuild": {
+    "errors": 0,
+    "warnings": 0,
+    "messages": [
+      "Compile start : PLC_DVP28SV3",
+      "Compile complete : 0 Error, 0 Warning"
+    ]
+  },
+  "task": [
+    [
+      "Freewheeling (0)",
+      "Checked"
+    ],
+    [
+      "MAIN_Digital",
+      "Checked"
+    ]
+  ],
+  "local_declarations": [],
+  "readback_match": true,
+  "simulation_verified": false,
+  "hardware_verified": false,
+  "networks": 5,
+  "files_sha256": {
+    "request.json": "b538043c73d1eb34ed33f6e277df26e70ccf697e4cd8e079ceac46a082e2abf7",
+    "signals.csv": "8e14f783a9b5073dbcf9800b11e1593fe613a5230d385dcccd2298b7a12782a2",
+    "program.il": "4abd6a566d1093e04771bc56cf81eeb0594b4e8ebae4a99c51ac3a42a747ddb7"
+  }
+}
