@@ -31,6 +31,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - README (English and Indonesian): update the support checklist from actual native acceptance. Human-prose status consistency is reviewed alongside evidence rather than tested through exact README wording.
 
 ### Fixed
+- Withhold Siemens `GoOffline` by default, including through `CallTool`. Forward client cancellations and request cancellation on timeout without retrying writes. A timeout does not guarantee that the vendor stopped the operation.
+- Isolate backends with conflicting tool names, incompatible MCP handshakes or incomplete tool discovery. Apply one startup timeout across all pages, reject malformed replies instead of reporting success, and keep the router available after invalid client messages. `--check` now fails if no backend is enabled.
 - Refuse OpenPLC first-account bootstrap in the conveyor runner even when the upstream login helper attempts it, and defer stop cleanup until authentication succeeds. A bounded blocked-write red/green probe and a real existing-account compile/transfer smoke verify the guard.
 - Separate the pilot's physical photoeye edge from its motor permissive after reproducing duplicate counting across stop/restart (count 2 instead of 1 with an unchanged TRUE sensor). Preserve the original six-rung engineering fixture and document its measured contract-equivalent simulation limitation.
 - Stop/reset the dedicated ADS lab inputs and verify inactive motor/horn/run request plus counter zero before closing the runtime runner. A real native regression first reproduced Motor/RunReq TRUE with count 3 after exit, then passed after the cleanup fix; transport or cleanup failure is not suppressed.

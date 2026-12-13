@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from threading import TIMEOUT_MAX
 from typing import Any
 
 from .backend import BackendSpec
@@ -20,7 +21,7 @@ VENDOR_DEFAULTS: dict[str, dict[str, Any]] = {
     "siemens": {
         "prefix": "siemens_",
         "deny": [
-            "DownloadToPlc", "GoOnline", "SetWatchTableModifyValue",
+            "DownloadToPlc", "GoOnline", "GoOffline", "SetWatchTableModifyValue",
             "DeletePlcBlock", "DeletePlcTag", "DeletePlcTagTable", "DeletePlcType",
             "DeletePlcWatchTable", "DeletePlcExternalSource", "DeleteDevice",
             "DeleteExport", "ClearExports", "EnsureOpennessUserGroup", "Doctor",
@@ -78,13 +79,24 @@ def _expand(value: str) -> str:
     return os.path.expandvars(os.path.expanduser(value))
 
 
+def _timeout(entry: dict[str, Any], name: str, key: str, default: float) -> float:
+    value = entry.get(key, default)
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError, OverflowError):
+        seconds = 0
+    if isinstance(value, bool) or not 0 < seconds <= TIMEOUT_MAX:
+        raise ConfigError(f"backend {name!r}: {key} must be a positive timeout up to {TIMEOUT_MAX:g} seconds")
+    return seconds
+
+
 def load_config(path: str | Path) -> list[BackendSpec]:
     path = Path(path)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         raise ConfigError(f"cannot read {path}: {error}") from error
-    entries = data.get("backends")
+    entries = data.get("backends") if isinstance(data, dict) else None
     if not isinstance(entries, dict) or not entries:
         raise ConfigError(f"{path}: 'backends' must be a non-empty object")
     specs: list[BackendSpec] = []
@@ -95,13 +107,15 @@ def load_config(path: str | Path) -> list[BackendSpec]:
         if entry.get("enabled", True) is False:
             continue
         vendor = entry.get("vendor")
-        if vendor not in VENDOR_DEFAULTS:
+        if not isinstance(vendor, str) or vendor not in VENDOR_DEFAULTS:
             raise ConfigError(f"backend {name!r}: vendor must be one of {sorted(VENDOR_DEFAULTS)}")
         defaults = VENDOR_DEFAULTS[vendor]
         command = entry.get("command")
         if not isinstance(command, str) or not command:
             raise ConfigError(f"backend {name!r}: 'command' is required")
         prefix = entry.get("prefix", defaults["prefix"])
+        if not isinstance(prefix, str):
+            raise ConfigError(f"backend {name!r}: prefix must be a string")
         if prefix in prefixes:
             raise ConfigError(f"backend {name!r}: prefix {prefix!r} is already used")
         prefixes.add(prefix)
@@ -119,7 +133,7 @@ def load_config(path: str | Path) -> list[BackendSpec]:
             env={str(k): _expand(str(v)) for k, v in entry.get("env", {}).items()},
             deny=frozenset(deny),
             proxy_tools=frozenset(entry.get("proxy_tools", defaults["proxy_tools"])),
-            timeout_s=float(entry.get("timeout_s", 600)),
-            start_timeout_s=float(entry.get("start_timeout_s", 180)),
+            timeout_s=_timeout(entry, name, "timeout_s", 600),
+            start_timeout_s=_timeout(entry, name, "start_timeout_s", 180),
         ))
     return specs

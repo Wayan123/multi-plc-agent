@@ -122,7 +122,11 @@ Isi `"enabled": false` untuk backend yang tidak dipakai. Cek bahwa setiap backen
 multi-plc-agent --config config.json --check
 ```
 
-Perintah ini keluar dengan kode 0 hanya jika semua backend yang aktif berstatus `running`.
+Kode keluar 0 berarti minimal satu backend diaktifkan dan semua backend yang aktif berstatus `running`. Hasil `backends` kosong berarti tidak ada yang diaktifkan. Pemeriksaan ini hanya mencakup penemuan tool MCP, bukan kompilasi vendor atau koneksi PLC.
+
+Router menggunakan MCP `2025-06-18` melalui stdio. Tiap backend memiliki satu batas waktu `start_timeout_s` (bawaan 180 detik) untuk inisialisasi dan seluruh halaman `tools/list`. Halaman rusak atau cursor berulang membatalkan seluruh katalog backend tersebut. Jika nama akhir tool sama setelah penambahan prefix, kedua backend diisolasi. Periksa `list_plc_backends`, perbaiki prefix atau nama tool yang sama, lalu mulai ulang.
+
+`timeout_s` (bawaan 600 detik) membatasi waktu tunggu respons tool. Saat batas tercapai, router meminta pembatalan dan melaporkan bahwa hasil operasi belum diketahui. Jika klien membatalkan panggilan yang sedang berjalan, router meneruskan `notifications/cancelled` hanya untuk panggilan tersebut dan mengabaikan balasan yang terlambat. Software vendor bisa tetap menyelesaikan penulisan. Periksa proyek yang tersimpan sebelum mencoba lagi. Router tidak mengulangi panggilan secara otomatis.
 
 ## Menghubungkan client MCP
 
@@ -144,7 +148,7 @@ Minta agen memanggil `list_plc_backends` lebih dulu. Tool ini mengembalikan stat
 
 | Backend | Ditahan secara default | Alasan |
 | --- | --- | --- |
-| Siemens | `DownloadToPlc`, `GoOnline`, `SetWatchTableModifyValue`, semua `Delete*`, `ClearExports`, `EnsureOpennessUserGroup`, `Doctor` | Menulis ke PLC, menghapus, dan mengubah grup user lewat UAC |
+| Siemens | `DownloadToPlc`, `GoOnline`, `GoOffline`, `SetWatchTableModifyValue`, semua `Delete*`, `ClearExports`, `EnsureOpennessUserGroup`, `Doctor` | Mengubah koneksi PLC, menulis ke PLC, menghapus, dan mengubah grup user lewat UAC |
 | Siemens | Nama yang sama lewat `CallTool` | `CallTool` bisa memanggil tool yang tidak terdaftar, jadi router memeriksa nama di dalamnya |
 | Omron CX-Programmer | `delete_rung` | Menghapus |
 | Backend di repo ini | (tidak ada yang perlu ditahan) | Tidak punya tool untuk online, download, atau upload |
