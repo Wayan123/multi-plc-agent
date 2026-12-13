@@ -5,6 +5,7 @@
 Pilih perangkat lunak engineering. Tiap contoh menjelaskan bukti yang tersedia: kompilasi dan baca balik di editor vendor, simulasi, atau uji fisik terpisah. Contoh ini untuk latihan, bukan untuk mesin produksi atau fungsi keselamatan.
 
 - [Omron CX-Programmer](omron/README.id.md): I/O digital, penskalaan analog, Modbus, lampu lalu lintas, dan demo enam lampu pada PLC fisik.
+- [Omron Sysmac Studio](sysmac/01-digital-interlock/README.id.md): interlock NX1P2 dan pemeriksaan penugasan ke PrimaryTask.
 - [Siemens TIA Portal](../README.md#siemens-examples): konveyor, interlock, I/O analog, dan lampu lalu lintas.
 - [Outseal Studio](../README.md#outseal-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
 - [Haiwell Happy](../README.md#haiwell-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.

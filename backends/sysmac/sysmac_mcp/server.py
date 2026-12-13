@@ -1,10 +1,8 @@
 """MCP stdio server for Omron Sysmac Studio 1.47 (NJ/NX ladder through IEC 61131-10 XML).
 
-write_program turns rung JSON into an IEC 61131-10 XML LD program, imports it into the open
-Sysmac Studio project (Tools > IEC 61131-10 XML > Import; a new NX1P2 project is created when
-none is open), runs Check All Programs + Build Controller, saves, and compares the ladder
-listing Sysmac stored with the logic implied by the rung JSON. Nothing is transferred to a
-Controller.
+write_program imports IEC 61131-10 ladder into a session-owned project, assigns the program
+to PrimaryTask, builds, saves and reopens to verify the native assignment and stored ladder.
+Nothing is transferred to a Controller.
 """
 from __future__ import annotations
 
@@ -41,7 +39,7 @@ INSTRUCTIONS = (
     "contacts {kind: NO|NC, args: [name]}, parallel {branch: [[...],[...]]} (nesting allowed), then one output: "
     "OUT/SET/RST [bool], TON/TOF/TP [instance, T#3s], CTU [instance, PV, reset_bool]. Instances are declared "
     "automatically; contacts read them as <instance>.Q. Call sysmac_validate, then sysmac_write_program (imports "
-    "into the open project or a new NX1P2 project, builds, saves and compares the stored ladder), sysmac_build to "
+    "into a new session-owned project, assigns PrimaryTask and verifies after reopen), sysmac_build to "
     "re-check, sysmac_read_program for read-back. Map variables to I/O ports in Sysmac Studio's I/O Map yourself; "
     "nothing is transferred to a Controller. Uses the desktop: one call at a time."
 )
@@ -55,13 +53,14 @@ def _tools() -> list[dict[str, Any]]:
          "inputSchema": schema({})},
         {"name": "validate", "description": "Check variables and rungs and return the IEC 61131-10 XML and expected logic. Writes nothing.",
          "inputSchema": schema(LADDER_PROPS, ["rungs"])},
-        {"name": "write_program", "description": "Import the LD program into Sysmac Studio (replacing a program with the same name), build, save and verify the stored ladder against the rung JSON. Creates a new project for 'device' if none is open.",
+        {"name": "write_program", "description": "Start with Sysmac closed. Import LD into a new or same-session project, assign PrimaryTask (Run), build and verify after reopen. Replacing an existing POU requires overwrite and creates a backup.",
          "inputSchema": schema({**LADDER_PROPS, "device": {"type": "string", "enum": DEVICES, "default": "NX1P2-1040DT"},
-                                "project_name": {"type": "string"},
+                                "project_name": {"type": "string", "minLength": 1},
+                                "overwrite": {"type": "boolean", "default": False},
                                 "xml_path": {"type": "string", "description": "optional: keep the generated XML here"}}, ["rungs"])},
-        {"name": "build", "description": "Run Check All Programs and Build Controller in the open project. Returns error/warning counts and Build tab messages.",
+        {"name": "build", "description": "Run Check All Programs and Build Controller in the session-owned project. Returns compiler counts and messages, not scheduling evidence.",
          "inputSchema": schema({})},
-        {"name": "read_program", "description": "Save the open project and return the stored ladder of one program as logic per rung (output, target, canonical boolean expression, parameters).",
+        {"name": "read_program", "description": "Read saved ladder and PrimaryTask startup assignment in the session-owned project, without saving.",
          "inputSchema": schema({"program": {"type": "string"}, "include_listing": {"type": "boolean", "default": False}}, ["program"])},
     ]
 
@@ -72,25 +71,27 @@ class Server:
         self.sysmac_exe = sysmac_exe
         self.allow_write = allow_write
         self._lock = threading.Lock()
+        self._session: dict[str, Any] | None = None
 
     def _gui(self, job: dict[str, Any], timeout: int = 900) -> dict[str, Any]:
         if not self.gui_python:
             raise RuntimeError("this tool needs --gui-python (Windows Python with pywinauto + pywin32)")
         if self.sysmac_exe:
             job = {**job, "exe": self.sysmac_exe}
-        fd, job_path = tempfile.mkstemp(suffix=".json", prefix="sysmac_job_", dir=str(GUI_SCRIPT.parent))
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(job, f)
-        try:
-            with self._lock:
-                done = subprocess.run([self.gui_python, _win(str(GUI_SCRIPT)), _win(job_path)],
-                                      capture_output=True, text=True, timeout=timeout)
-        finally:
-            os.unlink(job_path)
-        lines = [line for line in done.stdout.splitlines() if line.startswith("{")]
-        if not lines:
-            return {"ok": False, "error": "GUI driver printed no result", "stderr": done.stderr[-800:]}
-        return json.loads(lines[-1])
+        with self._lock, tempfile.TemporaryDirectory(prefix="sysmac_job_") as tmp:
+            if self._session is None and job["op"] != "import":
+                raise RuntimeError("No project created by this Sysmac session")
+            job_path = Path(tmp) / "job.json"
+            job_path.write_text(json.dumps({**job, "session": self._session}), encoding="utf-8")
+            done = subprocess.run([self.gui_python, "-X", "utf8", _win(str(GUI_SCRIPT)), _win(str(job_path))],
+                                  capture_output=True, encoding="utf-8", timeout=timeout)
+            lines = [line for line in done.stdout.splitlines() if line.startswith("{")]
+            if not lines:
+                return {"ok": False, "error": "GUI driver printed no result", "stderr": done.stderr[-800:]}
+            result = json.loads(lines[-1])
+            if "session" in result:
+                self._session = result.pop("session")
+            return result
 
     def call(self, name: str, args: dict[str, Any]) -> Any:
         if name == "list_devices":
@@ -110,6 +111,8 @@ class Server:
             if findings:
                 return {"ok": False, "written": False, "findings": [f.to_json() for f in findings]}
             device = args.get("device") or "NX1P2-1040DT"
+            if device not in DEVICES:
+                raise ValueError("Unsupported Sysmac CPU model")
             xml = to_iec_xml(program, variables, rungs, model=device)
             if args.get("xml_path"):
                 xml_path, keep = Path(args["xml_path"]), True
@@ -120,7 +123,8 @@ class Server:
             xml_path.write_text(xml, encoding="utf-8")
             try:
                 result = self._gui({"op": "import", "xml": _win(str(xml_path)), "program": program, "device": device,
-                                    "project_name": args.get("project_name") or program})
+                                    "project_name": args.get("project_name"),
+                                    "overwrite": args.get("overwrite") is True})
             finally:
                 if not keep:
                     xml_path.unlink(missing_ok=True)
@@ -146,14 +150,21 @@ def _verify(result: dict[str, Any], program: str, rungs: list[dict[str, Any]]) -
         return result
     if not sections:
         result["ok"] = False
-        result["error"] = f"program {program!r} was imported but its stored ladder was not found"
+        result.setdefault("error", f"program {program!r} was imported but its stored ladder was not found")
         return result
     got = [r for s in sections for r in parse_listing(s["listing"])]
     want = expected_logic(rungs)
     result["logic_matches"] = got == want
+    build = result.get("build", {})
+    result["ok"] = bool(result.get("ok") and build.get("ok") and build.get("errors") == 0
+                        and result.get("saved_closed_reopened") and result.get("task_bound") and got == want)
     if got != want:
-        result["ok"] = False
         result["logic"], result["expected_logic"] = got, want
+        result["error"] = "Saved ladder differs from the requested program"
+    elif not result.get("task_bound"):
+        result.setdefault("error", "Expected one PrimaryTask assignment with initial status Run")
+    elif not result.get("saved_closed_reopened"):
+        result.setdefault("error", "Project reopen was not verified")
     return result
 
 
@@ -210,7 +221,7 @@ def serve(server: Server) -> None:
         elif method == "tools/call":
             try:
                 payload = server.call(params.get("name"), params.get("arguments") or {})
-                write({"jsonrpc": "2.0", "id": rid, "result": _result(payload)})
+                write({"jsonrpc": "2.0", "id": rid, "result": _result(payload, payload.get("ok") is False)})
             except Exception as error:
                 write({"jsonrpc": "2.0", "id": rid, "result": _result({"error": f"{type(error).__name__}: {error}"}, True)})
         else:

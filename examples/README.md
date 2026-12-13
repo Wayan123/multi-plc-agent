@@ -5,6 +5,7 @@
 Browse by engineering tool. Each example describes what was verified: native compile and read-back, simulation, or a separate physical test. These are training examples, not production or functional-safety designs.
 
 - [Omron CX-Programmer](omron/): digital I/O, analog scaling, Modbus, traffic lights, and a six-lamp hardware demo.
+- [Omron Sysmac Studio](sysmac/01-digital-interlock/): NX1P2 interlock and saved PrimaryTask assignment.
 - [Siemens TIA Portal](../README.md#siemens-examples): conveyor, interlocks, analog I/O, and traffic lights.
 - [Outseal Studio](../README.md#outseal-examples): conveyor, interlocks, start/stop, and traffic lights.
 - [Haiwell Happy](../README.md#haiwell-examples): conveyor, interlocks, start/stop, and traffic lights.
@@ -30,6 +31,7 @@ The [CP2E-E20DR-A six-pilot-lamp bench example](omron/cp2e-e20dr-a-six-lamps/) i
 
 | Backend / offline target | 01 Interlock + horn | 02 Start/stop + horn | 03 Four AI / two AO | 04 Analog scaling | 05 XY-MD02 | 06 Alternative XY-MD02 | 07 Traffic + pedestrian |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| NX1P2-1040DT (sysmac) | [x] [Example 01](sysmac/01-digital-interlock/) | [ ] Not verified | [ ] Not implemented | [ ] Not implemented | [ ] Not implemented | [ ] Not implemented | [ ] Not verified |
 | CPU 1212C DC/DC/DC (siemens) | [x] [Example 01](siemens/01-digital-interlock/) | [x] [Example 02](siemens/02-digital-start-stop/) | [x] [Example 03](siemens/03-analog-io/) | [x] [Example 04](siemens/04-analog-scaling/) | [ ] Not implemented | [ ] Not implemented | [x] [Example 07](siemens/07-traffic-light/) |
 | Outseal Nano V5 / Mega V3 (outseal) | [x] [Example 01](outseal/01-digital-interlock/) | [x] [Example 02](outseal/02-digital-start-stop/) | [ ] Not implemented | [ ] Not implemented | [ ] Not implemented | [ ] Not implemented | [x] [Example 07](outseal/07-traffic-light/) |
 | AT16S0T/P (haiwell) | [x] [Example 01](haiwell/01-digital-interlock/) | [x] [Example 02](haiwell/02-digital-start-stop/) | [ ] Not implemented | [ ] Not implemented | [ ] Not implemented | [ ] Not implemented | [x] [Example 07](haiwell/07-traffic-light/) |
@@ -38,7 +40,7 @@ The [CP2E-E20DR-A six-pilot-lamp bench example](omron/cp2e-e20dr-a-six-lamps/) i
 | CODESYS Control Win V3 x64 (codesys) | [x] [Example 01](codesys/01-digital-interlock/) | [x] [Example 02](codesys/02-digital-start-stop/) | [ ] Not implemented | [ ] Not implemented | [ ] Not implemented | [ ] Not implemented | [x] [Example 07](codesys/07-traffic-light/) |
 | TwinCAT RT (x64) (beckhoff) | [x] [Example 01](beckhoff/01-digital-interlock/) | [x] [Example 02](beckhoff/02-digital-start-stop/) | [ ] Not implemented | [ ] Not implemented | [ ] Not implemented | [ ] Not implemented | [x] [Example 07](beckhoff/07-traffic-light/) |
 
-**23 new native-accepted cases:** three digital/traffic cases on seven backends, plus Siemens analog I/O and scaling. Case 02 is a different behavior specification, not a claim of a distinct analog-equipped CPU on every backend.
+**24 native-accepted cases:** three digital/traffic cases on seven backends, two Siemens analog cases and one Sysmac interlock. Case 02 is a different behavior specification, not a claim of a distinct analog-equipped CPU on every backend.
 
 **Delta DVP28SV3 offline LD.** The [DIADesigner catalog](diadesigner/) includes the conveyor, two-way traffic light, forward/reverse interlock and three-step sequencer. All four have native build and saved-program readback evidence. The DVP-SS2 examples use WPLSoft instead.
 
@@ -48,7 +50,7 @@ The [CP2E-E20DR-A six-pilot-lamp bench example](omron/cp2e-e20dr-a-six-lamps/) i
 - [ ] **Four AI/two AO on Outseal.** The verified Nano/Mega profiles expose two analog inputs, not the requested four-AI/two-AO combination. This does not assert that every future Outseal variant is incapable of analog expansion.
 - [ ] **Analog/scaling on Haiwell, Delta SS2 and Schneider M221 in this catalog.** Existing example dialects/fixtures do not provide a verified complete four-AI/two-AO channel configuration and analog instruction path. Select suitable modules/CPU and verify native instructions and data representation first.
 - [ ] **Analog/scaling on CODESYS and TwinCAT in this catalog.** Current targets are logical software-PLC fixtures; physical terminal/device mapping, analog representation and quality bits are not configured. The CPU/runtime name alone does not establish analog I/O support.
-- [ ] **Sysmac examples.** Actual case 01 XML import, native build (0 errors / 0 warnings) and saved five-rung comparison passed, but the saved task configuration had no assigned program. Also, the existing project-creation combo lookup failed before an exact native UIA model selection was used. No runnable Sysmac case is published here until native task assignment and reopen verification are complete; the existing backend remains available for its previously documented scope.
+- [ ] **Sysmac cases 02 and 07.** Case 01 passed on NX1P2-1040DT. Verify the remaining programs and their startup assignments independently before publishing them.
 - [ ] **Mitsubishi variants in this catalog.** The existing conveyor demonstration is not evidence that these new teaching cases were compiled/read back in a fresh GX Works2 fixture. No new support claim is inferred from it.
 - [ ] **Physical CX7000 I/O.** The [CX7028 example](beckhoff/04-cx7028-digital-conveyor/) verifies saved channel links for revision 0121. It does not identify a connected controller or test wiring.
 
@@ -56,7 +58,7 @@ The [CP2E-E20DR-A six-pilot-lamp bench example](omron/cp2e-e20dr-a-six-lamps/) i
 
 The [Beckhoff + Open Industry conveyor pilot](beckhoff/02-oip-conveyor/) adds a separate measured example: eight native LD rungs with save/reopen, matching independent export and 0 native errors / 0 warnings. The same nine scenarios / 54 checks passed on OIP IEC/Jolt, real OpenPLC v4.3.2 over Modbus TCP and licensed native Beckhoff Usermode Runtime 1.27.1 over ADS. Its MCP CLI recreates the scene and rejects an E-stop-interlock mutant in a separate internal-simulation project. A held-photoeye restart regression exposed and corrected duplicate counting in the new pilot.
 
-The GIF shows **OIP internal IEC/Jolt execution**, not a native-runtime recording. OpenPLC and Beckhoff execution are evidenced separately by transport, tag and physical-cargo traces. The first native transfer smoke missed a timing deadline; a later complete run passed with unchanged controller/task/assertions, so no deterministic usermode timing is promised. ADS runner shutdown was independently red/green tested to clear active commands and reset the counter. The pilot does not test physical I/O, CX7000/ARM or hardware. This pilot is distinct from the 23 capability-adapted teaching cases above, whose evidence levels are unchanged.
+The GIF shows **OIP internal IEC/Jolt execution**, not a native-runtime recording. OpenPLC and Beckhoff execution are evidenced separately by transport, tag and physical-cargo traces. The first native transfer smoke missed a timing deadline; a later complete run passed with unchanged controller/task/assertions, so no deterministic usermode timing is promised. ADS runner shutdown was independently red/green tested to clear active commands and reset the counter. The pilot does not test physical I/O, CX7000/ARM or hardware. This pilot is distinct from the 24 capability-adapted teaching cases above, whose evidence levels are unchanged.
 
 ## Shared behavior specification
 
@@ -117,6 +119,6 @@ Local regression command from the repository root:
 python3 -m pytest tests/test_teaching_cases.py -q
 ```
 
-The 35 digital tests interpret the lowered request scan/TON model to check held-start/rearm, interlock loss, phase progression, conflict inhibition and fourteen lamp commands across seven dialects (including unqualified Sysmac lowering). They are deterministic **model checks, not vendor simulator execution**. Siemens has independent native compile/readback evidence but is not run by that model interpreter.
+The 35 digital tests interpret the lowered request scan/TON model to check held-start/rearm, interlock loss, phase progression, conflict inhibition and fourteen lamp commands across seven dialects (including Sysmac, where only case 01 has native acceptance here). They are deterministic **model checks, not vendor simulator execution**. Siemens has independent native compile/readback evidence but is not run by that model interpreter.
 
 The [generator](teaching_cases.py) produces original canonical digital cases and existing backend requests; the shared IEC LD codec remains unchanged. No runtime, HMI application, new third-party backend or fake Modbus response service was added. Consumers must review the new paths and hashes in the [Omron rebuild guide](omron/REBUILD.md). New videos/GIFs have not been recorded for these cases.

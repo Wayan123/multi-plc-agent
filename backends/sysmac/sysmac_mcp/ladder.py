@@ -353,12 +353,3 @@ def parse_listing(text: str) -> list[dict[str, Any]]:
             item = {"comment": r.get("CMT", ""), "kind": kind, "target": c["Var"], "logic": render(logic)}
         rungs.append(item)
     return rungs
-
-
-def program_entity_pattern(program: str) -> re.Pattern:
-    """Regex for a Program entity in a Sysmac .oem project index.
-
-    The Solution entity carries the project name, which can equal a program name, so the
-    lookup must anchor on type="Program" rather than on name="..." alone.
-    """
-    return re.compile(r'<Entity type="Program" subtype="\w+" id="[0-9a-f-]+" name="%s"' % re.escape(program))

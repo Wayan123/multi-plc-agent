@@ -10,7 +10,8 @@ Extend the seven original Omron teaching topics to feasible existing PLC backend
 - Cases 01/02/07 accepted on Siemens, Outseal, Haiwell, Delta WPLSoft, Schneider M221, CODESYS and Beckhoff. Siemens source is honest LAD/SCL hybrid.
 - Siemens 03/04 have real offline four-AI/two-AO module configuration, clamped raw commands and DINT input/output scaling.
 - Each accepted folder contains original reusable source, native project or actual vendor readback, English instructions, read-only signals, actual sanitized evidence and SHA-256 inventory.
-- New-target XY-MD02 05/06 and task-unbound Sysmac remain unchecked; incomplete native probes were kept private, not published as scaffolds.
+- New-target XY-MD02 05/06 and the original task-unbound Sysmac probe were excluded.
+- BMAD Quick Flow, 2026-12-13: [Sysmac case 01](../examples/sysmac/01-digital-interlock/) passed after explicit native assignment, project-scoped readback and reopen. The [review](../docs/operations/cross-vendor-examples.md#sysmac-studio-task-assignment) covers two POUs, startup state, ordering, replacement and refusal paths. Cases 02 and 07 still lack native evidence.
 
 ## Verification / review
 
