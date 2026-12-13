@@ -5,6 +5,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- Import [Haiwell Happy LD blocks](backends/haiwell/) into new AT16S0T/P projects with `method: "hwb"` and `--workspace`. Includes nested branches, TON time bases, saved block and IL checks, and offline compilation. The keyboard writer now requires `overwrite: true` and never replaces an existing backup. Close Happy before running either writer.
 - Configure [CX7028-0000-0121 digital I/O](examples/beckhoff/04-cx7028-digital-conveyor/) on CX7000 offline. The optional `cx7028` profile checks the saved module layout, process data and variable links. No hardware access.
 - Add a disabled-by-default [DIADesigner backend](backends/diadesigner/) for attended offline DVP28SV3 LD work. The [seven-network conveyor](examples/diadesigner/01-dvp28sv3-conveyor/) compiled and rebuilt from a fresh copy in English 1.15.0.334 with zero errors and warnings. Its active task, empty local declaration table and 23 exported IL lines matched. Requires a trusted local empty template. No simulator, hardware or live PLC access.
 - Create the empty DVP28SV3 template from the native catalog with `delta_dia_new_template`. Add onboard octal I/O, wider M/T/C ranges, mixed NO/NC branches, SET, RST on M/Y and TMRH, with [three more offline examples](examples/diadesigner/). [Simulator preflight](docs/operations/diadesigner-sv3.md) did not include program execution.

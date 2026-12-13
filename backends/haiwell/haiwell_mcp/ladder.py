@@ -1,7 +1,6 @@
 """Rung model for Haiwell Happy: validation, keystroke plan and expected IL.
 
-Haiwell Happy has no text import for ladder, so rungs are typed into the LD
-editor with its documented shortcuts (HaiwellHappy_en.chm, "Programming"):
+The keyboard writer uses documented shortcuts (HaiwellHappy_en.chm, "Programming"):
 Ctrl+L add network, F9 series contact, F10 parallel contact, F11 output coil,
 Ctrl+2 normally closed, Enter edits the operand, "ADDR//text" sets a component
 comment, typing the first letter of an instruction opens its input box.
@@ -32,12 +31,12 @@ OUTPUTS = {
     "OUT": ("coil",),
     "SET": ("bit",),
     "RST": ("target",),
-    "TON": ("timer", "preset_s"),
+    "TON": ("timer", "ticks"),
     "CTU": ("counter", "preset"),
 }
-BIT = re.compile(r"^(X|Y|M|S|T|C|SM)\d+$")
-TIMER = re.compile(r"^T(\d+)$")
-COUNTER = re.compile(r"^C(\d+)$")
+BIT = re.compile(r"(X|Y|M|S|T|C|SM)(0|[1-9][0-9]{0,4})")
+LAST = {"X": 1023, "Y": 1023, "M": 12287, "T": 1023, "C": 255, "S": 2047, "SM": 215}
+TIME_BASES = {"1s": 0x08, "100ms": 0x48, "10ms": 0x88}
 SENDKEYS_SPECIAL = set("+^%~(){}[]")
 
 
@@ -55,80 +54,105 @@ def _is_contact(e: Any) -> bool:
     return isinstance(e, dict) and e.get("kind") in CONTACTS
 
 
-def _text_ok(text: str) -> bool:
-    return "\n" not in text and "\r" not in text and "//" not in text
-
-
-def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None) -> list[Finding]:
+def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None,
+             method: str = "keys") -> list[Finding]:
     out: list[Finding] = []
+    block = method == "hwb"
 
     def err(i: int | None, msg: str) -> None:
         out.append(Finding("error", i, msg))
 
-    def check_contact(i: int, c: Any, where: str) -> None:
-        if not _is_contact(c):
-            err(i, f"{where}: expected a contact {{kind: NO|NC, args: [address]}}, got {c!r}")
-            return
-        args = c.get("args") or []
-        if len(args) != 1 or not BIT.match(str(args[0])):
-            err(i, f"{where}: contact needs one bit address like X0, Y1, M5, T0, C0 (got {args!r})")
-        if not _text_ok(str(c.get("note", ""))):
-            err(i, f"{where}: note must be one line without '//'")
+    def text_ok(value: Any, component: bool = False) -> bool:
+        if not isinstance(value, str) or not value.isprintable() or "//" in value:
+            return False
+        if not block:
+            return True
+        if component:
+            return value.isascii() and not any(ch in value for ch in ',"') and len(value) <= 40
+        return len(value.encode("utf-16le")) <= 240
 
-    if not rungs:
-        err(None, "no rungs")
+    def bit(addr: Any) -> bool:
+        match = isinstance(addr, str) and BIT.fullmatch(addr)
+        return bool(match and int(match[2]) <= LAST[match[1]])
+
+    def note(i, elem):
+        if not text_ok(elem.get("note", ""), True):
+            err(i, "invalid component note: one line without '//'; hwb needs ASCII, no comma or quote, max 40")
+
+    def inputs(i, items, depth=0):
+        for e in items:
+            if isinstance(e, dict) and "branch" in e:
+                legs = e["branch"]
+                if depth >= (2 if block else 1):
+                    err(i, "branch nesting exceeds writer limit")
+                elif set(e) != {"branch"} or not isinstance(legs, list) or len(legs) < 2:
+                    err(i, "a branch needs at least two legs and no extra fields")
+                else:
+                    for k, leg in enumerate(legs):
+                        if not isinstance(leg, list) or not leg:
+                            err(i, "empty leg")
+                        elif not block and k == 0 and len(leg) != 1:
+                            err(i, "the first leg of a branch must be exactly one contact")
+                        else:
+                            inputs(i, leg, depth + 1)
+                continue
+            if not _is_contact(e) or set(e) - {"kind", "args", "note"}:
+                err(i, "expected a NO or NC contact")
+                continue
+            args = e.get("args")
+            if not isinstance(args, list) or len(args) != 1 or not bit(args[0]):
+                err(i, "contact needs one valid bit address")
+            note(i, e)
+
+    if method not in ("keys", "hwb"):
+        return [Finding("error", None, "method must be keys or hwb")]
+    if not isinstance(rungs, list) or not rungs:
+        return [Finding("error", None, "no rungs")]
+    if block and len(rungs) > 128:
+        return [Finding("error", None, "hwb supports at most 128 rungs")]
     for i, rung in enumerate(rungs):
         if not isinstance(rung, dict) or not isinstance(rung.get("elements"), list):
             err(i, "rung must be {comment?, elements: [...]}")
             continue
-        if not _text_ok(str(rung.get("comment", ""))):
-            err(i, "rung comment must be one line without '//'")
-        elems = rung["elements"]
-        if len(elems) < 2:
+        if not text_ok(rung.get("comment", "")):
+            err(i, "invalid rung comment: one line without '//' (hwb: max 120 UTF-16 units)")
+        if len(rung["elements"]) < 2:
             err(i, "a rung needs at least one contact and one output")
             continue
-        *inputs, output = elems
-        for j, e in enumerate(inputs):
-            if isinstance(e, dict) and "branch" in e:
-                legs = e["branch"]
-                if not isinstance(legs, list) or len(legs) < 2:
-                    err(i, f"element {j}: a branch needs at least two legs")
-                    continue
-                if not isinstance(legs[0], list) or len(legs[0]) != 1:
-                    err(i, f"element {j}: the first leg of a branch must be exactly one contact "
-                           "(put longer paths in the later legs)")
-                for k, leg in enumerate(legs):
-                    if not isinstance(leg, list) or not leg:
-                        err(i, f"element {j} leg {k}: empty leg")
-                        continue
-                    for c in leg:
-                        check_contact(i, c, f"element {j} leg {k}")
-            else:
-                check_contact(i, e, f"element {j}")
+        *series, output = rung["elements"]
+        before = len(out)
+        inputs(i, series)
         kind = output.get("kind") if isinstance(output, dict) else None
-        if kind not in OUTPUTS:
-            err(i, f"last element must be one of {sorted(OUTPUTS)} (got {kind!r}); "
-                   "one output per rung")
+        if not isinstance(kind, str) or kind not in OUTPUTS or set(output) - {"kind", "args", "note", "time_base"}:
+            err(i, f"last element must be one of {sorted(OUTPUTS)}")
             continue
-        args = [str(a) for a in output.get("args") or []]
-        if len(args) != len(OUTPUTS[kind]):
-            err(i, f"{kind} takes {len(OUTPUTS[kind])} args {list(OUTPUTS[kind])}, got {args!r}")
+        args = output.get("args")
+        if not isinstance(args, list) or len(args) != len(OUTPUTS[kind]) or not bit(args[0]):
+            err(i, f"{kind} needs {list(OUTPUTS[kind])} with a valid target address")
             continue
-        if kind in ("OUT", "SET") and (not BIT.match(args[0]) or args[0].startswith("X")):
-            err(i, f"{kind} target must be a writable bit (Y, M, S, ...), got {args[0]!r}")
-        if kind == "RST" and not BIT.match(args[0]):
-            err(i, f"RST target must be a bit, timer or counter, got {args[0]!r}")
-        if kind == "TON" and not TIMER.match(args[0]):
-            err(i, f"TON needs a timer like T0, got {args[0]!r}")
-        if kind == "CTU" and not COUNTER.match(args[0]):
-            err(i, f"CTU needs a counter like C0, got {args[0]!r}")
-        if kind in ("TON", "CTU") and not (args[1].isdigit() and 0 < int(args[1]) <= 32767):
-            err(i, f"{kind} preset must be an integer 1..32767, got {args[1]!r}")
-        if not _text_ok(str(output.get("note", ""))):
-            err(i, "output note must be one line without '//'")
-    for addr, text in (aliases or {}).items():
-        if not BIT.match(addr) or not _text_ok(text):
-            err(None, f"alias {addr!r}: address must be a bit address and text one line without '//'")
+        addr = args[0]
+        if kind == "TON" and (not addr.startswith("T") or 252 <= int(addr[1:]) <= 255):
+            err(i, "TON needs a timer like T0; T252..T255 have a fixed 1ms base")
+        if kind == "CTU" and not addr.startswith("C"):
+            err(i, "CTU needs a counter like C0")
+        if kind in ("OUT", "SET", "RST") and (addr.startswith("X") or
+                (block and (addr.startswith("SM") or (kind != "RST" and addr[0] in "TC")))):
+            err(i, f"{kind} target must be a writable bit")
+        if "time_base" in output and (kind != "TON" or not isinstance(output["time_base"], str)
+                                      or output["time_base"] not in (TIME_BASES if block else ("1s",))):
+            err(i, "time_base is only valid on TON; use hwb for 10ms or 100ms")
+        if kind in ("TON", "CTU") and not (re.fullmatch(r"[1-9][0-9]{0,4}", str(args[1]))
+                                           and int(args[1]) <= 32767):
+            err(i, f"{kind} preset must be an integer 1..32767")
+        note(i, output)
+        if block and len(out) == before and len(expected_il([rung])) > 16:
+            err(i, "hwb supports at most 16 IL instructions per rung, including branch joins")
+    if aliases is not None and not isinstance(aliases, dict):
+        err(None, "aliases must be an address-to-comment object")
+    else:
+        for addr, text in (aliases or {}).items():
+            if not bit(addr) or not text_ok(text, True):
+                err(None, f"invalid alias {addr!r}: check address and component note limits")
     return out
 
 
@@ -213,7 +237,7 @@ def _contact_il(c: dict[str, Any], op: str) -> tuple[str, list[str]]:
 def _output_il(o: dict[str, Any]) -> tuple[str, list[str]]:
     kind, args = o["kind"], [str(a) for a in o["args"]]
     if kind == "TON":
-        return ("TON.1s", [args[1], args[0], "TV" + args[0][1:]])
+        return ("TON." + o.get("time_base", "1s"), [args[1], args[0], "TV" + args[0][1:]])
     if kind == "CTU":
         return ("CTU", [args[1], args[0], "CV" + args[0][1:]])
     return (kind, args)
@@ -221,23 +245,26 @@ def _output_il(o: dict[str, Any]) -> tuple[str, list[str]]:
 
 def expected_il(rungs: list[dict[str, Any]]) -> list[tuple[str, list[str]]]:
     il: list[tuple[str, list[str]]] = []
-    for rung in rungs:
-        *inputs, output = rung["elements"]
-        for pos, e in enumerate(inputs):
+
+    def series(items):
+        for pos, e in enumerate(items):
             if "branch" not in e:
                 il.append(_contact_il(e, "LD" if pos == 0 else "AND"))
                 continue
-            legs = e["branch"]
-            il.append(_contact_il(legs[0][0], "LD"))
-            for leg in legs[1:]:
-                if len(leg) == 1:
+            first, *others = e["branch"]
+            series(first)
+            for leg in others:
+                if len(leg) == 1 and _is_contact(leg[0]):
                     il.append(_contact_il(leg[0], "OR"))
                 else:
-                    il.append(_contact_il(leg[0], "LD"))
-                    il += [_contact_il(c, "AND") for c in leg[1:]]
+                    series(leg)
                     il.append(("ORB", []))
-            if pos > 0:
+            if pos:
                 il.append(("ANDB", []))
+
+    for rung in rungs:
+        *inputs, output = rung["elements"]
+        series(inputs)
         il.append(_output_il(output))
     return il
 

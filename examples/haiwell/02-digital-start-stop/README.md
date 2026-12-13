@@ -18,7 +18,7 @@ Input TRUE means a healthy permissive. Address mapping is in signals.csv; named 
 
 Give the connected agent this instruction in a fresh scratch workspace:
 
-> Call `haiwell_validate` with request.json, `haiwell_new_project(path, template="AT16S0T")`, then `haiwell_write_ladder` with the request and the same fresh path. Call `haiwell_compile(path)` and `haiwell_export_il(path)`. Close/reopen the saved project without accepting unrelated edits and compare the complete exported IL. Set the router backend `timeout_s` to 1200 for the 52-rung case; `timeout` is not the configuration key. Do not use the desktop while the owned writer is typing. A lost reply is not permission to start a second writer: determine whether the original owned process is still active first. Never activate a runtime, connect/download/upload to a PLC, force values, install software or overwrite the supplied example.
+> Call `haiwell_validate` with request.json, `haiwell_new_project(path, template="AT16S0T")`, then `haiwell_write_ladder` with the request, the same fresh path and `overwrite: true` on this new copy. Call `haiwell_compile(path)` and `haiwell_export_il(path)`. Close/reopen the saved project without accepting unrelated edits and compare the complete exported IL. Set the router backend `timeout_s` to 1200 for the 52-rung case; `timeout` is not the configuration key. Do not use the desktop while the owned writer is typing. A lost reply is not permission to start a second writer: determine whether the original owned process is still active first. Never activate a runtime, connect/download/upload to a PLC, force values, install software or overwrite the supplied example.
 
 ## Evidence boundary
 
