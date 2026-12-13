@@ -127,6 +127,27 @@ internal static class NativeJob
             throw new InvalidOperationException("Expected offline platform " + requested + ", got " + actual);
     }
 
+    private static void ConfigureOnboard(ITcSysManager manager, Dictionary<string, object> links)
+    {
+        ITcSmTreeItem device = manager.LookupTreeItem("TIID").CreateChild("CX7000", 161, "", null);
+        ITcSmTreeItem box = device.CreateChild("CX7028", 9592, "", new int[] { 2, 0x1b746032, 0x00790000, 0 });
+        // XAE can substitute a different catalog revision even for an explicit product tuple.
+        if (box.ItemSubTypeName != "CX7028-0000-0121")
+            throw new InvalidOperationException("Expected CX7028-0000-0121, got " + box.ItemSubTypeName);
+        ((ITcPlcProject)manager.LookupTreeItem("TIPC^AgentPLC")).CompileProject();
+        foreach (var pair in links)
+            manager.LinkVariables(pair.Key, (string)pair.Value, 0, 0, 0);
+    }
+
+    private static void ReadOnboard(ITcSysManager manager, Dictionary<string, object> result)
+    {
+        ITcSmTreeItem device = manager.LookupTreeItem("TIID^CX7000");
+        if (device.ItemSubType != 161 || device.Disabled != DISABLED_STATE.SMDS_NOT_DISABLED)
+            throw new InvalidOperationException("Expected enabled CX7000 onboard I/O device");
+        result["box_xml"] = manager.LookupTreeItem("TIID^CX7000^CX7028").ProduceXml(true);
+        result["mapping_xml"] = ((ITcSysManager3)manager).ProduceMappingInfo();
+    }
+
     private static void Execute(DTE2 dte, Dictionary<string, object> job, Dictionary<string, object> result)
     {
         string operation = (string)job["op"];
@@ -147,6 +168,8 @@ internal static class NativeJob
             ITcSmTreeItem iec = created.LookupTreeItem("TIPC^AgentPLC^AgentPLC Project");
             if (!RemoveMain(iec)) throw new InvalidOperationException("Native standard template has no MAIN to replace");
             ((ITcPlcOpenImportExport)iec).PlcOpenImport((string)job["xml_path"], (int)PLCIMPORTOPTIONS.PLCIMPORTOPTIONS_REPLACE, "", true);
+            if (job.ContainsKey("cx7028_links"))
+                ConfigureOnboard(created, (Dictionary<string, object>)job["cx7028_links"]);
             engineering.Save();
             dte.Solution.SaveAs(solution);
             dte.Solution.Close(true);
@@ -161,7 +184,12 @@ internal static class NativeJob
         string export = (string)job["export_path"];
         ((ITcPlcOpenImportExport)project).PlcOpenExport(export, "");
         result["export_xml"] = File.ReadAllText(export);
-        if (operation == "export") { result["ok"] = true; return; }
+        if (operation == "export")
+        {
+            if (job.ContainsKey("cx7028_links")) ReadOnboard(manager, result);
+            result["ok"] = true;
+            return;
+        }
         try { ((ITcPlcProject)manager.LookupTreeItem("TIPC^AgentPLC")).CompileProject(); }
         catch (Exception error) { result["plc_compile_error"] = error.Message; }
         SolutionBuild engine = dte.Solution.SolutionBuild;
@@ -194,6 +222,7 @@ internal static class NativeJob
         bool platform = Regex.IsMatch(build, @"Build started: Project: Engineering, Configuration: \S+ "
             + Regex.Escape(requested) + @" -+");
         result["platform_matches"] = platform;
+        if (job.ContainsKey("cx7028_links")) ReadOnboard(manager, result);
         result["ok"] = errors == 0
             && failedProjects == 0
             && state == vsBuildState.vsBuildStateDone

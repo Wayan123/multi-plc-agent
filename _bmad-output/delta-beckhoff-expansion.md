@@ -2,6 +2,12 @@
 
 Date: 2026-11-03. Track: resume the existing Build plans with a technical readiness gate and correct-course target selection.
 
+## CX7028 digital profile — 2026-12-13
+
+**BMAD Quick Flow.** Extend the existing offline write/export/build path. No separate device service or live PLC authority. The [four-slot example](../examples/beckhoff/04-cx7028-digital-conveyor/) links five inputs and three outputs and keeps RunReq internal. The native editor substituted 0121 for a requested 0118, so accept only an explicit, independently verified 0121. Preserve existing symbolic projects.
+
+**Review:** native write, cold export and rebuild matched all eight links, six rungs, eleven declarations and a 10 ms cyclic call. The [swapped-input control](../docs/operations/beckhoff-native-validation.md) compiled but failed link verification. Installed device identity, other modes, electrical wiring, simulation and hardware tests remain separate.
+
 ## CX7000 compiler profile — 2026-12-13
 
 **Quick Flow decision:** extend the existing guardrails and shared IEC LD codec, not the router or a second backend. The [official platform matrix](https://github.com/Beckhoff/TwinCAT-Platform-Matrix) identifies ARMV7-M. A cold copy opened on the wrong platform; require explicit selection, readback and matching Engineering build output. Keep RT x64 as the default and persist the selected profile in the ownership marker.

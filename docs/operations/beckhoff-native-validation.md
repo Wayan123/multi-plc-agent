@@ -2,6 +2,15 @@
 
 Date: 2026-11-03. Scope: original multi-plc-agent Beckhoff MCP adapter, **TwinCAT RT (x64)** offline engineering. See [backend setup](../../backends/beckhoff/) and [the reproducible native example](../../examples/beckhoff/01-twincat-rt-x64-conveyor/).
 
+## CX7028 digital mapping, 2026-12-13
+
+[Example 04](../../examples/beckhoff/04-cx7028-digital-conveyor/) adds onboard digital links to the ARM conveyor. The [Beckhoff Japan project](https://github.com/Beckhoff-JP/CX7000_M2M_Communication_Sample/blob/a34eaa5fe5826055c1413e96a974cfcb6e59ca50/CX7000_COM_Sample_server/CX7000_COM_Sample_server/CX7000_ADS_Communication_Sample.tsproj) identifies the onboard device and box as 161 and 9592. Only identifiers were used. The installed [OnboardIo descriptions](https://infosys.beckhoff.com/content/1033/cx7000/9938005643.html) and XAE creation/readback established vendor 2, product `0x1b746032`, revision `0x00790000` (0121). Requesting 0118 produced 0121 on this installation; never infer actual hardware revision from the catalog or the request.
+
+- With `target: "cx7000"` and an explicit `cx7028` profile, the worker creates the onboard device, not an EtherCAT network master. The four digital defaults occupy module positions 1/3/5/7. It compiles the PLC instance and calls [LinkVariables](https://infosys.beckhoff.com/content/1033/tc3_automationinterface/21842639883.html) for the declared channel pairs. No hardware scan or activation.
+- The installed 3.4 type library exposes `ProduceMappingInfo` on `ITcSysManager3`, not `ITcSysManager2` as shown in one documentation snippet. The worker reads the reopened box using `ProduceXml` and the complete variable links using `ProduceMappingInfo`. Check the actual revision, active module IDs including empty positions, digital PDO sets, declaration addresses and all variable pairs. A successful compiler result alone is insufficient.
+- Three newly created XAE hosts verified the mapped write, cold export and rebuild. Both builds: 0 errors, 0 warnings and 0 failed projects. The portable copy omits host-specific AMS Net ID, icon data, caches and libraries. The first cold export selected ARMV7-M after XAE opened on OS x64. Control writes without the profile passed on ARM and RT x64.
+- [Negative control](../../examples/beckhoff/04-cx7028-digital-conveyor/native-evidence.json): exchanging only the saved StartPB and StopNC mappings still yielded 0 errors / 0 warnings / 0 failed projects. The backend rejected the links. This does not test live inputs, installation identity, power, bus timing, or output behavior.
+
 ## CX7000 offline compiler acceptance, 2026-12-13
 
 The [CX7000 conveyor](../../examples/beckhoff/03-cx7000-conveyor/) uses `TwinCAT OS (ARMV7-M)` per the [Beckhoff platform matrix](https://github.com/Beckhoff/TwinCAT-Platform-Matrix). Through the router, write/save/reopen, export and rebuild used three fresh XAE hosts. The exported six rungs, eleven declarations and cyclic `PlcTask` call to `MAIN` at 10 ms matched in all three. Both builds reported 0 errors, 0 warnings and 0 failed projects. A default RT x64 control write and rebuild passed separately.

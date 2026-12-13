@@ -1,0 +1,237 @@
+{
+  "date": "2026-12-13",
+  "scope": "Offline CX7000 + CX7028 digital links. No scanned hardware, runtime or physical I/O evidence.",
+  "xae": "3.1.4026.27",
+  "progid": "TcXaeShell.DTE.17.0",
+  "mcp_protocol": "2025-06-18",
+  "request_sha256": "2ebc8d8179e35081fdce59fba537900f9e312bb92b4efa2cc1e9a390aee12e75",
+  "links_sha256": "c87f8a6e42000dd6f1789b078a80ffccadcd3803c095975dc33a139711271920",
+  "operations": [
+    {
+      "tool": "beckhoff_write_ladder",
+      "source": "original",
+      "target": "cx7000",
+      "requested_platform": "TwinCAT OS (ARMV7-M)",
+      "previous_platform": "TwinCAT OS (ARMV7-M)",
+      "platform": "TwinCAT OS (ARMV7-M)",
+      "platform_matches": true,
+      "ok": true,
+      "saved_closed_reopened": true,
+      "build_state": "vsBuildStateDone",
+      "errors": 0,
+      "warnings": 0,
+      "failed_projects": 0,
+      "native_build_output": "The application is up to date\r\nBuild complete -- 0 errors, 0 warnings : Ready for download\r\nGenerate TMC information ...\r\nImport symbol information ...\r\n\r\n------ Build started: Project: Engineering, Configuration: Release TwinCAT OS (ARMV7-M) ------\r\n========== Build: 2 succeeded or up-to-date, 0 failed, 0 skipped ==========\r\n========== Build completed at 13:57 and took 00,593 seconds ==========\r\n",
+      "native_export_sha256": "f0afa6f5a0d77ff8af88709d7b0d2cc98f9667fdf4a0a0ee5d7ebd3109618857",
+      "logic_matches": true,
+      "declarations_match": true,
+      "task_bound": true,
+      "owned_host_exited": true,
+      "online_operations": 0,
+      "hardware_verified": false,
+      "simulation_verified": false,
+      "io_mapping_verified": true,
+      "matches_saved_export": {
+        "logic": true,
+        "declarations": true,
+        "tasks": true,
+        "cx7028": true
+      }
+    },
+    {
+      "tool": "beckhoff_export_pou",
+      "source": "portable copy",
+      "target": "cx7000",
+      "requested_platform": "TwinCAT OS (ARMV7-M)",
+      "previous_platform": "TwinCAT OS (x64)",
+      "platform": "TwinCAT OS (ARMV7-M)",
+      "ok": true,
+      "native_export_sha256": "dec3faad2698964a55b80be4462a3d0d9ea12d847840d5e6e2324199372ead47",
+      "owned_host_exited": true,
+      "online_operations": 0,
+      "hardware_verified": false,
+      "simulation_verified": false,
+      "io_mapping_verified": true
+    },
+    {
+      "tool": "beckhoff_build",
+      "source": "portable copy",
+      "target": "cx7000",
+      "requested_platform": "TwinCAT OS (ARMV7-M)",
+      "previous_platform": "TwinCAT OS (ARMV7-M)",
+      "platform": "TwinCAT OS (ARMV7-M)",
+      "platform_matches": true,
+      "ok": true,
+      "build_state": "vsBuildStateDone",
+      "errors": 0,
+      "warnings": 0,
+      "failed_projects": 0,
+      "native_build_output": "The application is up to date\r\nBuild complete -- 0 errors, 0 warnings : Ready for download\r\nGenerate TMC information ...\r\nImport symbol information ...\r\n\r\n------ Build started: Project: Engineering, Configuration: Release TwinCAT OS (ARMV7-M) ------\r\n========== Build: 2 succeeded or up-to-date, 0 failed, 0 skipped ==========\r\n========== Build completed at 13:58 and took 00,876 seconds ==========\r\n",
+      "native_export_sha256": "695b75acf22f022a3645d740f6a7e127e42a9510240acd5bbb127df7be66a90b",
+      "owned_host_exited": true,
+      "online_operations": 0,
+      "hardware_verified": false,
+      "simulation_verified": false,
+      "io_mapping_verified": true,
+      "matches_saved_export": {
+        "logic": true,
+        "declarations": true,
+        "tasks": true,
+        "cx7028": true
+      }
+    }
+  ],
+  "saved_export": {
+    "logic": [
+      {
+        "comment": "Start/stop seal-in with E-stop permissive",
+        "kind": "OUT",
+        "target": "RunReq",
+        "logic": "(EStopHealthy AND NOT BatchCounter.Q AND RunReq AND StopNC) OR (EStopHealthy AND NOT BatchCounter.Q AND StartPB AND StopNC)"
+      },
+      {
+        "comment": "Three-second start delay",
+        "kind": "TON",
+        "target": "StartDelay",
+        "logic": "RunReq",
+        "params": {
+          "PT": "T#3S"
+        }
+      },
+      {
+        "comment": "Horn during start delay",
+        "kind": "OUT",
+        "target": "Horn",
+        "logic": "NOT StartDelay.Q AND RunReq"
+      },
+      {
+        "comment": "Motor after start delay",
+        "kind": "OUT",
+        "target": "Motor",
+        "logic": "RunReq AND StartDelay.Q"
+      },
+      {
+        "comment": "Count ten parts; independent reset",
+        "kind": "CTU",
+        "target": "BatchCounter",
+        "logic": "Motor AND PartSensor",
+        "params": {
+          "RESET": "CountReset",
+          "PV": "10"
+        }
+      },
+      {
+        "comment": "Batch-complete lamp",
+        "kind": "OUT",
+        "target": "BatchLamp",
+        "logic": "BatchCounter.Q"
+      }
+    ],
+    "declarations": {
+      "StartPB": {
+        "type": "BOOL",
+        "address": "%IX0.0"
+      },
+      "StopNC": {
+        "type": "BOOL",
+        "address": "%IX0.1"
+      },
+      "EStopHealthy": {
+        "type": "BOOL",
+        "address": "%IX0.2"
+      },
+      "PartSensor": {
+        "type": "BOOL",
+        "address": "%IX0.3"
+      },
+      "CountReset": {
+        "type": "BOOL",
+        "address": "%IX0.4"
+      },
+      "RunReq": {
+        "type": "BOOL",
+        "address": ""
+      },
+      "Horn": {
+        "type": "BOOL",
+        "address": "%QX0.0"
+      },
+      "Motor": {
+        "type": "BOOL",
+        "address": "%QX0.1"
+      },
+      "BatchLamp": {
+        "type": "BOOL",
+        "address": "%QX0.2"
+      },
+      "StartDelay": {
+        "type": "TON",
+        "address": ""
+      },
+      "BatchCounter": {
+        "type": "CTU",
+        "address": ""
+      }
+    },
+    "tasks": [
+      {
+        "name": "PlcTask",
+        "calls": [
+          "MAIN"
+        ],
+        "settings": {
+          "KindOfTask": "Cyclic",
+          "Interval": "10000",
+          "IntervalUnit": "us",
+          "WithinSPSTimeSlicing": "true"
+        }
+      }
+    ],
+    "cx7028": {
+      "revision": "0121",
+      "channels": {
+        "DI1": "StartPB",
+        "DI2": "StopNC",
+        "DI3": "EStopHealthy",
+        "DI4": "PartSensor",
+        "DI5": "CountReset",
+        "DO1": "Horn",
+        "DO2": "Motor",
+        "DO3": "BatchLamp"
+      },
+      "module_ids": [
+        3152756,
+        0,
+        7028,
+        0,
+        1055604,
+        0,
+        2104180,
+        0
+      ],
+      "addresses": {
+        "StartPB": "%IX0.0",
+        "StopNC": "%IX0.1",
+        "EStopHealthy": "%IX0.2",
+        "PartSensor": "%IX0.3",
+        "CountReset": "%IX0.4",
+        "Horn": "%QX0.0",
+        "Motor": "%QX0.1",
+        "BatchLamp": "%QX0.2"
+      }
+    }
+  },
+  "negative_control": {
+    "change": "Swapped StartPB and StopNC in a separate copy of the saved project mapping only.",
+    "ok": false,
+    "platform": "TwinCAT OS (ARMV7-M)",
+    "errors": 0,
+    "warnings": 0,
+    "failed_projects": 0,
+    "platform_matches": true,
+    "owned_host_exited": true,
+    "online_operations": 0,
+    "io_mapping_verified": false,
+    "io_error": "CX7028 saved variable links differ from the requested mapping"
+  }
+}

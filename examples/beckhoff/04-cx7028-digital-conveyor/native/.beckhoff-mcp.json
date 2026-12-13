@@ -1,0 +1,1 @@
+{"owner": "beckhoff-mcp", "solution": "Conveyor.sln", "target": "cx7000", "cx7028": {"revision": "0121", "channels": {"DI1": "StartPB", "DI2": "StopNC", "DI3": "EStopHealthy", "DI4": "PartSensor", "DI5": "CountReset", "DO1": "Horn", "DO2": "Motor", "DO3": "BatchLamp"}}}

@@ -35,7 +35,7 @@ A box is checked only after the tool was run on real software: program written, 
 - [ ] Mitsubishi GX Works3 (iQ-F / iQ-R): blocked, GX Works3 crashes on the development machine
 - [ ] Siemens TIA Portal V21: backend supports it, not yet run here
 - [ ] Omron: broader vendor-runtime scenarios, communications, indirect/FB/interrupt coverage and untested electrical/product variants. CX-Simulator attempts on CP1L M and CJ2M CPU31 currently fail before transfer with a CX-Server communication error.
-- [ ] Beckhoff CX7000 device configuration, CX7028 terminal mapping and physical I/O tests
+- [ ] Verify the installed CX7000, electrical wiring and physical I/O behavior on a test bench
 - [ ] Delta ISPSoft — separate target, installation and verification pending
 - [ ] Schneider EcoStruxure Machine Expert (M241/M251/M262)
 - [ ] Rockwell Connected Components Workbench (Micro800)
@@ -61,7 +61,7 @@ A box is checked only after the tool was run on real software: program written, 
 | Schneider | EcoStruxure Machine Expert - Basic 1.3 (M221) | [`backends/schneider`](backends/schneider) | Writes the rungs as IL into the `.smbp` XML project, then compiles in the tool through UI Automation (optional IL → LD conversion by the tool) | 1.3.0.215, TM221M16R: 6 rungs, status "No error", read-back matches |
 | Delta | WPLSoft 2.52 (DVP-ES2/SS2) | [`backends/delta`](backends/delta) | Writes the program words into the `.dvp` file, then runs WPLSoft's Instruction ⇄ Ladder compile and saves | 2.52.0.0, DVP-SS2: [7-rung conveyor](examples/delta/01-dvp-ss2-conveyor/), native save, matching saved IL/aliases, fresh reopen/recompile, 0 grammar errors; warning count unavailable; no simulator/hardware claim |
 | Delta | DIADesigner 1.15 (DVP28SV3) | [`backends/diadesigner`](backends/diadesigner/) | `delta_dia_`: pinned local empty LD template, attended editor entry and independent compiler text export | English 1.15.0.334: [7-rung conveyor](examples/diadesigner/01-dvp28sv3-conveyor/), fresh rebuild 0 errors / 0 warnings, active task and 23 IL lines matched. No hardware or simulation claim. |
-| Beckhoff | TwinCAT XAE 4026.27 / PLC integration 7.1.3 | [`backends/beckhoff`](backends/beckhoff) | Public Automation Interface: PLCopen LD import, save/reopen, compile and independent export | [RT x64](examples/beckhoff/01-twincat-rt-x64-conveyor/) and [CX7000 ARMV7-M](examples/beckhoff/03-cx7000-conveyor/): 6 rungs, 11 declarations, 10 ms task match; 0 errors / 0 warnings. Logical I/O only. |
+| Beckhoff | TwinCAT XAE 4026.27 / PLC integration 7.1.3 | [`backends/beckhoff`](backends/beckhoff) | Public Automation Interface: PLCopen LD import, save/reopen, compile and independent export | [RT x64](examples/beckhoff/01-twincat-rt-x64-conveyor/) and [CX7000 ARMV7-M](examples/beckhoff/03-cx7000-conveyor/): 6 rungs, 11 declarations, 10 ms task match; 0 errors / 0 warnings. [CX7028 revision 0121](examples/beckhoff/04-cx7028-digital-conveyor/): eight saved digital links, no physical test. |
 | Outseal | Outseal Studio 3.6 (Nano / Mega boards) | [`backends/outseal`](backends/outseal) | Writes the `.plc` project file directly, then runs Studio's Test through UI Automation | V.3.6 Beta5, Nano V5: 7 rungs written, Test 0 errors, hex generated; codec round-trips all 18 bundled examples |
 | Haiwell | Haiwell Happy 2.2.13 (C/T/N/H series) | [`backends/haiwell`](backends/haiwell) | Types rungs into the LD editor with its keyboard shortcuts, then exports IL and compares it with the expected IL | V2.2.13.240603, AT16S0T/P: 7 rungs written, IL read-back identical, compile 0 errors / 0 warnings |
 | Mitsubishi | GX Works3 | none yet | Planned: ladder editor [Edit] → [Import File] CSV | Not supported. On the development machine GX Works3 1.055H crashes on [Project] > [New]; see [ROADMAP.md](ROADMAP.md) |
@@ -209,13 +209,14 @@ These use the **Control Win V3 x64 software-PLC fixture**. Named signals are log
 
 ### Beckhoff examples
 
-The six-rung conveyor has separate RT x64 and CX7000 ARMV7-M builds. Named signals are logical variables without verified terminal mapping. The original conveyor has a native step GIF. The OIP pilot adds an eight-rung physical-edge controller, native build/readback and an actual internal-simulation GIF. Its same nine scenarios / 54 checks passed on OIP IEC/Jolt, real OpenPLC v4.3.2 over Modbus TCP and native Beckhoff Usermode Runtime 1.27.1 over ADS. The earlier native timing miss is retained; usermode timing is not deterministic. Runtime evidence applies to the pilot, not automatically to every fixture below.
+The six-rung conveyor has separate RT x64 and CX7000 ARMV7-M builds. Only the CX7028 example links PLC symbols to onboard channels. This verifies the offline project, not wiring. The original conveyor has a native step GIF. The OIP pilot adds an eight-rung physical-edge controller, native build/readback and an actual internal-simulation GIF. Its same nine scenarios / 54 checks passed on OIP IEC/Jolt, real OpenPLC v4.3.2 over Modbus TCP and native Beckhoff Usermode Runtime 1.27.1 over ADS. The earlier native timing miss is retained; usermode timing is not deterministic. Runtime evidence applies to the pilot, not automatically to every fixture below.
 
 | Example | PLC / offline configuration | Topic |
 | --- | --- | --- |
 | [Conveyor](examples/beckhoff/01-twincat-rt-x64-conveyor/) | TwinCAT RT x64 | Start/stop, 3 s warning horn and 10-part batch |
 | [OIP conveyor pilot](examples/beckhoff/02-oip-conveyor/) | Native TwinCAT x64 + OIP; OpenPLC v4.3.2; Beckhoff Usermode 1.27.1 | Eight LD rungs; 9 scenarios / 54 checks on each engine; actual ADS/cargo traces; E-stop negative control; internal-simulation GIF; no hardware claim |
 | [CX7000 conveyor](examples/beckhoff/03-cx7000-conveyor/) | TwinCAT OS (ARMV7-M) | Offline compiler and saved LD verification, no CX7028 mapping |
+| [CX7028 digital conveyor](examples/beckhoff/04-cx7028-digital-conveyor/) | CX7000 ARMV7-M + CX7028-0000-0121 | Four digital slots, five inputs and three outputs checked after reopening |
 | [01 - Digital I/O](examples/beckhoff/01-digital-interlock/) | TwinCAT RT x64 | Start/stop, interlock and warning horn |
 | [02 - Digital I/O](examples/beckhoff/02-digital-start-stop/) | TwinCAT RT x64 | Start/stop and warning horn |
 | [07 - Traffic light](examples/beckhoff/07-traffic-light/) | TwinCAT RT x64; logical lamp signals | Four approaches and a pedestrian phase |
