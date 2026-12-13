@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-VENDORS = ('outseal', 'haiwell', 'delta', 'schneider', 'codesys', 'beckhoff', 'sysmac')
+VENDORS = ('outseal', 'haiwell', 'delta', 'schneider', 'codesys', 'beckhoff', 'sysmac', 'mitsubishi')
 CASES = (1, 2, 7)
 DURATIONS = (2, 10, 3, 2, 10, 3, 2, 5)
 LAMPS = tuple(a + c for a in ('North', 'South', 'East', 'West') for c in ('Red', 'Yellow', 'Green')) + ('PedRed', 'PedGreen')
@@ -107,6 +107,24 @@ def symbol_map(vendor, number):
     return result
 
 
+def _fx3u_candidate(rungs, mapping):
+    """GXWorks Agent Direct, compact_ladder/1.3. OR legs belong in the branch input."""
+    def instruction(element):
+        return ' '.join([element['kind'], *element['args']])
+
+    rows = []
+    for rung_data in rungs:
+        *contacts, output = rung_data['elements']
+        inputs = [
+            {'or': [[instruction(item) for item in leg] for leg in contact['branch']]}
+            if 'branch' in contact else instruction(contact)
+            for contact in contacts
+        ]
+        rows.append({'c': [], 'b': [{'i': inputs, 'o': [instruction(output)]}]})
+    comments = [{'address': address, 'comment': name.removesuffix('.Q')} for name, address in mapping.items()]
+    return {'r': rows, 'device_comments': comments}
+
+
 def request_for(vendor, number):
     case = make_case(number)
     mapping = symbol_map(vendor, number)
@@ -128,8 +146,9 @@ def request_for(vendor, number):
             index = case['timers'].index(name)
             seconds = int(preset[2:-1])
             address = _timer_address(vendor, index)
-            if vendor == 'delta':
-                output.update(kind='TMR', args=[address, f'K{seconds * 10}'])
+            if vendor in ('delta', 'mitsubishi'):
+                # FX3U T0–T7 and the WPLSoft example timers both use 100 ms ticks.
+                output.update(kind='TIMER' if vendor == 'mitsubishi' else 'TMR', args=[address, f'K{seconds * 10}'])
             elif vendor == 'outseal':
                 output['args'] = [address, '1000', str(seconds)]
             elif vendor == 'schneider':
@@ -140,6 +159,10 @@ def request_for(vendor, number):
             output['args'][0] = mapping[output['args'][0]]
             if output['kind'] == 'SET' and vendor == 'outseal':
                 output['kind'] = 'OUTL'
+            if output['kind'] == 'OUT' and vendor == 'mitsubishi':
+                output['kind'] = 'COIL'
+    if vendor == 'mitsubishi':
+        return _fx3u_candidate(rungs, mapping)
     if vendor in ('codesys', 'beckhoff', 'sysmac'):
         return {'variables': [{'name': name, 'type': 'BOOL'} for name in case['inputs'] + case['bits'] + case['outputs']], 'rungs': rungs}
     aliases = {address: name for name, address in mapping.items() if not name.endswith('.Q')}

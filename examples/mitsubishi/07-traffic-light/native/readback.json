@@ -1,0 +1,1235 @@
+{
+  "kind": "gxw_file_snapshot",
+  "cpu_menu": "FX3U/FX3UC",
+  "program_name": "MAIN.Program.pou",
+  "target_mode": "ladder",
+  "coverage": {
+    "parse_status": "complete",
+    "network_count": 41,
+    "parsed_network_count": 41,
+    "unknown_instructions": [],
+    "semantic_status": "static_only",
+    "runtime_verified": false
+  },
+  "device_comments": {
+    "M10": "Initialised",
+    "M11": "Stage0",
+    "M12": "Stage1",
+    "M13": "Stage2",
+    "M14": "Stage3",
+    "M15": "Stage4",
+    "M16": "Stage5",
+    "M17": "Stage6",
+    "M18": "Stage7",
+    "M19": "Hold0",
+    "M20": "Hold1",
+    "M21": "Hold2",
+    "M22": "Hold3",
+    "M23": "Hold4",
+    "M24": "Hold5",
+    "M25": "Hold6",
+    "M26": "Hold7",
+    "M27": "Advance0",
+    "M28": "Advance1",
+    "M29": "Advance2",
+    "M30": "Advance3",
+    "M31": "Advance4",
+    "M32": "Advance5",
+    "M33": "Advance6",
+    "M34": "Advance7",
+    "M35": "NSGreenPermit",
+    "M36": "NSYellowPermit",
+    "M37": "EWGreenPermit",
+    "M38": "EWYellowPermit",
+    "M39": "PedGreenPermit",
+    "M100": "NorthRed",
+    "M101": "NorthYellow",
+    "M102": "NorthGreen",
+    "M103": "SouthRed",
+    "M104": "SouthYellow",
+    "M105": "SouthGreen",
+    "M106": "EastRed",
+    "M107": "EastYellow",
+    "M108": "EastGreen",
+    "M109": "WestRed",
+    "M110": "WestYellow",
+    "M111": "WestGreen",
+    "M112": "PedRed",
+    "M113": "PedGreen",
+    "T0": "StageTimer0",
+    "T1": "StageTimer1",
+    "T2": "StageTimer2",
+    "T3": "StageTimer3",
+    "T4": "StageTimer4",
+    "T5": "StageTimer5",
+    "T6": "StageTimer6",
+    "T7": "StageTimer7"
+  },
+  "networks": [
+    {
+      "id": "N0001",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M11"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "T0",
+            "K20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0002",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M12"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "T1",
+            "K100"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0003",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M13"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "T2",
+            "K30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0004",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M14"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "T3",
+            "K20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0005",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M15"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "T4",
+            "K100"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0006",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M16"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "T5",
+            "K30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0007",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M17"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "T6",
+            "K20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0008",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M18"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "T7",
+            "K50"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0009",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M11"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "T0"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M19"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "T0"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M27"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0010",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M12"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "T1"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M20"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "T1"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M28"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0011",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M13"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "T2"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M21"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "T2"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M29"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0012",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M14"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "T3"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M22"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "T3"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0013",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M15"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "T4"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M23"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "T4"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M31"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0014",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M16"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "T5"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M24"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "T5"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0015",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M17"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "T6"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M25"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "T6"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M33"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0016",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M18"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "T7"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M26"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "T7"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M34"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0017",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M19"
+          ]
+        },
+        {
+          "op": "OR",
+          "args": [
+            "M34"
+          ]
+        },
+        {
+          "op": "ORI",
+          "args": [
+            "M10"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M11"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0018",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M20"
+          ]
+        },
+        {
+          "op": "OR",
+          "args": [
+            "M27"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0019",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M21"
+          ]
+        },
+        {
+          "op": "OR",
+          "args": [
+            "M28"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M13"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0020",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M22"
+          ]
+        },
+        {
+          "op": "OR",
+          "args": [
+            "M29"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M14"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0021",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M23"
+          ]
+        },
+        {
+          "op": "OR",
+          "args": [
+            "M30"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0022",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M24"
+          ]
+        },
+        {
+          "op": "OR",
+          "args": [
+            "M31"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0023",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M25"
+          ]
+        },
+        {
+          "op": "OR",
+          "args": [
+            "M32"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M17"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0024",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M26"
+          ]
+        },
+        {
+          "op": "OR",
+          "args": [
+            "M33"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M18"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0025",
+      "raw_instructions": [
+        {
+          "op": "LDI",
+          "args": [
+            "M10"
+          ]
+        },
+        {
+          "op": "SET",
+          "args": [
+            "M10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0026",
+      "raw_instructions": [
+        {
+          "op": "LDI",
+          "args": [
+            "M11"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M14"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M15"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M16"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M17"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M18"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "M12"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M13"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M35"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "M13"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M12"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M36"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0027",
+      "raw_instructions": [
+        {
+          "op": "LDI",
+          "args": [
+            "M11"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M12"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M13"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M14"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M17"
+          ]
+        },
+        {
+          "op": "MPS",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "M15"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M16"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M18"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M37"
+          ]
+        },
+        {
+          "op": "MRD",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "M16"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M15"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M18"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M38"
+          ]
+        },
+        {
+          "op": "MPP",
+          "args": []
+        },
+        {
+          "op": "AND",
+          "args": [
+            "M18"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M15"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M16"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M39"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0028",
+      "raw_instructions": [
+        {
+          "op": "LDI",
+          "args": [
+            "M35"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M36"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M100"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0029",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M36"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M101"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0030",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M35"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M102"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0031",
+      "raw_instructions": [
+        {
+          "op": "LDI",
+          "args": [
+            "M35"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M36"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M103"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0032",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M36"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M104"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0033",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M35"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M105"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0034",
+      "raw_instructions": [
+        {
+          "op": "LDI",
+          "args": [
+            "M37"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M38"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M106"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0035",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M38"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M107"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0036",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M37"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M108"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0037",
+      "raw_instructions": [
+        {
+          "op": "LDI",
+          "args": [
+            "M37"
+          ]
+        },
+        {
+          "op": "ANI",
+          "args": [
+            "M38"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M109"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0038",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M38"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M110"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0039",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M37"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M111"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0040",
+      "raw_instructions": [
+        {
+          "op": "LDI",
+          "args": [
+            "M39"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M112"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N0041",
+      "raw_instructions": [
+        {
+          "op": "LD",
+          "args": [
+            "M39"
+          ]
+        },
+        {
+          "op": "OUT",
+          "args": [
+            "M113"
+          ]
+        },
+        {
+          "op": "END",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

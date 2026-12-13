@@ -1,0 +1,128 @@
+{
+  "r": [
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            {
+              "or": [
+                [
+                  "NO M0"
+                ],
+                [
+                  "NC X0"
+                ]
+              ]
+            },
+            "NO X1",
+            "NO X2"
+          ],
+          "o": [
+            "COIL M0"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            {
+              "or": [
+                [
+                  "NO M1"
+                ],
+                [
+                  "NO X0",
+                  "NO M0"
+                ]
+              ]
+            },
+            "NO X1",
+            "NO X2"
+          ],
+          "o": [
+            "COIL M1"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M1"
+          ],
+          "o": [
+            "TIMER T0 K30"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M1",
+            "NC T0"
+          ],
+          "o": [
+            "COIL Y1"
+          ]
+        }
+      ]
+    },
+    {
+      "c": [],
+      "b": [
+        {
+          "i": [
+            "NO M1",
+            "NO T0"
+          ],
+          "o": [
+            "COIL Y0"
+          ]
+        }
+      ]
+    }
+  ],
+  "device_comments": [
+    {
+      "address": "X0",
+      "comment": "StartPB"
+    },
+    {
+      "address": "X1",
+      "comment": "StopHealthy"
+    },
+    {
+      "address": "X2",
+      "comment": "EStopHealthy"
+    },
+    {
+      "address": "M0",
+      "comment": "Armed"
+    },
+    {
+      "address": "M1",
+      "comment": "RunRequest"
+    },
+    {
+      "address": "Y0",
+      "comment": "Motor"
+    },
+    {
+      "address": "Y1",
+      "comment": "Horn"
+    },
+    {
+      "address": "T0",
+      "comment": "StartDelay"
+    }
+  ]
+}

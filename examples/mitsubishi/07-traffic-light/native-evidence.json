@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-13",
+  "target": "FX3U/FX3UC, Simple Project, Ladder, no labels",
+  "generation": {
+    "router_prefix": "mitsubishi_",
+    "agent_release": "0.3.3",
+    "protocol": "compact_ladder/1.3",
+    "request_rungs": 52,
+    "core_validation": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "unverified": 0
+    },
+    "generated_program_csv_sha256": "069362b81d5930acbce40013a68e65414600adf7e8ffef41abe4c0e96a01b0f3"
+  },
+  "editor": {
+    "version": "GX Works2 1.580.0.1 English",
+    "write": "Edit > Read from CSV File on blank MAIN; Global Device Comment grid",
+    "build": "Compile > Rebuild All",
+    "compiler_errors": null,
+    "compiler_warnings": null,
+    "check_program": {
+      "target": "MAIN",
+      "checks": [
+        "Instruction",
+        "Ladder",
+        "Consistency (pair)",
+        "Duplicated Coil",
+        "Device"
+      ],
+      "result": "Checking program completed.\nNo error found.",
+      "errors": 0
+    },
+    "steps": 182,
+    "saved_closed_reopened": true,
+    "gxw_sha256": "70386011a8cee8a357e516147667a15b559bbb2f4ed0e9bae9c4f5ea1061a543"
+  },
+  "readback": {
+    "fork": "Wayan123/gxworks-agent@f4a0f07",
+    "source": "mitsubishi_inspect_gxw_project",
+    "networks_read_individually": 41,
+    "instructions_including_end": 166,
+    "matching_device_comments": 52,
+    "generated_csv_reopened_export_and_saved_gxw_agree": true,
+    "static_diagnostics": {
+      "error": 0,
+      "warning": 0,
+      "info": 1
+    },
+    "information": [
+      "LATCH_WITHOUT_RESET"
+    ]
+  },
+  "simulation": {
+    "software": "GX Simulator2, FXSimRun2",
+    "program": "MAIN",
+    "observation": "GX Works2 Monitor Executing MAIN (Read Only), simulator RUN",
+    "mx_component_trace": false,
+    "observation_scope": "Stage contacts M11 to M18 only. Entry and exit are partial phases. No scan timing or output trace.",
+    "nominal_sample_interval_ms": 250,
+    "samples": 132,
+    "transitions": [
+      {
+        "elapsed_s": 0.01,
+        "active_contact": "M18"
+      },
+      {
+        "elapsed_s": 1.29,
+        "active_contact": "M11"
+      },
+      {
+        "elapsed_s": 3.34,
+        "active_contact": "M12"
+      },
+      {
+        "elapsed_s": 13.38,
+        "active_contact": "M13"
+      },
+      {
+        "elapsed_s": 16.46,
+        "active_contact": "M14"
+      },
+      {
+        "elapsed_s": 18.51,
+        "active_contact": "M15"
+      },
+      {
+        "elapsed_s": 28.76,
+        "active_contact": "M16"
+      },
+      {
+        "elapsed_s": 31.59,
+        "active_contact": "M17"
+      },
+      {
+        "elapsed_s": 33.64,
+        "active_contact": "M18"
+      }
+    ]
+  },
+  "physical_plc_tested": false
+}

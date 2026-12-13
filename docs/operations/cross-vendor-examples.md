@@ -61,3 +61,14 @@ The writer uses **Configurations and Setup → Task Settings → Program Assignm
 - Use one fresh session. A write can replace the final assigned program only, with a new backup under `MultiPlcBackups` beside the Sysmac `Solution` directory. Only the blank Program0 of a newly created project is exempt. The backend leaves the project open for review. The test operator closed the owned hosts after verification.
 
 `sysmac_build` reports compiler diagnostics only. No simulation, physical mapping, online monitoring, transfer or controller mode change occurred. No `.smc2` or vendor IEC export is claimed.
+
+## Mitsubishi GX Works2 FX3U
+
+**2026-12-13, English 1.580.0.1.** [Cases 01, 02 and 07](../../examples/mitsubishi/) add three entries to the matrix. Through the router, GXWorks Agent 0.3.3 supplied indexed FX3U knowledge, Direct generation contexts and saved Ladder candidates. The installed source fork lacked the runtime index. `create_program_candidate.ladder` accepts the compact program object, not the surrounding model response. The `ask` policy left MCP editor import pending. No blanket access was enabled. The GUI steps below were performed separately on fresh projects.
+
+- Used Edit → Read from CSV File for MAIN, Compile → Rebuild All and Tool → Check Program with all five checks. Each reported “Checking program completed. No error found.” This is not a compiler warning count. The native compiler adapter was not used.
+- An attempted comment CSV import left case 01 with zero stored comments. Entering the labels in Global Device Comment and saving again restored all nine. The other two projects used that grid directly. All three were closed and reopened.
+- The [fork at f4a0f07](https://github.com/Wayan123/gxworks-agent/commit/f4a0f07) rejected the English session export header at `validate_program_csv`. `mitsubishi_inspect_gxw_project` on each saved file succeeded. `get_current_program_info`, `read_network` for every network and `get_diagnostics` used the resulting immutable references. The ordered instructions from the generated CSV, reopened editor export and disk matched, including END: 25, 24 and 166. All 9, 8 and 52 device labels matched. Only case 07 produced `LATCH_WITHOUT_RESET` (informational, M10).
+- GX Simulator2 ran each reopened MAIN separately. The release gateway returned `MX_COMPONENT_UNAVAILABLE`; the source fork did not locate the gateway. The evidence is GUI sampling, not an MCP trace. The motor cases used only simulator X inputs. Case 07 sampled M11–M18, not all lamp outputs. The owned editor and simulators were closed. No PLC connection or vendor installation was made.
+
+Raw GXW archives are local only: the editor embedded workstation paths. Distribute the synthetic English MAIN exports and filtered saved-file inspection data, not the private archives or desktop captures.
