@@ -4,7 +4,7 @@
 
 **Goal:** Deliver agent-authored LD examples for every installed CP1L/CJ2 CPU profile, with expanded instruction probes and independently classified native/model/simulator evidence.
 
-**Architecture:** Keep canonical examples and consumer bindings unchanged. Add an extended probe package under `contoh/omron/cpu-probes/extended/`; reuse `mcp_build.py`, the actual stdio router and the existing external Omron backend. Extend the local external validator only; its unlicensed source is not redistributed. Native CX-Programmer creation, save/reopen/build and fresh read-only saved-CXP MCP are separate checks. The limited Python scan evaluator remains explicitly distinct from CX-Simulator.
+**Architecture:** Keep canonical examples and consumer bindings unchanged. Add an extended probe package under `examples/omron/cpu-probes/extended/`; reuse `mcp_build.py`, the actual stdio router and the existing external Omron backend. Extend the local external validator only; its unlicensed source is not redistributed. Native CX-Programmer creation, save/reopen/build and fresh read-only saved-CXP MCP are separate checks. The limited Python scan evaluator remains explicitly distinct from CX-Simulator.
 
 **Tech stack:** CX-Programmer 9.75; existing Windows Python 3.13 and cached pywinauto 0.6.9 / ABI-matching pywin32; installed CX-Server numeric metadata; existing Pillow for native-step GIFs. Cached packages are imported in-process without copying/installing packages or creating an environment.
 
@@ -24,7 +24,7 @@
 
 ### 1. Explicit CPU and memory support
 
-Files: public `contoh/omron/mcp_build.py`; local external `cp1e.py` and original local regression tests.
+Files: public `examples/omron/mcp_build.py`; local external `cp1e.py` and original local regression tests.
 
 - [x] Read installed family catalogs and numeric UM/EM facts, resolving metadata inheritance without copying vendor files.
 - [x] Write failing tests for EM/EL DM holes, all CJ2 identities, per-CPU hexadecimal EM bank limits, multiword spans and high-speed timer indices.
@@ -33,7 +33,7 @@ Files: public `contoh/omron/mcp_build.py`; local external `cp1e.py` and original
 
 ### 2. Expanded instruction behavior and native fixtures
 
-Files: `contoh/omron/offline.py`, original behavior regressions and extended probe inputs/projects/evidence.
+Files: `examples/omron/offline.py`, original behavior regressions and extended probe inputs/projects/evidence.
 
 - [x] Write failing behavioral tests for binary timer units/reset, counter edge/reset priority, falling-edge/latch/inverted output and word XOR.
 - [x] Implement the missing bounded evaluator semantics; do not turn this into a claimed vendor runtime or full PLC interpreter.

@@ -8,7 +8,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'contoh' / 'omron'))
+sys.path.insert(0, str(ROOT / 'examples' / 'omron'))
 
 
 class OmronInstructions(unittest.TestCase):
@@ -53,7 +53,7 @@ class OmronInstructions(unittest.TestCase):
 
 class OmronModbusBoundaries(unittest.TestCase):
     def variants(self):
-        folder = ROOT / 'contoh' / 'omron'
+        folder = ROOT / 'examples' / 'omron'
         for path in [folder / '05-cp1h-xy-md02' / 'cp1h-x40dt-d.json',
                      folder / '05-cp1h-xy-md02' / 'cp1h-xa40dt-d.json',
                      folder / '06-cp2e-n30dt-d-xy-md02' / 'program.json']:
@@ -126,7 +126,7 @@ class OmronArtifactBoundaries(unittest.TestCase):
         from check_sync import digest
         with tempfile.TemporaryDirectory() as directory:
             copied = Path(directory) / 'omron'
-            shutil.copytree(ROOT/'contoh'/'omron', copied, ignore=shutil.ignore_patterns('__pycache__'))
+            shutil.copytree(ROOT/'examples'/'omron', copied, ignore=shutil.ignore_patterns('__pycache__'))
             case = copied/'01-cp1h-x40dt-d'
             source = case/'program.json'
             program = json.loads(source.read_text())
@@ -146,14 +146,14 @@ class OmronArtifactBoundaries(unittest.TestCase):
             template.write_text(draft_seed('CP1H','XA'), encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'CPU mismatch'):
                 build(folder/'not-needed-config.json',
-                      ROOT/'contoh'/'omron'/'01-cp1h-x40dt-d'/'program.json',
+                      ROOT/'examples'/'omron'/'01-cp1h-x40dt-d'/'program.json',
                       folder/'new.cxt', template, False, folder/'receipt.json')
             self.assertFalse((folder/'new.cxt').exists())
 
     def bindings(self, manifests):
         rows = []
         for case, manifest in manifests.items():
-            with (ROOT/'contoh'/'omron'/case/'signals.csv').open(newline='', encoding='utf-8') as handle:
+            with (ROOT/'examples'/'omron'/case/'signals.csv').open(newline='', encoding='utf-8') as handle:
                 signal = next(s['signal'] for s in csv.DictReader(handle) if s['hmi_access']=='read')
             for model in manifest['models']:
                 rows.append({'example_id':case,'variant':model,
@@ -162,7 +162,7 @@ class OmronArtifactBoundaries(unittest.TestCase):
 
     def test_hmi_cannot_omit_second_cp1h_modbus_variant(self):
         from check_sync import canonical, verify_bindings
-        folder = ROOT/'contoh'/'omron'
+        folder = ROOT/'examples'/'omron'
         manifests = canonical(folder)
         binding = self.bindings(manifests)
         binding['bindings'] = [r for r in binding['bindings']
@@ -175,7 +175,7 @@ class OmronArtifactBoundaries(unittest.TestCase):
 
     def test_hmi_cannot_turn_read_only_signal_into_write_access(self):
         from check_sync import canonical, verify_bindings
-        folder = ROOT/'contoh'/'omron'
+        folder = ROOT/'examples'/'omron'
         manifests = canonical(folder)
         binding = self.bindings(manifests)
         binding['bindings'][0]['signals'][0]['access'] = 'write'
@@ -189,7 +189,7 @@ class OmronArtifactBoundaries(unittest.TestCase):
 class OmronReviewedGuards(unittest.TestCase):
     def test_binary_timer_probe_rejects_bcd_template_before_writing(self):
         from mcp_build import build, draft_seed
-        program = json.loads((ROOT/'contoh'/'omron'/'cpu-probes'/'CP1L_M.json').read_text())
+        program = json.loads((ROOT/'examples'/'omron'/'cpu-probes'/'CP1L_M.json').read_text())
         program['timer_counter_mode'] = 'binary'
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
@@ -204,7 +204,7 @@ class OmronReviewedGuards(unittest.TestCase):
 
     def test_receipt_cannot_overwrite_program_input(self):
         from mcp_build import build
-        program = ROOT/'contoh'/'omron'/'01-cp1h-x40dt-d'/'program.json'
+        program = ROOT/'examples'/'omron'/'01-cp1h-x40dt-d'/'program.json'
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(ValueError, 'Receipt must not alias'):
                 build(Path(directory)/'c.json', program, Path(directory)/'new.cxt', None, True, program)
@@ -216,7 +216,7 @@ class OmronReviewedGuards(unittest.TestCase):
             text = draft_seed('CP1H', 'X').replace('Program[0]:=', 'Program[0]:=\n  Program[1]:=', 1)
             (folder/'t.cxt').write_text(text, encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'exactly one program'):
-                build(folder/'c.json', ROOT/'contoh'/'omron'/'01-cp1h-x40dt-d'/'program.json',
+                build(folder/'c.json', ROOT/'examples'/'omron'/'01-cp1h-x40dt-d'/'program.json',
                       folder/'new.cxt', folder/'t.cxt', False, folder/'r.json')
 
     def test_swapped_native_artifact_is_rejected_after_inventory_regeneration(self):
@@ -224,7 +224,7 @@ class OmronReviewedGuards(unittest.TestCase):
         from check_sync import digest
         with tempfile.TemporaryDirectory() as directory:
             copied = Path(directory)/'omron'
-            shutil.copytree(ROOT/'contoh'/'omron', copied, ignore=shutil.ignore_patterns('__pycache__'))
+            shutil.copytree(ROOT/'examples'/'omron', copied, ignore=shutil.ignore_patterns('__pycache__'))
             case = copied/'03-cp1h-xa-analog'
             manifest = json.loads((case/'manifest.json').read_text())
             target = case/manifest['artifacts'][0]['cxt']
@@ -239,7 +239,7 @@ class OmronReviewedGuards(unittest.TestCase):
         from check_sync import verify_manifest
         with tempfile.TemporaryDirectory() as directory:
             copied = Path(directory)/'05-cp1h-xy-md02'
-            shutil.copytree(ROOT/'contoh'/'omron'/'05-cp1h-xy-md02', copied)
+            shutil.copytree(ROOT/'examples'/'omron'/'05-cp1h-xy-md02', copied)
             manifest = json.loads((copied/'manifest.json').read_text())
             manifest['programs'] = manifest['programs'][:1]
             manifest['models'] = manifest['models'][:1]

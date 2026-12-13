@@ -9,8 +9,9 @@ Pilih perangkat lunak engineering. Tiap contoh menjelaskan bukti yang tersedia: 
 - [Outseal Studio](../README.md#outseal-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
 - [Haiwell Happy](../README.md#haiwell-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
 - [Delta WPLSoft](../README.md#delta-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
+- [Delta DIADesigner](diadesigner/): konveyor, lampu lalu lintas, interlock, dan sekuens DVP28SV3.
 - [Schneider Machine Expert Basic](../README.md#schneider-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
 - [CODESYS](../README.md#codesys-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
-- [Beckhoff TwinCAT](../README.md#beckhoff-examples): contoh ladder offline dan uji coba simulasi proses konveyor yang terpisah.
+- [Beckhoff TwinCAT](../README.md#beckhoff-examples): [konveyor CX7000 ARMV7-M](beckhoff/03-cx7000-conveyor/README.id.md), contoh ladder RT x64 dan simulasi proses terpisah.
 
-Panduan Omron dan demo enam lampu tersedia dalam bahasa Indonesia. Rincian vendor lain dan [matriks kemampuan](../contoh/README.md) tetap berbahasa Inggris. Berkas proyek, rekaman, dan bukti verifikasi tetap di jalur asal `contoh/`; kedua bahasa memakai aset yang sama.
+Panduan Omron dan demo enam lampu tersedia dalam bahasa Indonesia. [Matriks kemampuan](README.md#available-catalog) dan rincian vendor lain tersedia dalam bahasa Inggris. Kedua bahasa memakai proyek PLC, rekaman, dan bukti verifikasi yang sama.

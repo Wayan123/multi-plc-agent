@@ -2,11 +2,17 @@
 
 Date: 2026-11-03. Track: resume the existing Build plans with a technical readiness gate and correct-course target selection.
 
+## CX7000 compiler profile — 2026-12-13
+
+**Quick Flow decision:** extend the existing guardrails and shared IEC LD codec, not the router or a second backend. The [official platform matrix](https://github.com/Beckhoff/TwinCAT-Platform-Matrix) identifies ARMV7-M. A cold copy opened on the wrong platform; require explicit selection, readback and matching Engineering build output. Keep RT x64 as the default and persist the selected profile in the ownership marker.
+
+**Acceptance:** the [six-rung ARM conveyor](../examples/beckhoff/03-cx7000-conveyor/) passed native write, independent export and rebuild. The [runbook](../docs/operations/beckhoff-native-validation.md) separates compiler evidence from the remaining CX7028 and hardware work. The November status below is historical.
+
 ## DVP28SV3 follow-up — 2026-12-13
 
 The previous SV3 placement blocker below is resolved for the English 1.15.0.334 profile. An agent-created empty project was reused as a pinned local fixture, not a prewritten ladder. Releasing the desktop, selecting the owned LD editor, focusing `CanvasScroll` and sending a virtual instruction key opened the native text dialog. The Programming context menu provides an independent **Export Programs to Text** operation. Never decode private files or treat the compiler listing as a writable interchange format.
 
-The [DIADesigner backend](../backends/diadesigner/) passed router `validate`, `write_ladder`, `compile` and `read_program` for the [seven-rung conveyor](../contoh/diadesigner/01-dvp28sv3-conveyor/). Fresh recompiles matched 23 IL lines, empty local declarations and active `Freewheeling (0)` → `MAIN_Digital`; 0 errors and 0 warnings. The [receipt](../contoh/diadesigner/01-dvp28sv3-conveyor/native-evidence.json) distinguishes engineering from simulation and hardware. Further model, locale and runtime work remains separate.
+The [DIADesigner backend](../backends/diadesigner/) passed router `validate`, `write_ladder`, `compile` and `read_program` for the [seven-rung conveyor](../examples/diadesigner/01-dvp28sv3-conveyor/). Fresh recompiles matched 23 IL lines, empty local declarations and active `Freewheeling (0)` → `MAIN_Digital`; 0 errors and 0 warnings. The [receipt](../examples/diadesigner/01-dvp28sv3-conveyor/native-evidence.json) distinguishes engineering from simulation and hardware. Further model, locale and runtime work remains separate.
 
 ## Authorized outcome
 

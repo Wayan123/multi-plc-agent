@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from contoh.teaching_cases import VENDORS, request_for, symbol_map
+from examples.teaching_cases import VENDORS, request_for, symbol_map
 
 
 class ScanModel:

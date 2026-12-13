@@ -1,10 +1,10 @@
 # Enam lampu indikator pada Omron CP2E-E20DR-A
 
-[English](README.md) · **Bahasa Indonesia** · [Contoh Omron](../README.id.md)
+[English](README.md) · **Bahasa Indonesia** · [Contoh Omron](../README.id.md) · [Berkas proyek](FILES.md)
 
 Contoh ladder ini diuji pada trainer CP2E-E20DR-A yang terisolasi dengan enam lampu indikator 24 VDC. Backend MCP Omron membuat dan memeriksa proyek secara **offline**. Operator mengunduh program melalui CX-Programmer. Setelah itu, agen memakai GUI CX-Programmer melalui Windows-MCP untuk membandingkan program yang terpasang dan menjalankan tiga siklus. Backend MCP tidak terhubung ke PLC dan tidak menulis ke perangkat fisik.
 
-![Rekaman webcam enam lampu indikator menyala berurutan selama tiga siklus](../../../contoh/omron/cp2e-e20dr-a-six-lamps/media/cp2e-six-lamps.gif)
+![Rekaman webcam enam lampu indikator menyala berurutan selama tiga siklus](media/cp2e-six-lamps.gif)
 
 Cuplikan webcam 27 detik ini mencakup ketiga urutan. Jeda di antara siklus dipotong. Pada `00:00`, `00:09`, dan `00:18`, tiap cuplikan dimulai dengan semua lampu padam. Lampu menyala berurutan, lalu padam lagi. Ini rekaman perangkat fisik, bukan simulasi atau pengukuran waktu.
 
@@ -25,9 +25,9 @@ Alamat tersebut adalah pemetaan yang diverifikasi pada satu trainer, bukan susun
 
 ## Membuka, memeriksa, dan membuat ulang proyek
 
-1. Buka salinan [CP2E_Six_Lamps.cxp](../../../contoh/omron/cp2e-e20dr-a-six-lamps/mcp/CP2E_Six_Lamps.cxp) secara offline di CX-Programmer berlisensi. Periksa perangkat `CP2E`, CPU `E`, dan `Main → Six_Lamp_Sequence`. Editor menampilkan keluarga CPU; `CP2E-E20DR-A` adalah model trainer fisik.
-2. Periksa [sumber JSON](../../../contoh/omron/cp2e-e20dr-a-six-lamps/program.json), [mnemonic](../../../contoh/omron/cp2e-e20dr-a-six-lamps/program.il), [baca balik CXP tersimpan](../../../contoh/omron/cp2e-e20dr-a-six-lamps/mcp/CP2E_Six_Lamps.readback.il), dan [peta sinyal hanya-baca](../../../contoh/omron/cp2e-e20dr-a-six-lamps/signals.csv). Jalankan **PLC → Compile All PLC Programs** secara offline. CX-Programmer 9.75 (`9.7.5.6`) melaporkan **0 error / 0 warning** sebelum dan sesudah simpan/buka ulang, dengan Unit Ver. 1.0 untuk pemeriksaan program.
-3. Untuk membuat ulang, gunakan [loader MCP Omron](../../../contoh/omron/README.md#rebuilding-through-the-installed-mcp) dengan JSON sumber, jalur keluaran baru, serta CXT kosong `CP2E / E` yang dibuat di CX-Programmer dengan mode timer BCD (`--template`). Backend eksternal memerlukan koreksi profil CP2E-E lokal, yang **tidak disertakan**. Jangan anggap seed draf atau backend tanpa koreksi mendukung target ini. CXP yang disediakan bisa dibuka tanpa backend itu. Setelah penyuntingan, kompilasi, simpan/buka ulang, dan baca balik hasilnya.
+1. Buka salinan [CP2E_Six_Lamps.cxp](mcp/CP2E_Six_Lamps.cxp) secara offline di CX-Programmer berlisensi. Periksa perangkat `CP2E`, CPU `E`, dan `Main → Six_Lamp_Sequence`. Editor menampilkan keluarga CPU; `CP2E-E20DR-A` adalah model trainer fisik.
+2. Periksa [sumber JSON](program.json), [mnemonic](program.il), [baca balik CXP tersimpan](mcp/CP2E_Six_Lamps.readback.il), dan [peta sinyal hanya-baca](signals.csv). Jalankan **PLC → Compile All PLC Programs** secara offline. CX-Programmer 9.75 (`9.7.5.6`) melaporkan **0 error / 0 warning** sebelum dan sesudah simpan/buka ulang, dengan Unit Ver. 1.0 untuk pemeriksaan program.
+3. Untuk membuat ulang, gunakan [loader MCP Omron](../REBUILD.md#rebuilding-through-the-installed-mcp) dengan JSON sumber, jalur keluaran baru, serta CXT kosong `CP2E / E` yang dibuat di CX-Programmer dengan mode timer BCD (`--template`). Backend eksternal memerlukan koreksi profil CP2E-E lokal, yang **tidak disertakan**. Jangan anggap seed draf atau backend tanpa koreksi mendukung target ini. CXP yang disediakan bisa dibuka tanpa backend itu. Setelah penyuntingan, kompilasi, simpan/buka ulang, dan baca balik hasilnya.
 4. Untuk uji fisik opsional, operator yang berwenang memastikan trainer terisolasi, tidak memiliki beban lain, dan proyek lama sudah dicadangkan. Pada uji asli, operator mengunduh program secara manual, lalu memakai **Transfer → Compare with PLC → Program(s)**. Webcam sudah merekam sebelum PLC mulai menjalankan program. Setiap perpindahan **PROGRAM → RUN** memulai satu urutan. Tiga siklus dijalankan tanpa unduh ulang, force, atau perubahan ladder dan parameter. Mode terakhir yang teramati: **RUN**.
 
 ## Memeriksa tanpa PLC
@@ -44,4 +44,4 @@ Gunakan Python 3.10+ dari root repo dan jalankan [perintah uji model scan Omron]
 | PLC fisik | `Compare successful` untuk **Program(s)**; tiga urutan terlihat pada satu trainer CP2E-E20DR-A |
 | CX-Simulator, ketepatan waktu, dan fungsi keselamatan | Tidak diuji |
 
-[Bukti verifikasi dan hash SHA-256](../../../contoh/omron/cp2e-e20dr-a-six-lamps/verification.json). Hasil uji fisik hanya berlaku untuk trainer ini dan keenam lampunya. Rujukan: [manual perangkat keras CP2E W613](https://assets.omron.eu/downloads/latest/manual/en/w613_cp2e_hardware_users_manual_en.pdf) dan [manual pengoperasian CX-Programmer W446](https://files.omron.eu/downloads/latest/manual/en/w446_cx-programmer_operation_manual_en.pdf).
+[Bukti verifikasi dan hash SHA-256](verification.json). Hasil uji fisik hanya berlaku untuk trainer ini dan keenam lampunya. Rujukan: [manual perangkat keras CP2E W613](https://assets.omron.eu/downloads/latest/manual/en/w613_cp2e_hardware_users_manual_en.pdf) dan [manual pengoperasian CX-Programmer W446](https://files.omron.eu/downloads/latest/manual/en/w446_cx-programmer_operation_manual_en.pdf).

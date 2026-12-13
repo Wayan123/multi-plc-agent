@@ -14,11 +14,11 @@ Lihat [panduan kontribusi](CONTRIBUTING.id.md).
 
 Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, compile/build 0 error, dan read-back cocok. Kotak yang belum dicentang adalah rencana; kotak itu dicentang di PR yang menambahkan dan memverifikasi backend-nya.
 
-**Sudah didukung (10 software, 9 vendor/platform)**
+**Sudah didukung (11 software, 9 vendor/platform)**
 
 - [x] Mitsubishi GX Works2 (FX3U)
 - [x] Siemens TIA Portal V20 (S7-1200)
-- [x] Omron CX-Programmer (CP1E; [tujuh probe awal](contoh/omron/cpu-probes/) dan [28 profil CP1H/CP2E/CP1L/CJ2 tambahan](contoh/omron/cpu-probes/extended/) diverifikasi di editor dengan koreksi backend lokal; [contoh terpisah CP2E-E20DR-A](examples/omron/cp2e-e20dr-a-six-lamps/README.id.md) diuji pada trainer fisik dan menyertakan video)
+- [x] Omron CX-Programmer (CP1E; [tujuh probe awal](examples/omron/cpu-probes/) dan [28 profil CP1H/CP2E/CP1L/CJ2 tambahan](examples/omron/cpu-probes/extended/) diverifikasi di editor dengan koreksi backend lokal; [contoh terpisah CP2E-E20DR-A](examples/omron/cp2e-e20dr-a-six-lamps/README.id.md) diuji pada trainer fisik dan menyertakan video)
   - [x] CP1L M/L/L10 dan CP1L-E EM/EL; CJ2M CPU11–15/31–35; CJ2H CPU64–68 dengan atau tanpa EIP: ladder dan hasil baca balik di editor telah diverifikasi.
 - [x] Omron Sysmac Studio (NX/NJ)
 - [x] CODESYS V3.5
@@ -27,14 +27,14 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 - [x] Delta DIADesigner (DVP28SV3, LD offline dengan operator di Windows)
 - [x] Outseal Studio (Nano / Mega)
 - [x] Haiwell Happy (C/T/N/H)
-- [x] Beckhoff TwinCAT 3 (pembuatan ladder offline untuk TwinCAT RT x64; CX7000, simulasi vendor, dan perangkat keras belum diverifikasi)
+- [x] Beckhoff TwinCAT 3 (ladder offline RT x64 dan [CX7000 ARMV7-M](examples/beckhoff/03-cx7000-conveyor/README.id.md); uji OIP/OpenPLC/ADS terpisah pada x64)
 
 **Direncanakan**
 
 - [ ] Mitsubishi GX Works3 (iQ-F / iQ-R): terblokir, GX Works3 crash di mesin pengembang
 - [ ] Siemens TIA Portal V21: didukung backend, belum dijalankan di sini
 - [ ] Omron: cakupan runtime, komunikasi, pengalamatan tidak langsung, FB, interrupt, dan varian kelistrikan masih perlu diperluas. Percobaan CX-Simulator pada CP1L M dan CJ2M CPU31 terhalang galat komunikasi CX-Server sebelum program ditransfer.
-- [ ] Beckhoff CX7000 / ARM dan konfigurasi I/O fisik, terpisah dari target engineering TwinCAT RT x64 yang sudah diverifikasi
+- [ ] Konfigurasi perangkat Beckhoff CX7000, pemetaan terminal CX7028, dan pengujian I/O fisik
 - [ ] Delta ISPSoft: target terpisah, instalasi dan verifikasi belum dikonfirmasi
 - [ ] Schneider EcoStruxure Machine Expert (M241/M251/M262)
 - [ ] Rockwell Connected Components Workbench (Micro800)
@@ -54,18 +54,18 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 | --- | --- | --- | --- | --- |
 | Mitsubishi | GX Works2 1.580 dan 1.635 | [Wayan123/gxworks-agent](https://github.com/Wayan123/gxworks-agent) (fork dari [Arienax/gxworks-agent](https://github.com/Arienax/gxworks-agent)) | Mengendalikan UI GX Works2: import CSV program dan komentar device | 1.580.0.1 UI Inggris, FX3U: program dan komentar masuk, Check Program "No error found" |
 | Siemens | TIA Portal V20 / V21 | [bulaofen0036-coder/TIA_Portal_Openness_MCP](https://github.com/bulaofen0036-coder/TIA_Portal_Openness_MCP) v2.7.8 | API resmi TIA Openness: LAD sebagai teks S7DCL, timer/counter sebagai SCL external source | V20, S7-1200 1212C: FB + FC + OB1 + tag masuk, compile 0 error / 0 warning |
-| Omron | CX-Programmer 9.x, CP1E / CP1H / CP2E / CP1L / CJ2M / CJ2H | [BlackUppsss/Cx-Proggrammer-MCP](https://github.com/BlackUppsss/Cx-Proggrammer-MCP); koreksi lokal tidak disertakan | Menyunting `.cxt`/`.cxp` melalui [loader MCP](contoh/omron/README.md#rebuilding-through-the-installed-mcp) | Tujuh probe awal: 0 error / 0 warning. [28 profil tambahan](contoh/omron/cpu-probes/extended/): 0 error / 2 warning SET/RSET yang terdokumentasi, dengan simpan/buka ulang, kompilasi, dan baca balik CXP yang cocok. Model Python lulus 56 skenario / 784 pemeriksaan; ini bukan CX-Simulator. [Contoh fisik CP2E-E20DR-A](examples/omron/cp2e-e20dr-a-six-lamps/README.id.md) terpisah: perbandingan program dan tiga siklus lampu lulus; transfer dilakukan di luar MCP. |
+| Omron | CX-Programmer 9.x, CP1E / CP1H / CP2E / CP1L / CJ2M / CJ2H | [BlackUppsss/Cx-Proggrammer-MCP](https://github.com/BlackUppsss/Cx-Proggrammer-MCP); koreksi lokal tidak disertakan | Menyunting `.cxt`/`.cxp` melalui [loader MCP](examples/omron/REBUILD.md#rebuilding-through-the-installed-mcp) | Tujuh probe awal: 0 error / 0 warning. [28 profil tambahan](examples/omron/cpu-probes/extended/): 0 error / 2 warning SET/RSET yang terdokumentasi, dengan simpan/buka ulang, kompilasi, dan baca balik CXP yang cocok. Model Python lulus 56 skenario / 784 pemeriksaan; ini bukan CX-Simulator. [Contoh fisik CP2E-E20DR-A](examples/omron/cp2e-e20dr-a-six-lamps/README.id.md) terpisah: perbandingan program dan tiga siklus lampu lulus; transfer dilakukan di luar MCP. |
 | Omron | Sysmac Studio 1.47 (NX/NJ) | [`backends/sysmac`](backends/sysmac) | Membuat XML IEC 61131-10, mengimpornya lewat Tools > IEC 61131-10 XML > Import dengan UI Automation, build, lalu membaca balik ladder yang tersimpan | 1.47.0.64008, NX1P2-1040DT: 6 rung masuk (program baru dan pengganti), build 0 error / 0 warning, read-back cocok |
 | CODESYS | CODESYS V3.5 SP21 | [`backends/codesys`](backends/codesys) | ScriptEngine resmi tanpa jendela (`--noUI --runscript`): proyek baru, import LD PLCopen XML, build, ekspor balik | 3.5.21.0, Control Win V3 x64: 6 rung, "Compile complete -- 0 errors, 0 warnings", logika hasil ekspor cocok |
 | Schneider | EcoStruxure Machine Expert - Basic 1.3 (M221) | [`backends/schneider`](backends/schneider) | Menulis rung sebagai IL ke proyek XML `.smbp`, lalu compile di software lewat UI Automation (konversi IL → LD oleh software, opsional) | 1.3.0.215, TM221M16R: 6 rung, status "No error", read-back cocok |
-| Delta | WPLSoft 2.52 (DVP-ES2/SS2) | [`backends/delta`](backends/delta) | Menulis program `.dvp`, lalu compile dan simpan melalui WPLSoft | 2.52.0.0, DVP-SS2: [konveyor 7 rung](contoh/delta/01-dvp-ss2-conveyor/), simpan dan buka ulang dalam editor, hasil IL dan alias cocok, 0 kesalahan tata bahasa. Jumlah warning tidak tersedia; simulasi dan perangkat keras tidak diklaim. |
-| Delta | DIADesigner 1.15 (DVP28SV3) | [`backends/diadesigner`](backends/diadesigner/) | `delta_dia_`: menulis LD pada salinan proyek kosong lokal, lalu membaca ekspor teks compiler | Versi Inggris 1.15.0.334: [konveyor 7 rung](contoh/diadesigner/01-dvp28sv3-conveyor/), build ulang 0 error / 0 warning, task aktif dan 23 baris IL cocok. Belum diuji pada simulator atau PLC. |
-| Beckhoff | TwinCAT XAE 4026.27 / PLC integration 7.1.3 | [`backends/beckhoff`](backends/beckhoff) | Automation Interface publik: membuat solusi, mengimpor ladder PLCopen, menyimpan dan membuka ulang, kompilasi, lalu ekspor independen | TwinCAT RT x64: [konveyor 6 rung](contoh/beckhoff/01-twincat-rt-x64-conveyor/), 11 deklarasi dan tugas 10 ms cocok, 0 error / 0 warning dalam uji router dan editor. Tidak mencakup simulasi, perangkat keras, atau CX7000. |
+| Delta | WPLSoft 2.52 (DVP-ES2/SS2) | [`backends/delta`](backends/delta) | Menulis program `.dvp`, lalu compile dan simpan melalui WPLSoft | 2.52.0.0, DVP-SS2: [konveyor 7 rung](examples/delta/01-dvp-ss2-conveyor/), simpan dan buka ulang dalam editor, hasil IL dan alias cocok, 0 kesalahan tata bahasa. Jumlah warning tidak tersedia; simulasi dan perangkat keras tidak diklaim. |
+| Delta | DIADesigner 1.15 (DVP28SV3) | [`backends/diadesigner`](backends/diadesigner/) | `delta_dia_`: menulis LD pada salinan proyek kosong lokal, lalu membaca ekspor teks compiler | Versi Inggris 1.15.0.334: [konveyor 7 rung](examples/diadesigner/01-dvp28sv3-conveyor/), build ulang 0 error / 0 warning, task aktif dan 23 baris IL cocok. Belum diuji pada simulator atau PLC. |
+| Beckhoff | TwinCAT XAE 4026.27 / PLC integration 7.1.3 | [`backends/beckhoff`](backends/beckhoff) | Automation Interface publik: impor LD PLCopen, simpan/buka ulang, kompilasi, dan ekspor independen | [RT x64](examples/beckhoff/01-twincat-rt-x64-conveyor/) dan [CX7000 ARMV7-M](examples/beckhoff/03-cx7000-conveyor/README.id.md): 6 rung, 11 deklarasi dan tugas 10 ms cocok, 0 error / 0 warning. Hanya I/O logis. |
 | Outseal | Outseal Studio 3.6 (board Nano / Mega) | [`backends/outseal`](backends/outseal) | Menulis file proyek `.plc` langsung, lalu menjalankan Test lewat UI Automation | V.3.6 Beta5, Nano V5: 7 rung, Test 0 error, file hex terbentuk; codec round-trip 18 contoh bawaan |
 | Haiwell | Haiwell Happy 2.2.13 (seri C/T/N/H) | [`backends/haiwell`](backends/haiwell) | Mengetik rung di editor LD dengan shortcut keyboard, lalu ekspor IL dan membandingkannya dengan IL yang diharapkan | V2.2.13.240603, AT16S0T/P: 7 rung, read-back IL identik, compile 0 error / 0 warning |
 | Mitsubishi | GX Works3 | belum ada | Rencana: editor ladder [Edit] → [Import File] CSV | Belum didukung. Di mesin pengembang GX Works3 1.055H crash saat [Project] > [New]; lihat [ROADMAP.md](ROADMAP.md) |
 
-Kolom "Diverifikasi di" hanya berisi yang benar-benar sudah dijalankan. CPU, versi, dan bahasa UI lain mungkin juga jalan, tetapi belum diuji. Software yang direncanakan (Beckhoff CX7000/ARM, Delta ISPSoft, Rockwell, Keyence, Inovance, LS, dan lainnya) ada di [ROADMAP.md](ROADMAP.md).
+Kolom "Diverifikasi di" hanya berisi yang benar-benar sudah dijalankan. CPU, versi, dan bahasa UI lain mungkin juga jalan, tetapi belum diuji. Software yang direncanakan (Delta ISPSoft, Rockwell, Keyence, Inovance, LS, dan lainnya) ada di [ROADMAP.md](ROADMAP.md).
 
 Tujuh probe CPU tersebut menyertakan proyek CXP siap dibuka, output compiler,
 hash sumber dan GIF dari dua tangkapan langkah native yang benar-benar dijalankan.
@@ -76,7 +76,7 @@ yang didokumentasikan; membuka CXP yang disertakan tidak membutuhkan backend itu
 
 Buka [katalog contoh bahasa Indonesia](examples/README.id.md), [panduan Omron](examples/omron/README.id.md), atau [demo enam lampu CP2E-E20DR-A](examples/omron/cp2e-e20dr-a-six-lamps/README.id.md). Panduan bahasa Inggris tetap menjadi halaman default; kedua bahasa memakai berkas PLC dan rekaman yang sama.
 
-[Contoh Beckhoff](contoh/beckhoff/01-twincat-rt-x64-conveyor/) dan [contoh Delta SS2](contoh/delta/01-dvp-ss2-conveyor/) menyertakan sumber, bukti editor, dan GIF dua tangkapan langkah. Bukti tersebut tidak menunjukkan operasi perangkat keras atau simulasi. [Contoh SV3](contoh/diadesigner/) memakai backend DIADesigner terpisah yang nonaktif secara bawaan. Gunakan `delta_dia_new_template` untuk membuat proyek kosong, lalu periksa dan tetapkan lokasi serta SHA-256 templat di konfigurasi lokal. Jangan gunakan PC, mouse, atau keyboard selama proses native berjalan.
+[Contoh Beckhoff x64](examples/beckhoff/01-twincat-rt-x64-conveyor/) dan [contoh Delta SS2](examples/delta/01-dvp-ss2-conveyor/) menyertakan sumber, bukti editor, dan GIF dua tangkapan langkah. Bukti tersebut tidak menunjukkan operasi perangkat keras atau simulasi. [Contoh SV3](examples/diadesigner/) memakai backend DIADesigner terpisah yang nonaktif secara bawaan. Gunakan `delta_dia_new_template` untuk membuat proyek kosong, lalu periksa dan tetapkan lokasi serta SHA-256 templat di konfigurasi lokal. Jangan gunakan PC, mouse, atau keyboard selama proses native berjalan.
 
 
 

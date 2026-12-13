@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 from backends.beckhoff.beckhoff_mcp.server import MARKER, Server, snapshot, verify_readback
 
 FIXTURES = Path(__file__).with_name("fixtures")
-REQUEST = json.loads((ROOT / "contoh/beckhoff/01-twincat-rt-x64-conveyor/request.json").read_text())
+REQUEST = json.loads((ROOT / "examples/beckhoff/01-twincat-rt-x64-conveyor/request.json").read_text())
 NATIVE = (FIXTURES / "conveyor-native.xml").read_text(encoding="utf-8-sig")
 
 
@@ -70,6 +70,45 @@ def test_duplicate_native_main_is_ambiguous_and_rejected():
     root.append(ET.fromstring(ET.tostring(pou)))
     with pytest.raises(ValueError):
         snapshot(ET.tostring(root, encoding="unicode"))
+
+
+@pytest.mark.parametrize("target", ["ARMV7-A", "TwinCAT RT (x64)", "", None, []])
+def test_invalid_target_never_falls_back_to_desktop(tmp_path, target):
+    server = Server(tmp_path, True)
+    with pytest.raises(ValueError, match="target"):
+        server.call("write_ladder", {**REQUEST, "target": target, "path": "demo/Demo.sln"})
+    assert not (tmp_path / "demo").exists()
+
+
+def test_target_selection_preserves_portable_ladder_not_hardware_claims(tmp_path):
+    server = Server(tmp_path)
+    desktop = server.call("validate", REQUEST)
+    arm = server.call("validate", {**REQUEST, "target": "cx7000"})
+    assert desktop["platform"] == "TwinCAT RT (x64)"
+    assert arm["platform"] == "TwinCAT OS (ARMV7-M)"
+    assert arm["expected_logic"] == desktop["expected_logic"]
+    assert not arm["hardware_verified"] and not arm["io_mapping_verified"]
+
+
+@pytest.mark.parametrize("stored,requested", [(None, "cx7000"), ("cx7000", "rt-x64"), ("bad", "rt-x64")])
+def test_conflicting_target_rejected_before_open_or_backup(tmp_path, stored, requested):
+    project = tmp_path / "demo"
+    project.mkdir()
+    source = project / "Demo.sln"
+    source.write_text("original")
+    metadata = {"owner": "beckhoff-mcp", "solution": source.name}
+    if stored is not None:
+        metadata["target"] = stored
+    (project / MARKER).write_text(json.dumps(metadata))
+    server = Server(tmp_path, True)
+    for op in ("build", "export_pou", "write_ladder"):
+        args = {"target": requested, "path": str(source)}
+        if op == "write_ladder":
+            args.update(REQUEST, overwrite=True)
+        with pytest.raises(ValueError, match="target"):
+            server.call(op, args)
+    assert source.read_text() == "original"
+    assert not (tmp_path / "demo.bak").exists()
 
 
 def test_writer_denies_before_creating_workspace_without_opt_in(tmp_path):

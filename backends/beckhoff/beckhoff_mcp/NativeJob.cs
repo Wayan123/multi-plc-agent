@@ -116,9 +116,22 @@ internal static class NativeJob
         return false;
     }
 
+    private static void SelectPlatform(ITcSysManager manager, string requested, Dictionary<string, object> result)
+    {
+        var configuration = ((ITcSysManager7)manager).ConfigurationManager;
+        result["previous_platform"] = configuration.ActiveTargetPlatform;
+        configuration.ActiveTargetPlatform = requested;
+        string actual = configuration.ActiveTargetPlatform;
+        result["platform"] = actual;
+        if (actual != requested)
+            throw new InvalidOperationException("Expected offline platform " + requested + ", got " + actual);
+    }
+
     private static void Execute(DTE2 dte, Dictionary<string, object> job, Dictionary<string, object> result)
     {
         string operation = (string)job["op"];
+        string requested = (string)job["platform"];
+        result["requested_platform"] = requested;
         if (operation != "write" && operation != "build" && operation != "export") throw new ArgumentException("Unsupported offline operation");
         string solution = (string)job["solution"];
         result["solution"] = solution;
@@ -130,7 +143,7 @@ internal static class NativeJob
             engineering = dte.Solution.AddFromTemplate((string)job["template"], Path.Combine(Path.GetDirectoryName(solution), "Engineering"), "Engineering");
             ITcSysManager created = (ITcSysManager)engineering.Object;
             created.LookupTreeItem("TIPC").CreateChild("AgentPLC", 0, "", "Standard PLC Template");
-            ((ITcSysManager7)created).ConfigurationManager.ActiveTargetPlatform = "TwinCAT RT (x64)";
+            SelectPlatform(created, requested, result);
             ITcSmTreeItem iec = created.LookupTreeItem("TIPC^AgentPLC^AgentPLC Project");
             if (!RemoveMain(iec)) throw new InvalidOperationException("Native standard template has no MAIN to replace");
             ((ITcPlcOpenImportExport)iec).PlcOpenImport((string)job["xml_path"], (int)PLCIMPORTOPTIONS.PLCIMPORTOPTIONS_REPLACE, "", true);
@@ -143,12 +156,7 @@ internal static class NativeJob
         else dte.Solution.Open(solution);
         engineering = dte.Solution.Projects.Item(1);
         ITcSysManager manager = (ITcSysManager)engineering.Object;
-        var configuration = ((ITcSysManager7)manager).ConfigurationManager;
-        result["previous_platform"] = configuration.ActiveTargetPlatform;
-        configuration.ActiveTargetPlatform = "TwinCAT RT (x64)";
-        string selectedPlatform = configuration.ActiveTargetPlatform;
-        result["platform"] = selectedPlatform;
-        if (selectedPlatform != "TwinCAT RT (x64)") throw new InvalidOperationException("Owned solution uses an unverified target platform: " + selectedPlatform);
+        SelectPlatform(manager, requested, result);
         ITcSmTreeItem project = manager.LookupTreeItem("TIPC^AgentPLC^AgentPLC Project");
         string export = (string)job["export_path"];
         ((ITcPlcOpenImportExport)project).PlcOpenExport(export, "");
@@ -183,7 +191,8 @@ internal static class NativeJob
         int? warnings = counts.Success ? (int?)Int32.Parse(counts.Groups[2].Value) : null;
         result["errors"] = errors;
         result["warnings"] = warnings;
-        bool platform = build.Contains("TwinCAT RT (x64)");
+        bool platform = Regex.IsMatch(build, @"Build started: Project: Engineering, Configuration: \S+ "
+            + Regex.Escape(requested) + @" -+");
         result["platform_matches"] = platform;
         result["ok"] = errors == 0
             && failedProjects == 0

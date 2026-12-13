@@ -39,7 +39,7 @@ Files: example 02 runner/evidence and owned scratch profile; OIP source stays st
 
 ## Task 2 — Conveyor with red/green process acceptance
 
-Files: contoh/beckhoff/02-oip-conveyor/contract.json, simulation project and test specifications, native request, replay runner.
+Files: examples/beckhoff/02-oip-conveyor/contract.json, simulation project and test specifications, native request, replay runner.
 
 - [x] Observe the initial missing-controller acceptance fail, then pass after agent authoring.
 - [x] Author the conveyor, metered source, mounted controls, photoeye, tracked box and destination through MCP; no hand-written scene.json.

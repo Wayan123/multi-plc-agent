@@ -1,8 +1,10 @@
 # Cross-vendor teaching example validation — 2026-11-03
 
+The catalog now lives in `examples/`. The five Siemens receipts use the current repository-relative path under `$REPO` in sanitized import messages. Only those path labels and their file hashes changed; the recorded imports and compiler results are historical, not new runs.
+
 ## Acceptance and scope
 
-Observed native engineering acceptance is recorded for 23 new examples in [the canonical catalog](../../contoh/README.md). Every checked catalog cell has original source, an actual vendor compilation result and saved native readback. This is not a claim of simulation, sensor communication, commissioning or physical hardware. No new backend, installation, VM or second Windows account was required. Existing dialects were reused; CODESYS/TwinCAT still share multiplc.iec_ld.
+Observed native engineering acceptance is recorded for 23 new examples in [the canonical catalog](../../examples/README.md#available-catalog). Every checked catalog cell has original source, an actual vendor compilation result and saved native readback. This is not a claim of simulation, sensor communication, commissioning or physical hardware. No new backend, installation, VM or second Windows account was required. Existing dialects were reused; CODESYS/TwinCAT still share multiplc.iec_ld.
 
 The operator explicitly selected capability-adapted scope. New-target XY-MD02, analog combinations lacking a verified channel/instruction fixture and task-unbound Sysmac are unchecked, not generated as fake examples. Existing Omron cases and consumer pins were not changed.
 
@@ -43,5 +45,5 @@ No PLC connection/download/upload, force operation, runtime activation, package 
 ## Local regression and consumer checks
 
 - `python3 -m pytest tests backends -q`: 265 passed, 3 skipped, 24 subtests passed.
-- `contoh/omron/check_sync.py` with the existing HMI-AI and Content Studio indices and HMI bindings: seven canonical Omron examples, two consumer indices and read-only HMI bindings passed. No sibling consumer files or existing canonical hashes were changed.
+- `examples/omron/check_sync.py` with the existing HMI-AI and Content Studio indices and HMI bindings: seven canonical Omron examples, two consumer indices and read-only HMI bindings passed. No sibling consumer files or existing canonical hashes were changed.
 - Dependencies, runtime interfaces and backend implementation code were not changed by this example batch. Native runs above are the smoke evidence; model tests do not replace them.

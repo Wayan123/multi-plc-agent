@@ -1,6 +1,14 @@
 # Beckhoff native engineering validation
 
-Date: 2026-11-03. Scope: original multi-plc-agent Beckhoff MCP adapter, **TwinCAT RT (x64)** offline engineering. See [backend setup](../../backends/beckhoff/) and [the reproducible native example](../../contoh/beckhoff/01-twincat-rt-x64-conveyor/).
+Date: 2026-11-03. Scope: original multi-plc-agent Beckhoff MCP adapter, **TwinCAT RT (x64)** offline engineering. See [backend setup](../../backends/beckhoff/) and [the reproducible native example](../../examples/beckhoff/01-twincat-rt-x64-conveyor/).
+
+## CX7000 offline compiler acceptance, 2026-12-13
+
+The [CX7000 conveyor](../../examples/beckhoff/03-cx7000-conveyor/) uses `TwinCAT OS (ARMV7-M)` per the [Beckhoff platform matrix](https://github.com/Beckhoff/TwinCAT-Platform-Matrix). Through the router, write/save/reopen, export and rebuild used three fresh XAE hosts. The exported six rungs, eleven declarations and cyclic `PlcTask` call to `MAIN` at 10 ms matched in all three. Both builds reported 0 errors, 0 warnings and 0 failed projects. A default RT x64 control write and rebuild passed separately.
+
+Copy only the six files pinned in `source-files.json` into a fresh workspace subdirectory. On first export the cache-free solution opened as `TwinCAT OS (x64)`. The worker selected and read back ARMV7-M via [ActiveTargetPlatform](https://infosys.beckhoff.com/content/1033/tc3_automationinterface/650882187.html). Do not rely on `.suo` or the platform names in the solution file.
+
+The installed OnboardIo catalog contained CX7028 revisions 0118 and 0121. Neither identifies an attached controller or its [four configurable slots](https://infosys.beckhoff.com/content/1033/cx7000/981352551510374264587.html). No terminal links, activation, PLC connection, simulation or physical execution were attempted. The results below describe the original x64 run only.
 
 ## Observed results
 
@@ -18,7 +26,7 @@ Date: 2026-11-03. Scope: original multi-plc-agent Beckhoff MCP adapter, **TwinCA
 | Native visual evidence | Two actual owned-window step captures; every exported GIF frame reviewed |
 | Simulation / Factory I/O / physical PLC / CX7000 | Not tested; not prerequisites for this accurately scoped engineering claim |
 
-The public [native-evidence.json](../../contoh/beckhoff/01-twincat-rt-x64-conveyor/native-evidence.json) is derived from actual router responses. Raw captures, SDK probes and machine-specific receipts stay local. No API key, proprietary assembly, vendor library binary, installer or manual is included.
+The public [native-evidence.json](../../examples/beckhoff/01-twincat-rt-x64-conveyor/native-evidence.json) is derived from actual router responses. Raw captures, SDK probes and machine-specific receipts stay local. No API key, proprietary assembly, vendor library binary, installer or manual is included.
 
 ## Important native findings
 
