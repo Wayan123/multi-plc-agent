@@ -1,0 +1,265 @@
+{
+  "date": "2026-12-13",
+  "backend": "diadesigner",
+  "prefix": "delta_dia_",
+  "tool": "delta_dia_write_ladder",
+  "template_tool": "delta_dia_new_template",
+  "template_source_sha256": "f21651739f03a7694f791d9a3b0bf0b1baab2592e28a50c15dd153e95f751abd",
+  "saved_source_sha256": "166f0739e5b7bbf860e8e61fe9d5d484b4b8265194be3b608f57a15062102580",
+  "vendor_export_sha256": "c8b33fb268ca4ae4194758712a2f60e26a3b9ccefe59ab964aeb1152ec33d885",
+  "il_lines": 24,
+  "model": "DVP28SV3",
+  "designer": "1.15.0.334",
+  "build": {
+    "errors": 0,
+    "warnings": 2,
+    "messages": [
+      "Compile start : PLC_DVP28SV3",
+      "Duplicated output coil existed: M400",
+      "Duplicated output coil existed: M400",
+      "Compile complete : 0 Error, 2 Warning"
+    ]
+  },
+  "rebuild": {
+    "errors": 0,
+    "warnings": 2,
+    "messages": [
+      "Compile start : PLC_DVP28SV3",
+      "Duplicated output coil existed: M400",
+      "Duplicated output coil existed: M400",
+      "Compile complete : 0 Error, 2 Warning"
+    ]
+  },
+  "task": [
+    [
+      "Freewheeling (0)",
+      "Checked"
+    ],
+    [
+      "MAIN_Digital",
+      "Checked"
+    ]
+  ],
+  "local_declarations": [],
+  "readback_match": true,
+  "simulation_verified": false,
+  "hardware_verified": false,
+  "purpose": "Offline instruction boundary probe only; deliberately exercises duplicate writes to M400. Not an example for runtime use.",
+  "request": {
+    "model": "DVP28SV3",
+    "rungs": [
+      {
+        "comment": "Boundary probe",
+        "elements": [
+          {
+            "branch": [
+              [
+                {
+                  "kind": "NC",
+                  "args": [
+                    "X17"
+                  ]
+                }
+              ],
+              [
+                {
+                  "kind": "NC",
+                  "args": [
+                    "X10"
+                  ]
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "args": [
+                    "M8191"
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "kind": "NO",
+            "args": [
+              "T511"
+            ]
+          },
+          {
+            "kind": "SET",
+            "args": [
+              "Y13"
+            ]
+          }
+        ]
+      },
+      {
+        "comment": "Boundary probe",
+        "elements": [
+          {
+            "kind": "NO",
+            "args": [
+              "C511"
+            ]
+          },
+          {
+            "branch": [
+              [
+                {
+                  "kind": "NC",
+                  "args": [
+                    "M100"
+                  ]
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "args": [
+                    "X11"
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "kind": "OUT",
+            "args": [
+              "Y10"
+            ]
+          }
+        ]
+      },
+      {
+        "comment": "Boundary probe",
+        "elements": [
+          {
+            "kind": "NO",
+            "args": [
+              "X1"
+            ]
+          },
+          {
+            "kind": "RST",
+            "args": [
+              "Y13"
+            ]
+          }
+        ]
+      },
+      {
+        "comment": "Boundary probe",
+        "elements": [
+          {
+            "kind": "NO",
+            "args": [
+              "X2"
+            ]
+          },
+          {
+            "kind": "TMRH",
+            "args": [
+              "T511",
+              "K1000"
+            ]
+          }
+        ]
+      },
+      {
+        "comment": "Boundary probe",
+        "elements": [
+          {
+            "kind": "NO",
+            "args": [
+              "M25"
+            ]
+          },
+          {
+            "kind": "SET",
+            "args": [
+              "M400"
+            ]
+          }
+        ]
+      },
+      {
+        "comment": "Boundary probe",
+        "elements": [
+          {
+            "kind": "NC",
+            "args": [
+              "X5"
+            ]
+          },
+          {
+            "kind": "RST",
+            "args": [
+              "M400"
+            ]
+          }
+        ]
+      },
+      {
+        "comment": "Boundary probe",
+        "elements": [
+          {
+            "kind": "NO",
+            "args": [
+              "M20"
+            ]
+          },
+          {
+            "kind": "CNT",
+            "args": [
+              "C511",
+              "K12"
+            ]
+          }
+        ]
+      },
+      {
+        "comment": "Boundary probe",
+        "elements": [
+          {
+            "kind": "NO",
+            "args": [
+              "M30"
+            ]
+          },
+          {
+            "kind": "RST",
+            "args": [
+              "C511"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "il": [
+    "TKS K0",
+    "LDI X0.15",
+    "ORI X0.8",
+    "OR M8191",
+    "AND T511",
+    "SET Y0.11",
+    "LD C511",
+    "LDI M100",
+    "OR X0.9",
+    "ANB",
+    "OUT Y0.8",
+    "LD X0.1",
+    "RST Y0.11",
+    "LD X0.2",
+    "TMRH T511 K1000",
+    "LD M25",
+    "SET M400",
+    "LDI X0.5",
+    "RST M400",
+    "LD M20",
+    "CNT C511 K12",
+    "LD M30",
+    "RST C511",
+    "END"
+  ]
+}

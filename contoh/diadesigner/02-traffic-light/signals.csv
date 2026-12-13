@@ -1,0 +1,14 @@
+editor,export,meaning
+X0,X0.0,Cycle enable
+T10,T10,First clearance complete
+T11,T11,A green complete
+T12,T12,A amber complete
+T13,T13,Second clearance complete
+T14,T14,B green complete
+T15,T15,B amber complete
+Y0,Y0.0,A green
+Y1,Y0.1,A amber
+Y2,Y0.2,A red
+Y3,Y0.3,B green
+Y4,Y0.4,B amber
+Y5,Y0.5,B red

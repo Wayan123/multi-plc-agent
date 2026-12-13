@@ -1,6 +1,6 @@
 # Delta DVP-SS2: agent-authored conveyor
 
-This example uses the existing **WPLSoft MCP backend**, through multi-plc-agent. The user explicitly selected DVP-SS2/WPLSoft instead of the still-unverified DVP28SV3/DIADesigner path. It does not add another PLC family to the support count.
+This example uses the existing **WPLSoft MCP backend**, through multi-plc-agent. The user explicitly selected DVP-SS2/WPLSoft instead of the [separate DVP28SV3/DIADesigner path](../../diadesigner/01-dvp28sv3-conveyor/). It does not add another PLC family to the support count.
 
 ## Files and native proof
 

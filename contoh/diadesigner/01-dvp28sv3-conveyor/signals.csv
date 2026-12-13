@@ -1,0 +1,12 @@
+editor,export,meaning
+X0,X0.0,Start request
+X1,X0.1,Stop permissive true when healthy
+X2,X0.2,Simulated E-stop status true when healthy; not safety rated
+X3,X0.3,Part sensor pulse
+X4,X0.4,Reset batch count
+M0,M0,Run seal-in
+T0,T0,Start delay done after 30 x 100 ms
+C0,C0,Batch counter done at ten
+Y0,Y0.0,Motor command
+Y1,Y0.1,Warning horn
+Y2,Y0.2,Batch complete lamp

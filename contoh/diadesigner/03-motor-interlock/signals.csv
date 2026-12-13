@@ -1,0 +1,9 @@
+editor,export,meaning
+X0,X0.0,Healthy permissive; drop to stop
+X1,X0.1,Forward pushbutton
+X2,X0.2,Reverse pushbutton
+M100,M100,Armed for next scan
+M101,M101,Accepted forward request
+M102,M102,Accepted reverse request
+Y10,Y0.8,Forward command
+Y11,Y0.9,Reverse command

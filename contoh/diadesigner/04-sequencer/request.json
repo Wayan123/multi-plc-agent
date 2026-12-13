@@ -1,0 +1,15 @@
+{
+  "model": "DVP28SV3",
+  "rungs": [
+    {"comment": "Combine three start stations", "elements": [{"branch": [[{"kind": "NO", "args": ["X10"]}], [{"kind": "NO", "args": ["X11"]}], [{"kind": "NO", "args": ["X12"]}]]}, {"kind": "OUT", "args": ["M200"]}]},
+    {"comment": "Accept a request after all stations have been released", "elements": [{"kind": "NO", "args": ["M200"]}, {"kind": "NO", "args": ["M201"]}, {"kind": "OUT", "args": ["M203"]}]},
+    {"comment": "Hold cycle until completion or loss of enable", "elements": [{"branch": [[{"kind": "NO", "args": ["M203"]}], [{"kind": "NO", "args": ["M202"]}]]}, {"kind": "NO", "args": ["X17"]}, {"kind": "NC", "args": ["T22"]}, {"kind": "OUT", "args": ["M202"]}]},
+    {"comment": "Step one for 750 ms", "elements": [{"kind": "NO", "args": ["M202"]}, {"kind": "TMRH", "args": ["T20", "K750"]}]},
+    {"comment": "Step two for 500 ms", "elements": [{"kind": "NO", "args": ["T20"]}, {"kind": "TMRH", "args": ["T21", "K500"]}]},
+    {"comment": "Step three for 250 ms", "elements": [{"kind": "NO", "args": ["T21"]}, {"kind": "TMRH", "args": ["T22", "K250"]}]},
+    {"comment": "Step one indicator", "elements": [{"kind": "NO", "args": ["M202"]}, {"kind": "NC", "args": ["T20"]}, {"kind": "OUT", "args": ["Y11"]}]},
+    {"comment": "Step two indicator", "elements": [{"kind": "NO", "args": ["T20"]}, {"kind": "NC", "args": ["T21"]}, {"kind": "OUT", "args": ["Y12"]}]},
+    {"comment": "Step three indicator", "elements": [{"kind": "NO", "args": ["T21"]}, {"kind": "NC", "args": ["T22"]}, {"kind": "OUT", "args": ["Y13"]}]},
+    {"comment": "Require idle and all buttons released to re-arm", "elements": [{"kind": "NO", "args": ["X17"]}, {"kind": "NC", "args": ["M200"]}, {"kind": "NC", "args": ["M202"]}, {"kind": "OUT", "args": ["M201"]}]}
+  ]
+}

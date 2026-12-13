@@ -3,9 +3,9 @@
 **English** · [Bahasa Indonesia](README.id.md)
 
 
-One MCP server that lets an AI agent write ladder logic in many PLC engineering tools: Mitsubishi GX Works2, Siemens TIA Portal, Omron CX-Programmer and Sysmac Studio, CODESYS, Schneider Machine Expert - Basic, Delta WPLSoft, Beckhoff TwinCAT, Outseal Studio and Haiwell Happy.
+One MCP server that lets an AI agent write ladder logic in many PLC engineering tools: Mitsubishi GX Works2, Siemens TIA Portal, Omron CX-Programmer and Sysmac Studio, CODESYS, Schneider Machine Expert - Basic, Delta WPLSoft and DIADesigner, Beckhoff TwinCAT, Outseal Studio and Haiwell Happy.
 
-multi-plc-agent starts one MCP server per tool, gives every tool a vendor prefix (`mitsubishi_`, `siemens_`, `omron_`, `sysmac_`, `codesys_`, `schneider_`, `delta_`, `beckhoff_`, `outseal_`, `haiwell_`) and exposes them as one server. Each backend keeps its own approval flow and safety checks. The router adds one shared rule on top: tools that act on a live PLC or delete project content are not exposed. The GX Works2, TIA Portal and CX-Programmer backends are existing third-party projects; the other backends live in [`backends/`](backends).
+multi-plc-agent starts one MCP server per tool, gives every tool a vendor prefix (`mitsubishi_`, `siemens_`, `omron_`, `sysmac_`, `codesys_`, `schneider_`, `delta_`, `delta_dia_`, `beckhoff_`, `outseal_`, `haiwell_`) and exposes them as one server. Each backend keeps its own approval flow and safety checks. The router adds one shared rule on top: tools that act on a live PLC or delete project content are not exposed. The GX Works2, TIA Portal and CX-Programmer backends are existing third-party projects; the other backends live in [`backends/`](backends).
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -25,6 +25,7 @@ A box is checked only after the tool was run on real software: program written, 
 - [x] CODESYS V3.5
 - [x] Schneider EcoStruxure Machine Expert - Basic (M221)
 - [x] Delta WPLSoft (DVP)
+- [x] Delta DIADesigner (DVP28SV3, attended offline LD on Windows)
 - [x] Outseal Studio (Nano / Mega)
 - [x] Haiwell Happy (C/T/N/H)
 - [x] Beckhoff TwinCAT 3 (x64 offline LD engineering; separate OIP/OpenPLC/ADS usermode conveyor pilot verified; CX7000 and physical hardware not verified)
@@ -36,7 +37,6 @@ A box is checked only after the tool was run on real software: program written, 
 - [ ] Omron: broader vendor-runtime scenarios, communications, indirect/FB/interrupt coverage and untested electrical/product variants. CX-Simulator attempts on CP1L M and CJ2M CPU31 currently fail before transfer with a CX-Server communication error.
 - [ ] Beckhoff CX7000 / ARM and physical I/O configuration — separate from the verified TwinCAT RT x64 engineering target
 - [ ] Delta ISPSoft — separate target, installation and verification pending
-- [ ] Delta DIADesigner — DVP28SV3 (catalog, agent-created project/POU/task and native export verified; LD write/readback seam still unverified)
 - [ ] Schneider EcoStruxure Machine Expert (M241/M251/M262)
 - [ ] Rockwell Connected Components Workbench (Micro800)
 - [ ] Rockwell Studio 5000 (ControlLogix/CompactLogix)
@@ -60,12 +60,13 @@ A box is checked only after the tool was run on real software: program written, 
 | CODESYS | CODESYS V3.5 SP21 | [`backends/codesys`](backends/codesys) | Official ScriptEngine, headless (`--noUI --runscript`): new project, PLCopen XML LD import, build, export back | 3.5.21.0, Control Win V3 x64: 6 rungs, "Compile complete -- 0 errors, 0 warnings", exported logic matches |
 | Schneider | EcoStruxure Machine Expert - Basic 1.3 (M221) | [`backends/schneider`](backends/schneider) | Writes the rungs as IL into the `.smbp` XML project, then compiles in the tool through UI Automation (optional IL → LD conversion by the tool) | 1.3.0.215, TM221M16R: 6 rungs, status "No error", read-back matches |
 | Delta | WPLSoft 2.52 (DVP-ES2/SS2) | [`backends/delta`](backends/delta) | Writes the program words into the `.dvp` file, then runs WPLSoft's Instruction ⇄ Ladder compile and saves | 2.52.0.0, DVP-SS2: [7-rung conveyor](contoh/delta/01-dvp-ss2-conveyor/), native save, matching saved IL/aliases, fresh reopen/recompile, 0 grammar errors; warning count unavailable; no simulator/hardware claim |
+| Delta | DIADesigner 1.15 (DVP28SV3) | [`backends/diadesigner`](backends/diadesigner/) | `delta_dia_`: pinned local empty LD template, attended editor entry and independent compiler text export | English 1.15.0.334: [7-rung conveyor](contoh/diadesigner/01-dvp28sv3-conveyor/), fresh rebuild 0 errors / 0 warnings, active task and 23 IL lines matched. No hardware or simulation claim. |
 | Beckhoff | TwinCAT XAE 4026.27 / PLC integration 7.1.3 | [`backends/beckhoff`](backends/beckhoff) | Public Automation Interface: fresh native solution, PLCopen LD import, save/reopen, native compile and independent export | TwinCAT RT (x64): [6-rung conveyor](contoh/beckhoff/01-twincat-rt-x64-conveyor/), 11 declarations and 10 ms task match; router write/export/rebuild in three fresh hosts, 0 errors / 0 warnings; no simulation, hardware or CX7000 claim |
 | Outseal | Outseal Studio 3.6 (Nano / Mega boards) | [`backends/outseal`](backends/outseal) | Writes the `.plc` project file directly, then runs Studio's Test through UI Automation | V.3.6 Beta5, Nano V5: 7 rungs written, Test 0 errors, hex generated; codec round-trips all 18 bundled examples |
 | Haiwell | Haiwell Happy 2.2.13 (C/T/N/H series) | [`backends/haiwell`](backends/haiwell) | Types rungs into the LD editor with its keyboard shortcuts, then exports IL and compares it with the expected IL | V2.2.13.240603, AT16S0T/P: 7 rungs written, IL read-back identical, compile 0 errors / 0 warnings |
 | Mitsubishi | GX Works3 | none yet | Planned: ladder editor [Edit] → [Import File] CSV | Not supported. On the development machine GX Works3 1.055H crashes on [Project] > [New]; see [ROADMAP.md](ROADMAP.md) |
 
-"Verified on" lists only what was actually run. Other CPUs, versions and UI languages may work, but they have not been tested. Planned targets (Beckhoff CX7000/ARM, Delta ISPSoft/DIADesigner, Rockwell, Keyence, Inovance, LS and more) are listed in [ROADMAP.md](ROADMAP.md).
+"Verified on" lists only what was actually run. Other CPUs, versions and UI languages may work, but they have not been tested. Planned targets (Beckhoff CX7000/ARM, Delta ISPSoft, Rockwell, Keyence, Inovance, LS and more) are listed in [ROADMAP.md](ROADMAP.md).
 
 ## Ready-to-use examples
 
@@ -179,7 +180,7 @@ TIA Portal V20 examples use genuine LAD networks with SCL timer/cycle helpers. A
 
 ### Delta examples
 
-These examples use **WPLSoft DVP-SS2**, not the unverified SV3/DIADesigner target. The conveyor includes a native project, saved IL, device aliases and an actual native step GIF.
+These examples use **WPLSoft DVP-SS2**. The separate [DVP28SV3 examples](contoh/diadesigner/) use the opt-in [DIADesigner backend](backends/diadesigner/). `delta_dia_new_template` creates the empty project in the installed editor. Pin it locally before writing ladder. Reserve the unlocked Windows desktop, keyboard and mouse for the entire job. The backend never opens a live PLC connection.
 
 | Example | PLC / offline configuration | Topic |
 | --- | --- | --- |

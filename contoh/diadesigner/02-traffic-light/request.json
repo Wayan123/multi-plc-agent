@@ -1,0 +1,17 @@
+{
+  "model": "DVP28SV3",
+  "rungs": [
+    {"comment": "Initial clearance: both red for 2 s", "elements": [{"kind": "NO", "args": ["X0"]}, {"kind": "NC", "args": ["T15"]}, {"kind": "TMR", "args": ["T10", "K20"]}]},
+    {"comment": "A green for 5 s", "elements": [{"kind": "NO", "args": ["T10"]}, {"kind": "TMR", "args": ["T11", "K50"]}]},
+    {"comment": "A amber for 2 s", "elements": [{"kind": "NO", "args": ["T11"]}, {"kind": "TMR", "args": ["T12", "K20"]}]},
+    {"comment": "Cross traffic clearance: both red for 2 s", "elements": [{"kind": "NO", "args": ["T12"]}, {"kind": "TMR", "args": ["T13", "K20"]}]},
+    {"comment": "B green for 5 s", "elements": [{"kind": "NO", "args": ["T13"]}, {"kind": "TMR", "args": ["T14", "K50"]}]},
+    {"comment": "B amber for 2 s; reset the timer chain on the next scan", "elements": [{"kind": "NO", "args": ["T14"]}, {"kind": "TMR", "args": ["T15", "K20"]}]},
+    {"comment": "A green", "elements": [{"kind": "NO", "args": ["T10"]}, {"kind": "NC", "args": ["T11"]}, {"kind": "OUT", "args": ["Y0"]}]},
+    {"comment": "A amber", "elements": [{"kind": "NO", "args": ["T11"]}, {"kind": "NC", "args": ["T12"]}, {"kind": "OUT", "args": ["Y1"]}]},
+    {"comment": "A red also when disabled", "elements": [{"kind": "NC", "args": ["Y0"]}, {"kind": "NC", "args": ["Y1"]}, {"kind": "OUT", "args": ["Y2"]}]},
+    {"comment": "B green", "elements": [{"kind": "NO", "args": ["T13"]}, {"kind": "NC", "args": ["T14"]}, {"kind": "OUT", "args": ["Y3"]}]},
+    {"comment": "B amber", "elements": [{"kind": "NO", "args": ["T14"]}, {"kind": "NC", "args": ["T15"]}, {"kind": "OUT", "args": ["Y4"]}]},
+    {"comment": "B red also when disabled", "elements": [{"kind": "NC", "args": ["Y3"]}, {"kind": "NC", "args": ["Y4"]}, {"kind": "OUT", "args": ["Y5"]}]}
+  ]
+}

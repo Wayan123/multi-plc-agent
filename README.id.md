@@ -2,9 +2,9 @@
 
 [English](README.md) · **Bahasa Indonesia**
 
-Satu server MCP yang membuat agen AI bisa menulis program ladder di banyak software engineering PLC: Mitsubishi GX Works2, Siemens TIA Portal, Omron CX-Programmer dan Sysmac Studio, CODESYS, Schneider Machine Expert - Basic, Delta WPLSoft, Beckhoff TwinCAT, Outseal Studio, dan Haiwell Happy.
+Satu server MCP yang membuat agen AI bisa menulis program ladder di banyak software engineering PLC: Mitsubishi GX Works2, Siemens TIA Portal, Omron CX-Programmer dan Sysmac Studio, CODESYS, Schneider Machine Expert - Basic, Delta WPLSoft dan DIADesigner, Beckhoff TwinCAT, Outseal Studio, dan Haiwell Happy.
 
-multi-plc-agent menjalankan satu server MCP per software, memberi setiap tool awalan vendor (`mitsubishi_`, `siemens_`, `omron_`, `sysmac_`, `codesys_`, `schneider_`, `delta_`, `beckhoff_`, `outseal_`, `haiwell_`), lalu menyajikannya sebagai satu server. Setiap backend tetap memakai alur persetujuan dan pemeriksaan keamanannya sendiri. Router menambahkan satu aturan bersama: tool yang bekerja pada PLC yang sedang berjalan atau menghapus isi proyek tidak disajikan. Backend GX Works2, TIA Portal, dan CX-Programmer adalah proyek pihak ketiga; backend lainnya ada di [`backends/`](backends).
+multi-plc-agent menjalankan satu server MCP per software, memberi setiap tool awalan vendor (`mitsubishi_`, `siemens_`, `omron_`, `sysmac_`, `codesys_`, `schneider_`, `delta_`, `delta_dia_`, `beckhoff_`, `outseal_`, `haiwell_`), lalu menyajikannya sebagai satu server. Setiap backend tetap memakai alur persetujuan dan pemeriksaan keamanannya sendiri. Router menambahkan satu aturan bersama: tool yang bekerja pada PLC yang sedang berjalan atau menghapus isi proyek tidak disajikan. Backend GX Works2, TIA Portal, dan CX-Programmer adalah proyek pihak ketiga; backend lainnya ada di [`backends/`](backends).
 
 Lihat [panduan kontribusi](CONTRIBUTING.id.md).
 
@@ -24,6 +24,7 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 - [x] CODESYS V3.5
 - [x] Schneider EcoStruxure Machine Expert - Basic (M221)
 - [x] Delta WPLSoft (DVP)
+- [x] Delta DIADesigner (DVP28SV3, LD offline dengan operator di Windows)
 - [x] Outseal Studio (Nano / Mega)
 - [x] Haiwell Happy (C/T/N/H)
 - [x] Beckhoff TwinCAT 3 (pembuatan ladder offline untuk TwinCAT RT x64; CX7000, simulasi vendor, dan perangkat keras belum diverifikasi)
@@ -35,7 +36,6 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 - [ ] Omron: cakupan runtime, komunikasi, pengalamatan tidak langsung, FB, interrupt, dan varian kelistrikan masih perlu diperluas. Percobaan CX-Simulator pada CP1L M dan CJ2M CPU31 terhalang galat komunikasi CX-Server sebelum program ditransfer.
 - [ ] Beckhoff CX7000 / ARM dan konfigurasi I/O fisik, terpisah dari target engineering TwinCAT RT x64 yang sudah diverifikasi
 - [ ] Delta ISPSoft: target terpisah, instalasi dan verifikasi belum dikonfirmasi
-- [ ] Delta DIADesigner: katalog, pembuatan proyek/CPU/POU/tugas melalui agen, dan ekspor vendor untuk DVP28SV3 sudah diperiksa; penulisan serta baca balik ladder belum diverifikasi
 - [ ] Schneider EcoStruxure Machine Expert (M241/M251/M262)
 - [ ] Rockwell Connected Components Workbench (Micro800)
 - [ ] Rockwell Studio 5000 (ControlLogix/CompactLogix)
@@ -59,12 +59,13 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 | CODESYS | CODESYS V3.5 SP21 | [`backends/codesys`](backends/codesys) | ScriptEngine resmi tanpa jendela (`--noUI --runscript`): proyek baru, import LD PLCopen XML, build, ekspor balik | 3.5.21.0, Control Win V3 x64: 6 rung, "Compile complete -- 0 errors, 0 warnings", logika hasil ekspor cocok |
 | Schneider | EcoStruxure Machine Expert - Basic 1.3 (M221) | [`backends/schneider`](backends/schneider) | Menulis rung sebagai IL ke proyek XML `.smbp`, lalu compile di software lewat UI Automation (konversi IL → LD oleh software, opsional) | 1.3.0.215, TM221M16R: 6 rung, status "No error", read-back cocok |
 | Delta | WPLSoft 2.52 (DVP-ES2/SS2) | [`backends/delta`](backends/delta) | Menulis program `.dvp`, lalu compile dan simpan melalui WPLSoft | 2.52.0.0, DVP-SS2: [konveyor 7 rung](contoh/delta/01-dvp-ss2-conveyor/), simpan dan buka ulang dalam editor, hasil IL dan alias cocok, 0 kesalahan tata bahasa. Jumlah warning tidak tersedia; simulasi dan perangkat keras tidak diklaim. |
+| Delta | DIADesigner 1.15 (DVP28SV3) | [`backends/diadesigner`](backends/diadesigner/) | `delta_dia_`: menulis LD pada salinan proyek kosong lokal, lalu membaca ekspor teks compiler | Versi Inggris 1.15.0.334: [konveyor 7 rung](contoh/diadesigner/01-dvp28sv3-conveyor/), build ulang 0 error / 0 warning, task aktif dan 23 baris IL cocok. Belum diuji pada simulator atau PLC. |
 | Beckhoff | TwinCAT XAE 4026.27 / PLC integration 7.1.3 | [`backends/beckhoff`](backends/beckhoff) | Automation Interface publik: membuat solusi, mengimpor ladder PLCopen, menyimpan dan membuka ulang, kompilasi, lalu ekspor independen | TwinCAT RT x64: [konveyor 6 rung](contoh/beckhoff/01-twincat-rt-x64-conveyor/), 11 deklarasi dan tugas 10 ms cocok, 0 error / 0 warning dalam uji router dan editor. Tidak mencakup simulasi, perangkat keras, atau CX7000. |
 | Outseal | Outseal Studio 3.6 (board Nano / Mega) | [`backends/outseal`](backends/outseal) | Menulis file proyek `.plc` langsung, lalu menjalankan Test lewat UI Automation | V.3.6 Beta5, Nano V5: 7 rung, Test 0 error, file hex terbentuk; codec round-trip 18 contoh bawaan |
 | Haiwell | Haiwell Happy 2.2.13 (seri C/T/N/H) | [`backends/haiwell`](backends/haiwell) | Mengetik rung di editor LD dengan shortcut keyboard, lalu ekspor IL dan membandingkannya dengan IL yang diharapkan | V2.2.13.240603, AT16S0T/P: 7 rung, read-back IL identik, compile 0 error / 0 warning |
 | Mitsubishi | GX Works3 | belum ada | Rencana: editor ladder [Edit] → [Import File] CSV | Belum didukung. Di mesin pengembang GX Works3 1.055H crash saat [Project] > [New]; lihat [ROADMAP.md](ROADMAP.md) |
 
-Kolom "Diverifikasi di" hanya berisi yang benar-benar sudah dijalankan. CPU, versi, dan bahasa UI lain mungkin juga jalan, tetapi belum diuji. Software yang direncanakan (Beckhoff CX7000/ARM, Delta ISPSoft/DIADesigner, Rockwell, Keyence, Inovance, LS, dan lainnya) ada di [ROADMAP.md](ROADMAP.md).
+Kolom "Diverifikasi di" hanya berisi yang benar-benar sudah dijalankan. CPU, versi, dan bahasa UI lain mungkin juga jalan, tetapi belum diuji. Software yang direncanakan (Beckhoff CX7000/ARM, Delta ISPSoft, Rockwell, Keyence, Inovance, LS, dan lainnya) ada di [ROADMAP.md](ROADMAP.md).
 
 Tujuh probe CPU tersebut menyertakan proyek CXP siap dibuka, output compiler,
 hash sumber dan GIF dari dua tangkapan langkah native yang benar-benar dijalankan.
@@ -75,7 +76,7 @@ yang didokumentasikan; membuka CXP yang disertakan tidak membutuhkan backend itu
 
 Buka [katalog contoh bahasa Indonesia](examples/README.id.md), [panduan Omron](examples/omron/README.id.md), atau [demo enam lampu CP2E-E20DR-A](examples/omron/cp2e-e20dr-a-six-lamps/README.id.md). Panduan bahasa Inggris tetap menjadi halaman default; kedua bahasa memakai berkas PLC dan rekaman yang sama.
 
-[Contoh Beckhoff](contoh/beckhoff/01-twincat-rt-x64-conveyor/) dan [contoh Delta SS2](contoh/delta/01-dvp-ss2-conveyor/) menyertakan sumber, bukti editor, dan GIF dua tangkapan langkah. Bukti tersebut tidak menunjukkan operasi perangkat keras atau simulasi; Delta SV3/DIADesigner belum diverifikasi.
+[Contoh Beckhoff](contoh/beckhoff/01-twincat-rt-x64-conveyor/) dan [contoh Delta SS2](contoh/delta/01-dvp-ss2-conveyor/) menyertakan sumber, bukti editor, dan GIF dua tangkapan langkah. Bukti tersebut tidak menunjukkan operasi perangkat keras atau simulasi. [Contoh SV3](contoh/diadesigner/) memakai backend DIADesigner terpisah yang nonaktif secara bawaan. Gunakan `delta_dia_new_template` untuk membuat proyek kosong, lalu periksa dan tetapkan lokasi serta SHA-256 templat di konfigurasi lokal. Jangan gunakan PC, mouse, atau keyboard selama proses native berjalan.
 
 
 
