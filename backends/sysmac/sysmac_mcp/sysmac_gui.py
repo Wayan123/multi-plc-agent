@@ -5,11 +5,11 @@ Run with a Windows Python that has pywinauto + pywin32:
 
 Ops: {"op": "import", "xml": path, "program": name, "project_name"?, "device"?}  replace/add one program
      {"op": "build"}                                                             check + build, counts
-     {"op": "read", "program": name}                                             save, stored listing
+     {"op": "read", "program": name}                                             saved ladder and task
 
 Notes proven on 1.47:
 - SysmacStudio.exe restarts itself elevated through UAC unless started with "-elevate"
-  (App.NeedsUserAccessControl returns false then). An elevated instance is unreachable for
+  on this installation. An elevated instance is unreachable for
   UIA/input from a normal process (UIPI), so this driver starts and only talks to a
   non-elevated instance it can see.
 - Everything goes through UIA patterns, win32 tree messages or WM_SETTEXT/WM_COMMAND on the
@@ -20,7 +20,8 @@ Notes proven on 1.47:
 from __future__ import annotations
 
 import json
-import re
+import shutil
+from uuid import uuid4
 import subprocess
 import sys
 import time
@@ -28,6 +29,7 @@ import warnings
 from pathlib import Path
 
 warnings.simplefilter("ignore")
+import win32api  # noqa: E402
 import win32con  # noqa: E402
 import win32gui  # noqa: E402
 import win32process  # noqa: E402
@@ -36,7 +38,7 @@ from pywinauto.controls.common_controls import TreeViewWrapper  # noqa: E402
 from pywinauto.uia_defines import IUIA  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ladder import program_entity_pattern  # noqa: E402  (driver runs as a script, not as a package)
+from saved import controller, read_program  # noqa: E402  (driver runs as a script, not as a package)
 
 DEFAULT_EXE = r"C:\Program Files\OMRON\Sysmac Studio\SysmacStudio.exe"
 SOLUTIONS = Path(r"C:\OMRON\Data\Solution")
@@ -49,7 +51,6 @@ class Abort(Exception):
 
 
 def _elevated(pid: int) -> bool:
-    import win32api
     import win32security
     try:
         h = win32api.OpenProcess(0x1000, False, pid)
@@ -65,33 +66,63 @@ def _sysmac_pids() -> list[int]:
     return [int(line.split('","')[1]) for line in out.splitlines() if line.startswith('"')]
 
 
+def wait_for(check, description, timeout=20):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        value = check()
+        if value:
+            return value
+        time.sleep(0.3)
+    raise Abort(f"Timed out waiting for {description}")
+
+
+def select_exact(combo, value: str) -> None:
+    combo.expand()
+    matches = wait_for(lambda: [item for item in combo.descendants(control_type="ListItem")
+                                if item.element_info.name == value], f"exact option {value!r}", 5)
+    if len(matches) != 1:
+        raise Abort(f"Ambiguous option {value!r}")
+    matches[0].iface_selection_item.Select()
+    combo.collapse()
+
+
 class Sysmac:
-    def __init__(self, exe: str):
-        self.exe = exe
-        self.pid = self._attach_or_start()
+    def __init__(self, job: dict):
+        session = job.get("session")
+        if session:
+            self.pid = session["pid"]
+            self.project = session["project"]
+            self.device = session["device"]
+            self.folder = SOLUTIONS / session["id"]
+            if _sysmac_pids() != [self.pid] or _elevated(self.pid):
+                raise Abort("The session-owned Sysmac instance is no longer available alone")
+            if job.get("project_name") not in (None, self.project) or job.get("device", self.device) != self.device:
+                raise Abort("Project or CPU differs from the session-owned project")
+            self.check_project()
+            return
+        if job["op"] != "import" or _sysmac_pids():
+            raise Abort("Start a new write session with Sysmac Studio closed")
+        self.project = job.get("project_name") or f"Mpa_{uuid4().hex[:12]}"
+        self.device = job["device"]
+        process = subprocess.Popen([job.get("exe") or DEFAULT_EXE, "-elevate"], stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.pid = process.pid
+        wait_for(lambda: self._ready(self.pid), "the new Sysmac start page", 180)
+        if _elevated(self.pid) or _sysmac_pids() != [self.pid] or self.project_open():
+            raise Abort("Expected only the new non-elevated Sysmac start page")
+        before = set(SOLUTIONS.iterdir())
+        self.new_project(self.project, self.device)
+        self.save()
+        fresh = [d for d in SOLUTIONS.iterdir() if d not in before and (d / f"{d.name}.oem").is_file()]
+        if len(fresh) != 1:
+            raise Abort("Cannot identify a unique newly created Sysmac solution")
+        self.folder = fresh[0]
+        self.check_project()
 
-    # --- process / window ------------------------------------------------------
-    def _usable(self) -> list[int]:
-        found = []
-        for pid in _sysmac_pids():
-            if _elevated(pid):
-                continue
-            if any("Sysmac Studio" in (w.element_info.name or "") for w in Desktop(backend="uia").windows(process=pid)):
-                found.append(pid)
-        return found
-
-    def _attach_or_start(self) -> int:
-        usable = self._usable()
-        if usable:
-            return usable[0]
-        subprocess.Popen([self.exe, "-elevate"])
-        end = time.time() + 180
-        while time.time() < end:
-            time.sleep(3)
-            usable = self._usable()
-            if usable and self._ready(usable[0]):
-                return usable[0]
-        raise Abort("Sysmac Studio did not start (or only an elevated instance is running)")
+    def check_project(self) -> None:
+        if not self.project_open() or not self.main().window_text().startswith(self.project + " - "):
+            raise Abort("Expected the session-owned project in Sysmac Studio")
+        controller(self.folder, self.project, self.device)
 
     def _ready(self, pid: int) -> bool:
         for w in Desktop(backend="uia").windows(process=pid):
@@ -164,15 +195,10 @@ class Sysmac:
 
         def combos():
             return [c for c in view.children() if c.element_info.control_type == "ComboBox"]
-        for _ in range(5):
-            combos()[1].select(family); time.sleep(1.5)
-            if model:
-                combos()[2].select(model); time.sleep(1)
-            got = [combos()[1].selected_text(), combos()[2].selected_text()]
-            if got[0] == family and (not model or got[1] == model):
-                break
-        else:
-            raise Abort(f"could not select device {device!r} (combo shows {got})")
+        select_exact(combos()[1], family)
+        wait_for(lambda: combos()[1].selected_text() == family, "controller family")
+        select_exact(combos()[2], model)
+        wait_for(lambda: [c.selected_text() for c in combos()[1:3]] == [family, model], "controller model")
         self.find(auto="CreateButton").invoke()
         end = time.time() + 180
         while time.time() < end and not self.project_open():
@@ -339,52 +365,136 @@ class Sysmac:
         result["ok"] = result["errors"] == 0
         return result
 
-    def solution_dir(self, program: str) -> Path:
-        dirs = sorted((p for p in SOLUTIONS.iterdir() if (p / f"{p.name}.oem").exists()),
-                      key=lambda p: (p / f"{p.name}.oem").stat().st_mtime, reverse=True)
-        tag = program_entity_pattern(program)
-        for d in dirs:
-            if tag.search((d / f"{d.name}.oem").read_text(encoding="utf-8-sig")):
-                return d
-        raise Abort(f"program {program!r} not found in any saved solution under {SOLUTIONS}")
+    def _open_task_settings(self) -> None:
+        group = "Configurations and Setup"
+        items = dict(self.tree())
+        parent, settings = items[group], items[group + "/Task Settings"]
+
+        def send_key(item, key):
+            item.ensure_visible()
+            item.select()
+            wait_for(item.is_selected, "selected task tree node")
+            handle = item.tree_ctrl.handle
+            scan = win32api.MapVirtualKey(key, 0) << 16
+            if key == win32con.VK_RIGHT:
+                scan |= 1 << 24  # Extended key, not the numeric keypad.
+            win32gui.PostMessage(handle, win32con.WM_KEYDOWN, key, scan | 1)
+            win32gui.PostMessage(handle, win32con.WM_KEYUP, key, scan | 0xC0000001)
+
+        if not parent.is_expanded():
+            send_key(parent, win32con.VK_RIGHT)
+            wait_for(parent.is_expanded, "expanded Configurations and Setup")
+        send_key(settings, win32con.VK_RETURN)
+
+    def bindings(self, program: str) -> list[str]:
+        return [p for p, _ in self.tree() if p.startswith("Programming/Tasks/") and p.endswith("/" + program)]
+
+    def assign(self, program: str) -> None:
+        expected = [f"Programming/Tasks/PrimaryTask/{program}"]
+        current = self.bindings(program)
+        if current == expected:
+            return
+        if current:
+            raise Abort("Program already assigned to another task")
+        self._open_task_settings()
+        tab = wait_for(lambda: self.find(cls="BaseTaskPOUSetting"), "Program Assignment Settings")
+        tab.parent().invoke()
+        panel = self.find(name="Task Settings", type="Pane")
+
+        def primary_groups():
+            return [group for group in panel.descendants(class_name="Expander")
+                    if any(t.element_info.name == "PrimaryTask" for t in group.descendants(control_type="Text"))]
+
+        primary, = wait_for(primary_groups, "PrimaryTask assignment table")
+        add, = [b for b in primary.children(control_type="Button")
+                if b.element_info.element.CurrentHelpText == "Add Program"]
+        listing, = primary.children(control_type="List")
+
+        def rows():
+            return listing.children(control_type="ListItem")
+
+        before = len(rows())
+        add.invoke()
+        wait_for(lambda: len(rows()) == before + 1, "a new program row")
+        choice, startup = rows()[-1].descendants(control_type="ComboBox")
+        if choice.selected_text() or startup.selected_text() != "Run":
+            raise Abort("Expected a blank new program row with initial status Run")
+        select_exact(choice, program)
+        wait_for(lambda: self.bindings(program) == expected, "PrimaryTask program assignment")
+
+    def reopen(self) -> None:
+        self.check_project()
+        self.menu("File", "Close")
+        toggle = wait_for(lambda: not self.project_open() and self.find(auto="OpenProjectToggle"),
+                          "closed project", 60)
+        toggle.select()
+        field = wait_for(lambda: self.find(auto="FilterTextBox"), "project filter")
+        field.set_edit_text(self.project)
+        listing = wait_for(lambda: self.find(auto="SolutionsListView"), "saved projects")
+        def matching_rows():
+            matches = []
+            for row in listing.descendants(control_type="DataItem"):
+                cells = row.descendants(control_type="Text")
+                if cells and cells[0].element_info.name == self.project:
+                    matches.append(row)
+            return matches
+
+        items = wait_for(matching_rows, "the saved project")
+        if len(items) != 1:
+            raise Abort("Project name is ambiguous; refusing to open another solution")
+        items[0].iface_selection_item.Select()
+        button = self.find(auto="OpenSolutionButton")
+        wait_for(lambda: items[0].is_selected() and button.is_enabled(), "selected project")
+        button.invoke()
+        wait_for(self.project_open, "reopened project", 180)
+        self.check_project()
 
     def read(self, program: str) -> dict:
-        self.save()
-        d = self.solution_dir(program)
-        oem = (d / f"{d.name}.oem").read_text(encoding="utf-8-sig")
-        i = program_entity_pattern(program).search(oem).start()
-        nxt = re.search(r'<Entity type="(Program|Group)" subtype=', oem[i + 1:])
-        seg = oem[i: i + 1 + nxt.start()] if nxt else oem[i:]
-        sections = []
-        for m in re.finditer(r'type="PouBody" subtype="Ladder" id="([0-9a-f-]+)" name="([^"]*)"', seg):
-            sections.append({"name": m.group(2), "listing": (d / f"{m.group(1)}.xml").read_text(encoding="utf-8-sig")})
-        var = re.search(r'type="Variables" subtype="Ladder" id="([0-9a-f-]+)"', seg)
-        variables = (d / f"{var.group(1)}.xml").read_text(encoding="utf-8-sig") if var else ""
-        return {"solution_dir": str(d), "sections": sections, "variables_text": variables}
+        self.check_project()
+        saved = read_program(self.folder, self.project, self.device, program)
+        saved["task_bound"] = saved["task_bound"] and self.bindings(program) == [f"Programming/Tasks/PrimaryTask/{program}"]
+        return saved
 
 
 def run(job: dict) -> dict:
-    sm = Sysmac(job.get("exe") or DEFAULT_EXE)
+    sm = Sysmac(job)
     op = job["op"]
     if op == "import":
-        created = False
-        if not sm.project_open():
-            sm.new_project(job.get("project_name") or job["program"], job.get("device") or "NX1P2-1040DT")
-            created = True
-        replaced = job["program"] in sm.programs()
+        program = job["program"]
+        created = not job.get("session")
+        replaced = program in sm.programs()
+        backup = None
         if replaced:
-            sm.delete_program(job["program"])
+            if not (created and program == "Program0"):
+                if not job.get("overwrite"):
+                    raise Abort("Program already exists; explicit overwrite required")
+                assigned = [p for p, _ in sm.tree() if p.startswith("Programming/Tasks/PrimaryTask/")]
+                if not sm.read(program)["task_bound"] or assigned[-1] != f"Programming/Tasks/PrimaryTask/{program}":
+                    raise Abort("Cannot replace without changing task order or initial status")
+                backup = SOLUTIONS.parent / "MultiPlcBackups" / (sm.folder.name + ".bak")
+                if backup.exists():
+                    raise Abort("A backup already exists for this solution; refusing to overwrite it")
+                sm.save()
+                shutil.copytree(sm.folder, backup)
+            sm.delete_program(program)
         res = sm.xml_import(job["xml"])
-        res.update({"created_project": created, "replaced_program": replaced, "programs": sm.programs()})
+        res.update({"created_project": created, "replaced_program": replaced, "programs": sm.programs(),
+                    "backup": str(backup) if backup else None})
         if res["imported"]:
+            sm.assign(program)
+            sm.save()
+            sm.reopen()
+            res["saved_closed_reopened"] = True
             res["build"] = sm.build()
-            res.update(sm.read(job["program"]))
-        res["ok"] = bool(res["imported"] and res.get("build", {}).get("ok"))
+            res.update(sm.read(program))
+            res["session"] = {"pid": sm.pid, "id": sm.folder.name, "project": sm.project, "device": sm.device}
+        res["ok"] = bool(res["imported"] and res["build"]["ok"] and res["task_bound"])
         return res
     if op == "build":
         return sm.build()
     if op == "read":
-        return {"ok": True, **sm.read(job["program"])}
+        saved = sm.read(job["program"])
+        return {"ok": bool(saved["sections"] and saved["task_bound"]), **saved}
     raise Abort(f"unknown op {op}")
 
 

@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-13",
+  "software": "Omron Sysmac Studio 1.47.0.64008 (English, 64-bit)",
+  "transport": "MCP stdio via multi-plc-agent",
+  "scope": "Offline before any other POUs were added. Generated IEC import and independent saved program readback, not a native project export.",
+  "sysmac_write_program": {
+    "device": "NX1P2-1040DT",
+    "imported": true,
+    "created_project": true,
+    "replaced_program": true,
+    "programs": [
+      "Program0"
+    ],
+    "saved_closed_reopened": true,
+    "build": {
+      "errors": 0,
+      "warnings": 0,
+      "messages": [],
+      "ok": true
+    },
+    "rungs": 5,
+    "logic_matches": true,
+    "task": {
+      "name": "PrimaryTask",
+      "program": "Program0",
+      "initial_status": "Run",
+      "sequence": 1
+    },
+    "task_bound": true,
+    "ok": true
+  },
+  "sysmac_read_program": {
+    "device": "NX1P2-1040DT",
+    "sections": [
+      "Section0"
+    ],
+    "logic": [
+      {
+        "comment": "Arm after start release with all permissives healthy",
+        "kind": "OUT",
+        "target": "Armed",
+        "logic": "(Armed AND EStopHealthy AND GuardHealthy AND StopHealthy) OR (EStopHealthy AND GuardHealthy AND NOT StartPB AND StopHealthy)"
+      },
+      {
+        "comment": "Seal in run; permissive loss immediately drops run",
+        "kind": "OUT",
+        "target": "RunRequest",
+        "logic": "(Armed AND EStopHealthy AND GuardHealthy AND StartPB AND StopHealthy) OR (EStopHealthy AND GuardHealthy AND RunRequest AND StopHealthy)"
+      },
+      {
+        "comment": "Three-second start warning delay",
+        "kind": "TON",
+        "target": "StartDelay",
+        "logic": "RunRequest",
+        "params": {
+          "PT": "T#3S"
+        }
+      },
+      {
+        "comment": "Horn sounds only while the start delay is incomplete",
+        "kind": "OUT",
+        "target": "Horn",
+        "logic": "NOT StartDelay.Q AND RunRequest"
+      },
+      {
+        "comment": "Motor starts only after the warning delay",
+        "kind": "OUT",
+        "target": "Motor",
+        "logic": "RunRequest AND StartDelay.Q"
+      }
+    ],
+    "task": {
+      "name": "PrimaryTask",
+      "program": "Program0",
+      "initial_status": "Run",
+      "sequence": 1
+    },
+    "task_bound": true,
+    "ok": true
+  },
+  "sysmac_build": {
+    "errors": 0,
+    "warnings": 0,
+    "messages": [],
+    "ok": true
+  },
+  "simulation_verified": false,
+  "hardware_verified": false
+}

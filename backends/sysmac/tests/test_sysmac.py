@@ -14,7 +14,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sysmac_mcp import server  # noqa: E402
-from sysmac_mcp.ladder import expected_logic, parse_listing, program_entity_pattern, to_iec_xml, validate  # noqa: E402
+from sysmac_mcp.ladder import expected_logic, parse_listing, to_iec_xml, validate  # noqa: E402
+from sysmac_mcp.saved import read_program  # noqa: E402
 
 
 def c(name, kind="NO"):
@@ -128,7 +129,10 @@ def test_server_gates_writes_and_verifies_logic():
     with pytest.raises(RuntimeError):  # valid input still needs the Windows GUI driver
         on.call("write_program", {"program": "Conveyor", "variables": VARS, "rungs": CONVEYOR})
     good = {"imported": True, "sections": [{"name": "Section0", "listing": CONVEYOR_LISTING}], "ok": True}
-    assert server._verify(dict(good), "Conveyor", CONVEYOR)["logic_matches"] is True
+    unverified = server._verify(dict(good), "Conveyor", CONVEYOR)
+    assert unverified["logic_matches"] and not unverified["ok"]
+    good.update(task_bound=True, saved_closed_reopened=True, build={"ok": True, "errors": 0})
+    assert server._verify(dict(good), "Conveyor", CONVEYOR)["ok"]
     wrong = server._verify(dict(good), "Conveyor", CONVEYOR[:5] + [{"elements": [c("Run"), {"kind": "OUT", "args": ["BatchDone"]}]}])
     assert wrong["ok"] is False and wrong["logic_matches"] is False
 
@@ -143,9 +147,64 @@ def test_tools_list_names_have_no_prefix():
     assert names == ["list_devices", "validate", "write_program", "build", "read_program"]
 
 
-def test_program_lookup_skips_solution_entity_with_same_name():
-    oem = ('<Entity type="Solution" subtype="" id="11" name="Conveyor">'
-           '<Entity type="Program" subtype="MultipartLadder" id="2a" name="Conveyor">')
-    m = program_entity_pattern("Conveyor").search(oem)
-    assert m and m.group(0).startswith('<Entity type="Program"')
-    assert program_entity_pattern("Conv").search(oem) is None
+@pytest.fixture
+def project(tmp_path):
+    from uuid import uuid4
+
+    folder = tmp_path / str(uuid4())
+    folder.mkdir()
+    index = ET.Element("sysmac")
+    sol = ET.SubElement(index, "Entity", type="Solution", id=folder.name, name="Conveyor")
+    device = ET.SubElement(sol, "Entity", type="Device", id=str(uuid4()), subtype="NJ501")
+    (folder / f"{device.get('id')}.xml").write_text(
+        "<data><ModelName>NX1P2</ModelName><ModelDetail>1040DT</ModelDetail></data>")
+    tracking = uuid4()
+    program = ET.SubElement(device, "Entity", type="Program", name="Conveyor",
+                            subtype="MultipartLadder", trackingId=str(tracking))
+    body = ET.SubElement(program, "Entity", type="PouBody", subtype="Ladder", name="Section0", id=str(uuid4()))
+    (folder / f"{body.get('id')}.xml").write_text(CONVEYOR_LISTING)
+    task = ET.SubElement(device, "Entity", type="NexTask", subtype="Base", name="PrimaryTask", id=str(uuid4()))
+    ET.ElementTree(index).write(folder / f"{folder.name}.oem")
+    data = ET.fromstring("<data><Programs/></data>")
+    ET.SubElement(data.find("Programs"), "AssociatedProgramData", ProgramName="Conveyor", InstanceName="Conveyor",
+                  IniFileTrackingId=tracking.hex, StartupSetting="TRUE", SequenceNumber="1", IsDebugProgram="false")
+    ET.ElementTree(data).write(folder / f"{task.get('id')}.xml")
+    return folder, task
+
+
+def test_saved_program_is_scoped_to_solution_and_controller(project):
+    folder, _ = project
+    result = read_program(folder, "Conveyor", "NX1P2-1040DT", "Conveyor")
+    assert result["task_bound"] and result["task"]["name"] == "PrimaryTask"
+    assert parse_listing(result["sections"][0]["listing"]) == expected_logic(CONVEYOR)
+    for args in [("Other", "NX1P2-1040DT", "Conveyor"), ("Conveyor", "NX1P2-1040DT1", "Conveyor"),
+                 ("Conveyor", "NX1P2-1040DT", "Conv")]:
+        with pytest.raises(ValueError):
+            read_program(folder, *args)
+
+
+@pytest.mark.parametrize("change", ["unassigned", "duplicate", "wrong_task", "StartupSetting",
+                                    "IniFileTrackingId", "ProgramName", "IsDebugProgram", "SequenceNumber"])
+def test_build_and_listing_match_do_not_prove_scheduling(project, change):
+    folder, task = project
+    path = folder / f"{task.get('id')}.xml"
+    xml = ET.parse(path)
+    programs = xml.find("Programs")
+    if change == "unassigned":
+        programs.clear()
+    elif change == "duplicate":
+        programs.append(programs[0])
+    elif change == "wrong_task":
+        index = folder / f"{folder.name}.oem"
+        root = ET.parse(index)
+        root.find(".//Entity[@type='NexTask']").set("subtype", "Periodic")
+        root.write(index)
+    else:
+        programs[0].set(change, {"StartupSetting": "FALSE", "IsDebugProgram": "true",
+                                 "IniFileTrackingId": "0" * 32, "ProgramName": "Other",
+                                 "SequenceNumber": "0"}[change])
+    xml.write(path)
+    saved = read_program(folder, "Conveyor", "NX1P2-1040DT", "Conveyor")
+    result = server._verify(dict(saved, ok=True, imported=True, build={"ok": True, "errors": 0},
+                                 saved_closed_reopened=True), "Conveyor", CONVEYOR)
+    assert result["logic_matches"] and not result["task_bound"] and not result["ok"]

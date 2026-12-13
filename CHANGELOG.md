@@ -35,6 +35,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - README (English and Indonesian): update the support checklist from actual native acceptance. Human-prose status consistency is reviewed alongside evidence rather than tested through exact README wording.
 
 ### Fixed
+- Sysmac Studio now assigns imported programs to PrimaryTask and checks the saved task and ladder after reopening the project. Start with the editor closed and keep the same MCP session. Replacing an existing program requires explicit overwrite and a backup. See the [NX1P2 interlock](examples/sysmac/01-digital-interlock/).
 - Withhold Siemens `GoOffline` by default, including through `CallTool`. Forward client cancellations and request cancellation on timeout without retrying writes. A timeout does not guarantee that the vendor stopped the operation.
 - Isolate backends with conflicting tool names, incompatible MCP handshakes or incomplete tool discovery. Apply one startup timeout across all pages, reject malformed replies instead of reporting success, and keep the router available after invalid client messages. `--check` now fails if no backend is enabled.
 - Refuse OpenPLC first-account bootstrap in the conveyor runner even when the upstream login helper attempts it, and defer stop cleanup until authentication succeeds. A bounded blocked-write red/green probe and a real existing-account compile/transfer smoke verify the guard.
