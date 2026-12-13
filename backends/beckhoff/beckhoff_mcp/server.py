@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from multiplc.iec_ld import TYPES, expected_logic, parse_logic, to_plcopen, validate
-from . import __version__
+from . import __version__, cx7028
 
 PROTOCOL_VERSION = "2025-06-18"
 SDK = Path(r"C:\Program Files (x86)\Beckhoff\TwinCAT\3.1\Components\Base")
@@ -28,8 +28,9 @@ FB = {"TON", "TOF", "TP", "CTU"}
 DEFAULT_TARGET = "rt-x64"
 PLATFORMS = {DEFAULT_TARGET: "TwinCAT RT (x64)", "cx7000": "TwinCAT OS (ARMV7-M)"}
 INSTRUCTIONS = (
-    "Offline TwinCAT: rt-x64 by default, or target=cx7000 for ARMV7-M compilation only. "
-    "Reopen uses the solution's recorded target. No terminal mapping. Declare named IEC variables; "
+    "Offline TwinCAT: rt-x64 by default, or target=cx7000 for ARMV7-M. Optional cx7028 maps digital "
+    "BOOL variables on revision 0121 without hardware access. Reopen uses the saved profile. "
+    "Declare named IEC variables; "
     "MAIN is called by PlcTask at 10 ms. Validate rung JSON, then write_ladder to a fresh solution "
     "inside the configured workspace. write_ladder builds, closes/reopens and independently compares "
     "vendor-exported LD, declarations and task binding. build and export_pou reopen in fresh owned "
@@ -59,6 +60,7 @@ def tools() -> list[dict]:
               "description": "Offline compiler target. Defaults to rt-x64 for new projects; must match the saved target on reopen."}
     ladder = {
         "target": target,
+        "cx7028": cx7028.SCHEMA,
         "variables": {"type": "array", "items": {"type": "object", "properties": {
             "name": {"type": "string"}, "type": {"type": "string", "enum": sorted(TYPES)},
             "address": {"type": "string"}, "comment": {"type": "string"}}, "required": ["name"]}},
@@ -145,7 +147,7 @@ class Server:
             raise PermissionError("path must be a .sln in a project subdirectory of the configured workspace")
         return path
 
-    def _owned(self, path: Path, args: dict) -> str:
+    def _owned(self, path: Path, args: dict) -> tuple[str, dict | None]:
         marker = path.parent / MARKER
         if not path.is_file() or not marker.is_file():
             raise FileExistsError("Only solutions created by this backend can be opened or overwritten")
@@ -156,7 +158,7 @@ class Server:
         saved = _target(data)
         if "target" in args and _target(args) != saved:
             raise ValueError(f"Requested target does not match saved target {saved}; use a fresh project directory")
-        return saved
+        return saved, cx7028.profile(data, saved)
 
     def _prepare(self) -> Path:
         if self._runtime is not None:
@@ -187,7 +189,7 @@ class Server:
             runtime.cleanup()
             raise
 
-    def _run(self, operation: str, path: Path, target: str, xml: str | None = None) -> dict:
+    def _run(self, operation: str, path: Path, target: str, io: dict | None, xml: str | None = None) -> dict:
         helper = self._prepare()
         with tempfile.TemporaryDirectory(prefix="beckhoff_mcp_job_") as folder:
             work = Path(folder)
@@ -195,6 +197,8 @@ class Server:
                    "platform": PLATFORMS[target],
                    "template": str(self.sdk / "PrjTemplate" / "TwinCAT Project.tsproj"),
                    "result_path": str(work / "result.json"), "export_path": str(work / "vendor-export.xml")}
+            if io:
+                job["cx7028_links"] = cx7028.links(io)
             if xml is not None:
                 (work / "input.xml").write_text(xml, encoding="utf-8")
                 job["xml_path"] = str(work / "input.xml")
@@ -220,13 +224,17 @@ class Server:
         if name == "list_targets":
             return {"default_target": DEFAULT_TARGET, "targets": [
                 {**_profile(key), "pou": "MAIN", "task": "PlcTask", "cycle_us": 10000,
-                 "scope": "offline engineering; logical I/O only"} for key in PLATFORMS]}
+                 "scope": "offline engineering; optional CX7028-0000-0121 digital links" if key == "cx7000"
+                          else "offline engineering; logical I/O only"} for key in PLATFORMS]}
         target = _target(args)
         variables, rungs = args.get("variables") or [], args.get("rungs") or []
         if name in ("validate", "write_ladder"):
+            io = cx7028.profile(args, target)
             findings = validate("MAIN", variables, rungs)
             if findings:
                 return {"ok": False, "written": False, "findings": [f.to_json() for f in findings]}
+            if io:
+                variables = cx7028.bind(io, variables, rungs)
             xml = to_plcopen("MAIN", variables, rungs)
             if name == "validate":
                 return {"ok": True, **_profile(target), "expected_logic": expected_logic(rungs), "plcopen_xml": xml}
@@ -237,7 +245,9 @@ class Server:
                 if not isinstance(args.get("overwrite", False), bool):
                     raise ValueError("overwrite must be a boolean")
                 if path.parent.exists() and any(path.parent.iterdir()):
-                    target = self._owned(path, args)
+                    target, saved_io = self._owned(path, args)
+                    if saved_io != io:
+                        raise ValueError("CX7028 mapping changed; use a fresh project directory")
                     if not args.get("overwrite", False):
                         raise FileExistsError("Solution exists; pass overwrite=true to preserve it in a sibling .bak directory")
                     backup_path = path.parent.with_name(path.parent.name + ".bak")
@@ -250,8 +260,11 @@ class Server:
                 else:
                     self._prepare()
                 path.parent.mkdir(parents=True, exist_ok=True)
-                (path.parent / MARKER).write_text(json.dumps({"owner": OWNER, "solution": path.name, "target": target}), encoding="utf-8")
-                result = self._run("write", path, target, xml)
+                marker = {"owner": OWNER, "solution": path.name, "target": target}
+                if io:
+                    marker["cx7028"] = io
+                (path.parent / MARKER).write_text(json.dumps(marker), encoding="utf-8")
+                result = self._run("write", path, target, io, xml)
                 result["backup"] = backup
                 exported = result.pop("export_xml", None)
                 if exported:
@@ -262,20 +275,20 @@ class Server:
                     result["ok"] = False
                     result["readback_error"] = "Native worker produced no independent export"
                 result["written"] = path.is_file()
+            else:
+                target, io = self._owned(path, args)
+                result = self._run("build" if name == "build" else "export", path, target, io)
+                exported = result.pop("export_xml", None)
                 if exported:
-                    result["native_export_sha256"] = hashlib.sha256(exported.encode("utf-8")).hexdigest()
-                return result
-            target = self._owned(path, args)
-            result = self._run("build" if name == "build" else "export", path, target)
-            exported = result.pop("export_xml", None)
+                    result.update(snapshot(exported))
+                    if args.get("include_xml"):
+                        result["plcopen_xml"] = exported
+                elif result.get("ok"):
+                    result.update(ok=False, readback_error="Native worker produced no independent export")
             if exported:
-                result.update(snapshot(exported))
                 result["native_export_sha256"] = hashlib.sha256(exported.encode("utf-8")).hexdigest()
-                if args.get("include_xml"):
-                    result["plcopen_xml"] = exported
-            elif result.get("ok"):
-                result["ok"] = False
-                result["readback_error"] = "Native worker produced no independent export"
+            if io:
+                cx7028.verify(result, io, include_xml=args.get("include_xml") is True)
             return result
 
 

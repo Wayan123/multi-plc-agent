@@ -1,0 +1,10 @@
+signal,type,role,description,hmi_access,channel,address,slot,xae_module
+StartPB,BOOL,input,Start request,read,DI1,%IX0.0,1,1
+StopNC,BOOL,input,True while stop circuit status permits operation,read,DI2,%IX0.1,1,1
+EStopHealthy,BOOL,input,Simulated permissive only; not a safety function,read,DI3,%IX0.2,2,3
+PartSensor,BOOL,input,Part presence while the motor is commanded,read,DI4,%IX0.3,2,3
+CountReset,BOOL,input,Independent counter reset,read,DI5,%IX0.4,3,5
+RunReq,BOOL,internal,Sealed run request,read,,,,
+Horn,BOOL,output,Warning during the three-second delay,read,DO1,%QX0.0,1,1
+Motor,BOOL,output,Motor command after the delay,read,DO2,%QX0.1,1,1
+BatchLamp,BOOL,output,Counter reached ten,read,DO3,%QX0.2,2,3

@@ -9,7 +9,7 @@ Original stdio MCP backend using the installed **public TwinCAT Automation Inter
 - Shared conveyor: seal-in start/stop, E-stop status permissive, 3-second horn/start delay, motor, counter preset 10 with independent reset, stop at ten and batch lamp.
 - Actual router write, save/close/reopen, native compile **0 errors / 0 warnings**, fresh-host export and fresh-host rebuild. LD, declarations and task binding match the request.
 - A cold source-only copy also builds and reads back correctly without bundled libraries, TMC, compiler caches or IDE state. Actual MCP write-denial and workspace-escape denial were exercised.
-- **Not verified:** CX7000 device identity, CX7028 configuration, physical I/O mapping, ADS transport, runtime execution, Factory I/O, simulation or hardware. This is ordinary control logic, not a certified safety function.
+- **Not verified:** connected CX7000 identity, electrical I/O behavior, CX7028 modes other than the digital profile, ADS transport, runtime execution, Factory I/O, simulation or hardware. This is ordinary control logic, not a certified safety function.
 
 See the [ready example, native source, receipts and reviewed GIF](../../examples/beckhoff/01-twincat-rt-x64-conveyor/).
 Operational findings and regression results: [native validation record](../../docs/operations/beckhoff-native-validation.md).
@@ -46,6 +46,14 @@ python -m backends.beckhoff.beckhoff_mcp --allow-write --workspace "D:\PLC-Examp
 ```
 
 Without `--allow-write`, validation and reads are available but project creation/overwrite is denied. The default workspace is the current user's `.multi-plc-agent/beckhoff` directory. Tools accept a `.sln` path only inside a **project subdirectory** of the configured workspace; absolute paths outside it and traversal/symlink escapes are rejected.
+
+## Optional CX7028 digital profile
+
+Pass `target: "cx7000"` and `cx7028: {"revision":"0121","channels":{"DI1":"StartPB","DO1":"Horn"}}` alongside the ladder to `validate` and `write_ladder`. See the [full conveyor request](../../examples/beckhoff/04-cx7028-digital-conveyor/request.json). Leave out `cx7028` for ordinary symbolic projects. The installed XAE must include the corresponding `Config/Io/OnboardIo` device description.
+
+The profile uses DIO/DIO/DI/DI. Assign DI1–DI8 and DO1–DO4 to distinct BOOL declarations. Outputs must be coils; inputs cannot be coils. Omit explicit variable addresses: the profile reserves the first input and output bytes and uses channel number minus one as the bit index. Use a new directory to change the profile or its links. The ownership marker stores the requested mapping, not proof that it persisted.
+
+`validate` does not query XAE. On write, export and build, `io_mapping_verified` requires native device, revision, slot, active PDO, declaration and exact link checks. Check `ok` separately for overall success. `export_pou` with `include_xml: true` includes `native_links_xml` for a matching profile. No user-supplied native tree paths, live discovery, routing changes or device writes.
 
 ## Tools
 

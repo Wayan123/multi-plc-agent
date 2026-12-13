@@ -1,0 +1,12 @@
+{
+  "algorithm": "sha256",
+  "base": "native",
+  "files": {
+    ".beckhoff-mcp.json": "8075b9c2b970bd30bb9d6a7e60a986920982587a4925253eb6d422a5e62f1c87",
+    "Conveyor.sln": "59f1046e29a25eb187db06ffcebf9b00c5680d28648cd1cda91f54c69b5f3ad3",
+    "Engineering/AgentPLC/AgentPLC.plcproj": "5465003056c80de891a60c2564f6ac87d246a9ba8cc7d633d9aed967fd2e3910",
+    "Engineering/AgentPLC/MAIN.TcPOU": "ef95006017641e44fbe176ecc734d8985a7358b823e7042de5550e067204e785",
+    "Engineering/AgentPLC/PlcTask.TcTTO": "6d5e8bce60afeffea7e3bfcd3bfd6943ede350c4dcb7ccaf7709ffbcb3dae95b",
+    "Engineering/Engineering.tsproj": "72e90cbb42a3a91b0487d6997e1d96b258f48b77717bb72b266b7e6b3dc9254b"
+  }
+}

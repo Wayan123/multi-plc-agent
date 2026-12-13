@@ -12,7 +12,7 @@ Browse by engineering tool. Each example describes what was verified: native com
 - [Delta DIADesigner](diadesigner/): DVP28SV3 conveyor, traffic light, interlock and sequencer.
 - [Schneider Machine Expert Basic](../README.md#schneider-examples): conveyor, interlocks, start/stop, and traffic lights.
 - [CODESYS](../README.md#codesys-examples): conveyor, interlocks, start/stop, and traffic lights.
-- [Beckhoff TwinCAT](../README.md#beckhoff-examples): [CX7000 ARMV7-M conveyor](beckhoff/03-cx7000-conveyor/), RT x64 ladder examples and a separate process-simulation pilot.
+- [Beckhoff TwinCAT](../README.md#beckhoff-examples): [CX7000 ARMV7-M conveyor](beckhoff/03-cx7000-conveyor/), [CX7028 digital mapping](beckhoff/04-cx7028-digital-conveyor/), RT x64 ladder examples and a separate process-simulation pilot.
 
 The [capability matrix](#available-catalog) lists the available cases and gaps. Both languages use the same PLC projects, recordings and verification receipts.
 
@@ -50,7 +50,7 @@ The [CP2E-E20DR-A six-pilot-lamp bench example](omron/cp2e-e20dr-a-six-lamps/) i
 - [ ] **Analog/scaling on CODESYS and TwinCAT in this catalog.** Current targets are logical software-PLC fixtures; physical terminal/device mapping, analog representation and quality bits are not configured. The CPU/runtime name alone does not establish analog I/O support.
 - [ ] **Sysmac examples.** Actual case 01 XML import, native build (0 errors / 0 warnings) and saved five-rung comparison passed, but the saved task configuration had no assigned program. Also, the existing project-creation combo lookup failed before an exact native UIA model selection was used. No runnable Sysmac case is published here until native task assignment and reopen verification are complete; the existing backend remains available for its previously documented scope.
 - [ ] **Mitsubishi variants in this catalog.** The existing conveyor demonstration is not evidence that these new teaching cases were compiled/read back in a fresh GX Works2 fixture. No new support claim is inferred from it.
-- [ ] **CX7000 device and I/O.** The [ARMV7-M conveyor](beckhoff/03-cx7000-conveyor/) verifies offline compilation and saved LD only. CX7028 slot configuration, terminal links and physical signals are untested.
+- [ ] **Physical CX7000 I/O.** The [CX7028 example](beckhoff/04-cx7028-digital-conveyor/) verifies saved channel links for revision 0121. It does not identify a connected controller or test wiring.
 
 ## Conveyor process-simulation pilot
 
