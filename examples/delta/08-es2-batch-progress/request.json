@@ -1,0 +1,254 @@
+{
+  "model": "ES2",
+  "aliases": {
+    "M0": "PartPulse",
+    "M1": "ResetBatch",
+    "M2": "OutOfRange",
+    "M3": "Complete",
+    "D0": "Parts",
+    "D1": "Target",
+    "D2": "Remaining",
+    "D4": "ScaledLow",
+    "D5": "ScaledHigh",
+    "D6": "Percent",
+    "D7": "Remainder",
+    "D5000": "LastRelease"
+  },
+  "rungs": [
+    {
+      "comment": "Reset sets a five-part target",
+      "elements": [
+        {
+          "kind": "NO",
+          "args": [
+            "M1"
+          ]
+        },
+        {
+          "kind": "MOV",
+          "args": [
+            "K5",
+            "D1"
+          ]
+        }
+      ]
+    },
+    {
+      "comment": "Clear the count while reset is held",
+      "elements": [
+        {
+          "kind": "NO",
+          "args": [
+            "M1"
+          ]
+        },
+        {
+          "kind": "MOV",
+          "args": [
+            "K0",
+            "D0"
+          ]
+        }
+      ]
+    },
+    {
+      "comment": "Count one rising edge up to the target",
+      "elements": [
+        {
+          "kind": "LDP",
+          "args": [
+            "M0"
+          ]
+        },
+        {
+          "kind": "NC",
+          "args": [
+            "M1"
+          ]
+        },
+        {
+          "kind": "LT",
+          "args": [
+            "D0",
+            "D1"
+          ]
+        },
+        {
+          "kind": "ADD",
+          "args": [
+            "D0",
+            "K1",
+            "D0"
+          ]
+        }
+      ]
+    },
+    {
+      "comment": "Record count at the falling edge",
+      "elements": [
+        {
+          "kind": "LDF",
+          "args": [
+            "M0"
+          ]
+        },
+        {
+          "kind": "MOV",
+          "args": [
+            "D0",
+            "D5000"
+          ]
+        }
+      ]
+    },
+    {
+      "comment": "Reject a negative or excessive count",
+      "elements": [
+        {
+          "branch": [
+            [
+              {
+                "kind": "LT",
+                "args": [
+                  "D0",
+                  "K0"
+                ]
+              }
+            ],
+            [
+              {
+                "kind": "GT",
+                "args": [
+                  "D0",
+                  "D1"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "kind": "OUT",
+          "args": [
+            "M2"
+          ]
+        }
+      ]
+    },
+    {
+      "comment": "Calculate remaining parts",
+      "elements": [
+        {
+          "kind": "NC",
+          "args": [
+            "M2"
+          ]
+        },
+        {
+          "kind": "SUB",
+          "args": [
+            "D1",
+            "D0",
+            "D2"
+          ]
+        }
+      ]
+    },
+    {
+      "comment": "Scale the bounded count to percent units",
+      "elements": [
+        {
+          "kind": "NC",
+          "args": [
+            "M2"
+          ]
+        },
+        {
+          "kind": "GE",
+          "args": [
+            "D0",
+            "K0"
+          ]
+        },
+        {
+          "kind": "LE",
+          "args": [
+            "D0",
+            "K5"
+          ]
+        },
+        {
+          "kind": "MUL",
+          "args": [
+            "D0",
+            "K100",
+            "D4"
+          ]
+        }
+      ]
+    },
+    {
+      "comment": "Divide only with a positive target",
+      "elements": [
+        {
+          "kind": "GT",
+          "args": [
+            "D1",
+            "K0"
+          ]
+        },
+        {
+          "kind": "NC",
+          "args": [
+            "M2"
+          ]
+        },
+        {
+          "kind": "LE",
+          "args": [
+            "D0",
+            "K5"
+          ]
+        },
+        {
+          "kind": "DIV",
+          "args": [
+            "D4",
+            "D1",
+            "D6"
+          ]
+        }
+      ]
+    },
+    {
+      "comment": "Mark completion only at a nonzero target",
+      "elements": [
+        {
+          "kind": "EQ",
+          "args": [
+            "D0",
+            "D1"
+          ]
+        },
+        {
+          "kind": "NE",
+          "args": [
+            "D1",
+            "K0"
+          ]
+        },
+        {
+          "kind": "NC",
+          "args": [
+            "M2"
+          ]
+        },
+        {
+          "kind": "OUT",
+          "args": [
+            "M3"
+          ]
+        }
+      ]
+    }
+  ]
+}

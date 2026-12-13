@@ -4,7 +4,7 @@ Run with Windows Python that has pywinauto and pywin32; prints one JSON object.
 
     python wplsoft_gui.py <job.json>
 
-Job: {"op": "compile", "path": "<project.dvp>", "save": bool, "exe": "<WPLSoft.exe>"}
+Job: {"path": "<project.dvp>", "save_as": "<fresh.dvp>", "from_ladder": bool, "exe": "<WPLSoft.exe>"}
 
 Each job starts its own WPLSoft process with the project on the command line,
 works only on that process's windows and closes it at the end, so other
@@ -25,6 +25,7 @@ Observed UI facts this relies on:
 """
 from __future__ import annotations
 
+import ctypes
 import json
 import subprocess
 import sys
@@ -93,16 +94,27 @@ def _press(h: int, *labels: str) -> bool:
     return False
 
 
+def _project_title(title: str, stem: str) -> bool:
+    # With an empty internal project name WPLSoft omits the bracketed suffix.
+    return title.lower().startswith((stem.lower() + "[", stem.lower() + " - delta wplsoft"))
+
+
 class WPLSoft:
     def __init__(self, exe: str, path: str):
+        self.dpi = ctypes.windll.user32.GetDpiForSystem()
+        if self.dpi not in (96, 120):
+            raise Abort("use the English WPLSoft 2.52 UI at 100% or 125% scaling")
         before = _pids(exe)
-        subprocess.Popen([exe, path], cwd=str(Path(exe).parent))
+        if before:
+            raise Abort("close other WPLSoft windows before running an offline job")
+        subprocess.Popen([exe, path], cwd=str(Path(exe).parent), stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.pid = None
         stem = Path(path).stem.lower()
         for _ in range(60):
             time.sleep(0.5)
             for pid in _pids(exe) - before:
-                if any(w[1] == "TWplMain" and w[2].lower().startswith(stem + "[") for w in _windows(pid)):
+                if any(w[1] == "TWplMain" and _project_title(w[2], stem) for w in _windows(pid)):
                     self.pid = pid
             if self.pid:
                 break
@@ -120,11 +132,13 @@ class WPLSoft:
         return [w for w in _windows(self.pid) if w[1] not in ("TWplMain", "TApplication")]
 
     def menu(self, name: str, row: int) -> None:
-        _click(self.menubar, MENU_X[name], 12)
+        if self.popups():
+            raise Abort("unexpected window before menu command")
+        _click(self.menubar, round(MENU_X[name] * self.dpi / 96), 12)
         sub = [w for w in _windows(self.pid) if w[1] == "TdxBarSubMenuControl"]
         if not sub:
             raise Abort(f"{name} menu did not open")
-        _click(sub[0][0], 60, 12 + ROW * row)
+        _click(sub[0][0], 60, round((12 + ROW * row) * self.dpi / 96))
 
     def message_lines(self) -> list[str]:
         return [t for t in ListViewWrapper(self.messages).texts() if t]
@@ -132,24 +146,29 @@ class WPLSoft:
     def convert(self, view: str, row: int) -> dict:
         win32gui.SendMessage(self.mdi, win32con.WM_MDIACTIVATE, self.views[view], 0)
         time.sleep(0.5)
-        before = len(self.message_lines())
+        if win32gui.SendMessage(self.mdi, win32con.WM_MDIGETACTIVE, 0, 0) != self.views[view]:
+            raise Abort("WPLSoft did not activate the requested editor")
+        before = self.message_lines()
+        expected = "Diagram is complete!" if view == "TInst" else "Compiling is complete!"
         self.menu("compiler", row)
-        errors, other = [], []
         for _ in range(20):
             time.sleep(0.5)
-            pops = self.popups()
-            for h, cls, title in pops:
+            for h, cls, title in self.popups():
+                if title != "Grammar Check Error":
+                    raise Abort(f"unexpected compiler dialog: {cls} {title!r}")
                 text = " ".join(c[2] for c in _children(h) if c[1] == "Static" and c[2])
-                if title == "Grammar Check Error":
-                    errors.append(" ".join(text.split()))
-                else:
-                    other.append(f"{cls} {title!r} {text}".strip())
                 _press(h, "OK")
-            if not pops and len(self.message_lines()) > before:
-                break
-        return {"errors": errors, "other_dialogs": other, "messages": self.message_lines()[before:]}
+                return {"errors": [" ".join(text.split())], "messages": []}
+            # 2.52 can replace the previous result instead of appending a line.
+            lines = self.message_lines()
+            new = lines[len(before):] if lines[:len(before)] == before else lines
+            if expected in new:
+                return {"errors": [], "messages": new}
+        raise Abort(f"no fresh compiler confirmation: {expected}")
 
     def save_as(self, path: str) -> None:
+        if Path(path).exists():
+            raise Abort("Save As needs a fresh destination")
         self.menu("file", 3)
         dlg = None
         for _ in range(20):
@@ -165,14 +184,10 @@ class WPLSoft:
         _press(dlg, "Save")
         for _ in range(10):
             time.sleep(0.5)
-            pops = [w for w in self.popups() if w[1] == "#32770"]
-            if not pops:
-                break
-            for h, _, _ in pops:
-                if not _press(h, "Yes"):
-                    raise Abort("unexpected dialog while saving")
-        if Path(path).stem.lower() + "[" not in win32gui.GetWindowText(self.main).lower():
-            raise Abort("save did not complete")
+            if not self.popups() and Path(path).is_file() and _project_title(
+                    win32gui.GetWindowText(self.main), Path(path).stem):
+                return
+        raise Abort("Save As did not complete")
 
     def close(self) -> None:
         win32api.PostMessage(self.main, win32con.WM_CLOSE, 0, 0)
@@ -183,7 +198,8 @@ class WPLSoft:
                 return
             for h, cls, _ in wins:
                 if cls in ("#32770", "TMessageForm"):
-                    _press(h, "No", "OK")
+                    _press(h, "No")
+        raise Abort("WPLSoft did not close; inspect the owned window before continuing")
 
 
 def run(job: dict) -> dict:
@@ -192,13 +208,16 @@ def run(job: dict) -> dict:
         return {"ok": False, "error": f"{path} not found"}
     app = WPLSoft(job.get("exe") or DEFAULT_EXE, path)
     try:
-        to_ladder = app.convert("TInst", 1)    # Compiler > Instruction => Ladder (grammar check)
-        to_il = app.convert("TLDB", 0) if not to_ladder["errors"] else None
-        errors = to_ladder["errors"] + (to_il["errors"] if to_il else [])
-        result = {"ok": not errors, "error_count": len(errors), "errors": errors,
+        # Redrawing from IL would discard pending segment rows.
+        to_ladder = None if job.get("from_ladder") else app.convert("TInst", 1)
+        errors = list(to_ladder["errors"]) if to_ladder else []
+        to_il = None if errors else app.convert("TLDB", 0)
+        if to_il:
+            errors.extend(to_il["errors"])
+        result = {"ok": not errors, "error_count": len(errors), "errors": errors, "warning_count": None,
                   "instruction_to_ladder": to_ladder, "ladder_to_instruction": to_il, "saved": False}
-        if job.get("save") and not errors:
-            app.save_as(path)
+        if job.get("save_as") and not errors:
+            app.save_as(job["save_as"])
             result["saved"] = True
         return result
     finally:

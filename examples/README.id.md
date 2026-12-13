@@ -9,7 +9,7 @@ Pilih perangkat lunak engineering. Tiap contoh menjelaskan bukti yang tersedia: 
 - [Siemens TIA Portal](../README.md#siemens-examples): konveyor, interlock, I/O analog, dan lampu lalu lintas.
 - [Outseal Studio](../README.md#outseal-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
 - [Haiwell Happy](../README.md#haiwell-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
-- [Delta WPLSoft](../README.md#delta-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.
+- [Delta WPLSoft](../README.md#delta-examples): konveyor SS2, interlock, start/stop, lampu lalu lintas, dan [penghitungan batch ES2](delta/08-es2-batch-progress/README.id.md).
 - [Delta DIADesigner](diadesigner/): konveyor, lampu lalu lintas, interlock, dan sekuens DVP28SV3.
 - [Schneider Machine Expert Basic](../README.md#schneider-examples): konveyor, interlock, start/stop, lampu lalu lintas dan [progres batch TM221C24R](schneider/08-batch-progress/README.id.md) (khusus vendor, di luar matriks tujuh kasus).
 - [CODESYS](../README.md#codesys-examples): konveyor, interlock, start/stop, dan lampu lalu lintas.

@@ -18,7 +18,7 @@ Input TRUE means a healthy permissive. Address mapping is in signals.csv; named 
 
 Give the connected agent this instruction in a fresh scratch workspace:
 
-> Call `delta_validate` with request.json, `delta_new_project(path, template="SS2")`, then `delta_write_ladder` with the request and the fresh path. Call `delta_compile(path)` in a fresh open and `delta_read_il(path)`. Require no grammar errors and exact saved IL/device-alias correspondence. Rung comments are preserved in request.json, not in native WPLSoft segment comments. Never activate a runtime, connect/download/upload to a PLC, force values, install software or overwrite the supplied example.
+> Call `delta_validate` with request.json, `delta_new_project(path, template="SS2")`, then `delta_write_ladder` with the request and the fresh path. Call `delta_compile(path)` in a fresh open and `delta_read_il(path)`. Require no grammar errors and exact saved IL/device-alias correspondence. The supplied historical file predates native segment writing. On a new write, compare segment comments with request.json too. Never activate a runtime, connect/download/upload to a PLC, force values, install software or overwrite the supplied example.
 
 ## Evidence boundary
 

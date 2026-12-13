@@ -1,0 +1,11 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "README.id.md": "24b1e130766cde645a65f79f516b147115199f563b1461fdc94b840a5799bcdd",
+    "README.md": "be76c58c25baddec1636cc7ead7151540935252e3578f37165178aab18d8022a",
+    "native/ES2Batch.dvp": "f033d85512d482ec3e51a761117fb75b4c606f37a0997c4de73c284f42687fbd",
+    "native-evidence.json": "239dbfaa4531dcb55145e302d485a10b966ed7637f00cc519af330a8bbc55aa0",
+    "request.json": "eea09f92062b906e87a5fddd9dce46a5acbe2cf015662797544f36ce318390d7",
+    "signals.csv": "ef396a04dd80b136952d4287a35d1a2b8e5b37726d2122b634e94d34bd12ca2b"
+  }
+}

@@ -1,0 +1,13 @@
+signal,reference,data_type,role,access
+PartPulse,M0,BOOL,internal,read-only
+ResetBatch,M1,BOOL,internal,read-only
+OutOfRange,M2,BOOL,internal,read-only
+Complete,M3,BOOL,internal,read-only
+Parts,D0,INT,internal,read-only
+Target,D1,INT,internal,read-only
+Remaining,D2,INT,internal,read-only
+ScaledLow,D4,INT,internal,read-only
+ScaledHigh,D5,INT,internal,read-only
+Percent,D6,INT,internal,read-only
+Remainder,D7,INT,internal,read-only
+LastRelease,D5000,INT,internal,read-only
