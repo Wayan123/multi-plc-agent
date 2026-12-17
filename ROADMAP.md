@@ -103,7 +103,7 @@ The earlier [DIADesigner SV3](docs/superpowers/plans/2026-11-02-diadesigner-sv3.
 
 ### HMI-AI integration boundary
 
-`HMI-AI` is a separate sibling project, not a required PLC compiler or a substitute for a backend. Its current MCP surfaces are `hmi_list_backends`, `hmi_read_project` and `hmi_check_layout`; no native project writer or live PLC transport is implemented. Delta PLC support does not imply Delta DOPSoft support, and CX7000 support does not imply a TwinCAT HMI backend.
+[Multi-HMI-Agent](https://github.com/Wayan123/multi-hmi-agent) is a separate project with a read-only default server and a gated Weintek writer. The [CP2E ping-pong trainer](examples/omron/cp2e-e20dr-a-six-lamps-ping-pong/) supplies a pinned read-only map and scan-model trace for offline comparison. This does not connect an HMI to a PLC. Delta PLC support does not imply Delta DOPSoft support, and CX7000 support does not imply a TwinCAT HMI backend.
 
 Reuse the ownership pattern already exercised by the Omron integration: PLC programs, models, addresses, types, units, access permissions and verification evidence stay canonical in multi-plc-agent. HMI stores logical signal references and reviewed source pins, not copied ladder/state machines or independently maintained addresses. Preserve command/status polarity, time units and validity semantics. New bindings remain read-only; do not grant PLC write permissions as a side effect of adding a backend.
 

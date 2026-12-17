@@ -10,6 +10,12 @@ Program terpisah untuk trainer enam lampu. [Contoh satu arah](../cp2e-e20dr-a-si
 
 Lampu 01–06 memakai CIO `100.00`–`100.05` berurutan. `W0.00`–`W0.09` menyimpan satu fase aktif; `W1` menyimpan salinan fase sebelumnya agar satu pulsa timer `W2.00` hanya memajukan satu fase. `CNT 0001 #0005` menghitung kedatangan kembali di lampu 01. Seusai lampu 01 kelima pada arah balik, pulsa berikutnya mengakhiri urutan.
 
+## Kontrak HMI baca-saja
+
+[signals.csv](signals.csv) berisi enam perintah keluaran BOOL, bukan umpan balik. [hmi-contract.json](hmi-contract.json) mencatat hash ladder, CXP tersimpan, bukti verifikasi dan peta sinyal. `model_masks` berisi perubahan selama 701 scan model dengan langkah 100 ms. Bit 0 mewakili lampu 01. Kondisi awal dan akhir padam. Uji model memeriksa setiap transisi dan urutan enam koil OUT. Perubahan hash harus ditinjau, bukan diperbarui otomatis.
+
+Gunakan alamat direktori absolut contoh ini sebagai `--cp2e-source` di [multi-hmi-agent](https://github.com/Wayan123/multi-hmi-agent) untuk membandingkan simulasi lokal Weintek dengan model tanpa koneksi PLC. Trainer ini terpisah dari katalog bernomor `check_sync.py`.
+
 ## Pemeriksaan
 
 1. Tinjau [sumber ladder](program.json). Buka salinan [CXP](CP2E_Six_Lamps_Ping_Pong.cxp) secara offline, dengan `CP2E / E → Main (00) → Six_Lamp_Ping_Pong`. Pertahankan mode timer/counter BCD. [Catatan verifikasi](verification.json) memisahkan bukti editor, model, dan PLC fisik.
