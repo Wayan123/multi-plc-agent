@@ -5,6 +5,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- Add a [read-only CP2E six-lamp signal map and scan trace](examples/omron/cp2e-e20dr-a-six-lamps-ping-pong/) for comparison with the Weintek offline trainer. No PLC transport or change to the ladder.
 - Add a [DVP-ES2 batch example](examples/delta/08-es2-batch-progress/) and template to WPLSoft 2.52. ES2 and SS2 writes support segment comments, edge contacts, signed comparisons, MOV/ADD/SUB/MUL and guarded DIV. Native readback checks model, instructions, requested device comments and segment placement. Rebuilding a populated project requires `overwrite: true` and keeps a unique backup.
 - Add a [TM221C24R batch example](examples/schneider/08-batch-progress/) and a second Machine Expert - Basic template. M221 now supports word comparisons, assignment, arithmetic with guarded division and down-counting. Counter presets use the native 0–9999 range. LD conversion checks saved expressions and presets when expected rungs are supplied.
 - Import [Haiwell Happy LD blocks](backends/haiwell/) into new AT16S0T/P projects with `method: "hwb"` and `--workspace`. Includes nested branches, TON time bases, saved block and IL checks, and offline compilation. The keyboard writer now requires `overwrite: true` and never replaces an existing backup. Close Happy before running either writer.

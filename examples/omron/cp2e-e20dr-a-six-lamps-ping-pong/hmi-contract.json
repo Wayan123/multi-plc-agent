@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "example_id": "cp2e-e20dr-a-six-lamps-ping-pong",
+  "model": "CP2E-E20DR-A",
+  "sha256": {
+    "program.json": "9c6c20bee48e99c66b55a4ae508de49e7dd98eb062bf127d5fbc0ca3cfb3d544",
+    "CP2E_Six_Lamps_Ping_Pong.cxp": "511a1bb5df5d57a8ddb50d44fb43e82be4919605a649598eb18f75fa056e246a",
+    "verification.json": "39915dee3651e2363216a6c90a8fd541fca17f29c037530e5e9486deeb030f12",
+    "signals.csv": "f542139bececd9b3fcc1e4cc8a7e2abb3d0e774e4ab29da17d5a147cd904d77a"
+  },
+  "scan_step_ms": 100,
+  "period_ms": 1000,
+  "trips": 5,
+  "model_masks": [0, 1, 2, 4, 8, 16, 32, 16, 8, 4, 2, 1, 2, 4, 8, 16, 32, 16, 8, 4, 2, 1, 2, 4, 8, 16, 32, 16, 8, 4, 2, 1, 2, 4, 8, 16, 32, 16, 8, 4, 2, 1, 2, 4, 8, 16, 32, 16, 8, 4, 2, 1, 0]
+}

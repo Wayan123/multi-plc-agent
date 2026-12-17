@@ -1,4 +1,6 @@
 """End-to-end scan-model checks of the CP2E ping-pong ladder source."""
+import csv
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
@@ -35,6 +37,38 @@ class OmronPingPongTest(unittest.TestCase):
         for lamp, scans in trace[:-1]:
             self.assertIn(scans, (10, 11), f'wrong dwell for lamp {lamp:02}')
         self.assertGreaterEqual(trace[-1][1], 100, 'must remain dark after fifth return')
+
+    def test_hmi_revision_matches_saved_project_and_actual_scan_transitions(self):
+        folder = PROJECT.parent
+        contract = json.loads((folder / 'hmi-contract.json').read_bytes())
+        receipt = json.loads((folder / 'verification.json').read_bytes())
+        program = json.loads(PROJECT.read_bytes())
+        self.assertEqual(contract['example_id'], program['id'])
+        self.assertEqual(contract['model'], program['model'])
+        self.assertEqual([program['device'], program['cpu']], receipt['cpu_profile'])
+        expected = {'program.json', 'CP2E_Six_Lamps_Ping_Pong.cxp', 'signals.csv', 'verification.json'}
+        self.assertEqual(set(contract['sha256']), expected)
+        for name, digest in contract['sha256'].items():
+            self.assertEqual(sha256((folder / name).read_bytes()).hexdigest(), digest, name)
+        for name, digest in receipt['sha256'].items():
+            self.assertEqual(contract['sha256'][name], digest)
+
+        with (folder / 'signals.csv').open(encoding='utf-8', newline='') as source:
+            rows = list(csv.DictReader(source))
+        coils = [op.split()[1] for rung in self.rungs for op in rung['instructions']
+                 if op.startswith('OUT 100.')]
+        self.assertEqual(coils, [f'100.{i:02}' for i in range(6)])
+        self.assertEqual([(r['signal'], r['address'], r['type'], r['unit'], r['hmi_access']) for r in rows],
+                         [(f'lamp_{i:02}', coil, 'BOOL', 'bool', 'read') for i, coil in enumerate(coils, 1)])
+        machine = Machine()
+        observed = []
+        for _ in range(701):
+            self.scan(machine)
+            mask = machine.word('100')
+            if not observed or observed[-1] != mask:
+                observed.append(mask)
+        self.assertEqual(contract['model_masks'], observed)
+        self.assertEqual(observed, [0] + [1 << (i - 1) for i in EXPECTED] + [0])
 
     def test_exact_five_round_trips_then_stays_off(self):
         self.assert_complete_run(Machine())

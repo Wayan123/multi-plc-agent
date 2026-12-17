@@ -10,6 +10,12 @@ This is a separate program for the isolated six-lamp trainer. No change to the o
 
 Trainer lamps 01–06 map in order to CIO `100.00`–`100.05`. The ladder keeps one active phase in `W0.00`–`W0.09`, snapshots the previous phase in `W1`, and uses the `W2.00` timer pulse to advance exactly one phase per scan. `CNT 0001 #0005` counts returns to lamp 01. After the fifth return, the next timer pulse clears the final phase without enabling another. The six physical coils each have a single writer.
 
+## Read-only HMI contract
+
+[signals.csv](signals.csv) describes the six BOOL output commands, not feedback. [hmi-contract.json](hmi-contract.json) pins the ladder, saved CXP, original receipt and signal map. `model_masks` contains the changes observed over 701 model scans at 100 ms per scan. Bit 0 represents lamp 01. The first and last masks are dark. The model test below compares every transition and the six ordered OUT coils with these files. A changed hash requires review, not an automatic update.
+
+Use this directory as the absolute `--cp2e-source` for the separate [multi-hmi-agent](https://github.com/Wayan123/multi-hmi-agent) Weintek replay. The HMI can compare local simulation with the model without a PLC connection. This standalone trainer is not part of the numbered `check_sync.py` catalog.
+
 ## Review and verify
 
 1. Review [ladder source](program.json). Open a copy of [the CXP](CP2E_Six_Lamps_Ping_Pong.cxp) offline in CX-Programmer. Select `CP2E / E → Main (00) → Six_Lamp_Ping_Pong`. Retain BCD timer/counter mode. The [verification receipt](verification.json) separates editor, model and physical evidence.
