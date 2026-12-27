@@ -111,7 +111,7 @@ The existing `HMI-AI/examples/conveyor/signals.csv` describes the earlier demos;
 
 Analysis smoke evidence (2026-11-02): an actual WPLSoft backend subprocess was discovered and called through `Router`; `delta_validate` returned expected IL without opening vendor software. The actual HMI stdio server exposed only its three read/check tools. The existing cross-project checker passed for seven Omron examples, two consumer indices (HMI-AI and Content Studio), and HMI bindings. These observations establish existing contracts, not SV3/CX7000 build or simulation support.
 
-The [Haiwell SCADA and LabVIEW plan](docs/superpowers/plans/2026-12-10-hmi-labview-plc.md) uses the Omron CP2E six-lamp trainer as its first target. The Haiwell offline export has passed local structural checks, but native import and simulation are unverified. Serial PLC access is on hold, and the LabVIEW track is on hold pending environment verification.
+The [Haiwell SCADA and LabVIEW plan](docs/superpowers/plans/2026-12-10-hmi-labview-plc.md) uses the Omron CP2E six-lamp trainer as its first target. The Haiwell offline export has passed local structural checks. Since that plan was written, the operator has reported a successful manual display import through **Display → Import** ([guide](https://github.com/Wayan123/multi-hmi-agent/blob/main/examples/haiwell/README.md)). This does not cover every file, and compile results, a compared save/reopen and simulation remain unverified. Serial PLC access is on hold, and the LabVIEW track is on hold pending environment verification.
 
 
 

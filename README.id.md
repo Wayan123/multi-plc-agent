@@ -50,7 +50,7 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 
 [Rencana integrasi HMI](docs/superpowers/plans/2026-12-10-hmi-labview-plc.md) berfokus pada pemantauan enam lampu trainer Omron CP2E tanpa menulis ke PLC. Keduanya bukan backend pemrograman PLC.
 
-- [ ] **Haiwell Cloud SCADA Develop**: buat dan buka ulang layar di editor Haiwell, lalu uji urutan lampu lewat simulasi offline. Koneksi serial ke PLC masih ditunda.
+- [ ] **Haiwell Cloud SCADA Develop**: operator melaporkan impor layar secara manual berhasil, tetapi belum semua berkas diperiksa di editor. Ikuti [panduan impornya](https://github.com/Wayan123/multi-hmi-agent/blob/main/examples/haiwell/README.id.md). Berikutnya, kompilasi, buka ulang, dan bandingkan layar yang tersimpan, lalu uji urutan lampu lewat simulasi offline. Koneksi serial ke PLC masih ditunda.
 - [ ] **NI LabVIEW sebagai HMI PLC**: buat VI untuk memutar ulang urutan enam lampu secara offline dan menandai data yang kedaluwarsa atau tidak tersedia. Pengerjaan ditunda hingga lingkungan pengembangan LabVIEW tersedia.
 
 ### Rincian

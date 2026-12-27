@@ -51,7 +51,7 @@ A box is checked only after the tool was run on real software: program written, 
 
 [Planned HMI integrations](docs/superpowers/plans/2026-12-10-hmi-labview-plc.md) use the Omron CP2E six-lamp trainer for read-only monitoring. Neither is a PLC programming backend.
 
-- [ ] **Haiwell Cloud SCADA Develop**: build and reopen the screen in the native editor, then test the lamp sequence in offline simulation. Serial PLC access is on hold.
+- [ ] **Haiwell Cloud SCADA Develop**: the operator reported a successful manual display import; not every file has been checked in the editor. Follow the [import guide](https://github.com/Wayan123/multi-hmi-agent/blob/main/examples/haiwell/README.md). Next, compile, reopen and compare the saved screen, then test the lamp sequence in offline simulation. Serial PLC access is on hold.
 - [ ] **NI LabVIEW as a PLC HMI**: create a VI that replays the six lamp states offline and flags stale or missing data. On hold until the LabVIEW development environment is available.
 
 ### Details
