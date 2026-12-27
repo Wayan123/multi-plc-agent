@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-13",
+  "software": "Haiwell Happy V2.2.13.240603 EN",
+  "model": "AT16S0T/P",
+  "authorship": "haiwell_write_ladder through the multi-plc-agent stdio router",
+  "canonical_rungs": 5,
+  "simulation_verified": false,
+  "hardware_verified": false,
+  "functional_safety_verified": false,
+  "native_receipt": {
+    "method": "hwb",
+    "ok": true,
+    "written": true,
+    "rungs": 5,
+    "aliases_not_used_in_ladder": [],
+    "il_matches": true,
+    "block_matches": true,
+    "components_match": true,
+    "il": [
+      "LD          X0",
+      "AND         X1",
+      "LD          X2",
+      "LD          X3",
+      "ORI         X4",
+      "ANDB",
+      "ORB",
+      "OUT         M0",
+      "LD          M0",
+      "TON.10ms    10, T0, TV0",
+      "LD          T0",
+      "TON.100ms   10, T1, TV1",
+      "LD          T1",
+      "TON.1s      2, T2, TV2",
+      "LD          T2",
+      "OUT         Y0"
+    ],
+    "error_count": 0,
+    "warning_count": 0,
+    "summary": [
+      "Error number:0    Warning number:0",
+      "Hardware configuration:79    Program:131    Used capacity:210",
+      "CPU Module:AT16S0T/P    Program capacity:48000"
+    ]
+  },
+  "files": {
+    "nested-timers.json": "c397c9805e3de6f644e56c47db4d806f91c4028dc8237e0d42c4155ee3be3f5c",
+    "nested-timers.gpc": "c0d35c7c189437d9ccb9923fa0e9c474dfae0384d126bffa6c26c8c162855b75"
+  },
+  "limitations": [
+    "One editor build and one offline CPU profile. No simulator, timing or hardware result."
+  ]
+}
