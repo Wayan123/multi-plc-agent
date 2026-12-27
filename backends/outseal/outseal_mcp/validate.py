@@ -2,7 +2,8 @@
 
 Outseal Studio's own Test does not reject out-of-range I/O (for example
 R.99 on a Nano), so this module checks addresses against each board's
-documented I/O counts, plus instruction names and argument counts.
+documented I/O counts, plus instruction names, argument counts and
+duplicate coils.
 """
 from __future__ import annotations
 
@@ -32,6 +33,8 @@ ARITY: dict[str, int] = {
 OUTPUT_KINDS = {"OUT", "OUTN", "OUTL", "OUTU", "TON", "TOF", "RTO", "CTU", "CTD", "RST", "ADD", "SUB",
                 "MUL", "DIV", "NEG", "SET", "SPWM", "FOR", "FOF"}
 BIT_KINDS = {"NO", "NC", "OUT", "OUTN", "OUTL", "OUTU", "FOR", "FOF"}
+WRITERS = {"OUT", "OUTN", "OUTL", "OUTU", "TON", "TOF", "RTO", "CTU", "CTD"}
+LATCH = {"OUTL", "OUTU"}
 
 SUFFIXES = {"T": {"EN", "TT", "DN"}, "C": {"CU", "CD", "DN", "OV", "UN"}, "P": {"EN", "ST", "ON", "OFF"}}
 WORD_SUFFIXES = {"T": {"PRE", "ACC"}, "C": {"PRE", "ACC"}}
@@ -133,6 +136,31 @@ def _check_rung(r: Rung, board, where: str) -> list[Finding]:
     return out
 
 
+def _writers(elements: list[Element]):
+    for e in elements:
+        for leg in e.legs or []:
+            yield from _writers(leg)
+        if e.kind in WRITERS and e.args and (m := ADDRESS.match(e.args[0])):
+            yield e.kind, f"{m[1]}.{int(m[2])}"
+
+
+def _check_duplicates(rungs: list[Rung], diagram: str) -> list[Finding]:
+    out: list[Finding] = []
+    seen: dict[str, list[tuple[str, int]]] = {}
+    for i, r in enumerate(rungs):
+        for kind, addr in _writers(r.elements):
+            earlier = seen.setdefault(addr, [])
+            for first, at in earlier:
+                # Latch/unlatch pairs and one up/down counter share a device on purpose.
+                if not {first, kind} <= LATCH and {first, kind} != {"CTU", "CTD"}:
+                    out.append(Finding("error", f"{diagram} rung {i}",
+                                       f"duplicate coil: {addr} is already written by {first} in {diagram} rung {at} "
+                                       "(counted from 0); a later one overrides an earlier one, so write it once"))
+                    break
+            earlier.append((kind, i))
+    return out
+
+
 def validate(project: Project) -> list[Finding]:
     board = BOARDS.get(project.hardware)
     out: list[Finding] = []
@@ -142,14 +170,7 @@ def validate(project: Project) -> list[Finding]:
     for name, rungs in (("Initial", project.initial), ("Main", project.main)):
         for i, r in enumerate(rungs):
             out += _check_rung(r, board, f"{name} rung {i}")
-    writers: dict[str, list[str]] = {}
-    for i, r in enumerate(project.main):
-        for e in r.elements:
-            if e.kind == "OUT":
-                writers.setdefault(e.args[0], []).append(f"Main rung {i}")
-    for addr, places in writers.items():
-        if len(places) > 1:
-            out.append(Finding("warning", ", ".join(places), f"{addr} is driven by OUT in several rungs; the last one wins"))
+        out += _check_duplicates(rungs, name)
     for addr in project.aliases:
         if not ADDRESS.match(addr):
             out.append(Finding("error", "aliases", f"alias key {addr!r} is not an Outseal address"))
