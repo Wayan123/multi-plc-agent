@@ -53,6 +53,8 @@ A backend is a stdio MCP server under `backends/<vendor>/<vendor>_mcp/`. Copy th
 py -3 -m pytest tests backends tools -q
 ```
 
+To run the Linux half of CI for one commit on your own [instabox](https://instabox.sh) sandbox, use `scripts/instabox-ci.sh`. It does not replace the Windows checks on GitHub Actions.
+
 Add only tests that would catch a real bug. One topic per PR. Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for any change a user would notice.
 
 Reviews and merges are done by the people in [MAINTAINERS.md](MAINTAINERS.md). Releases follow [RELEASING.md](RELEASING.md).
