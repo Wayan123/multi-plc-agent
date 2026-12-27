@@ -298,7 +298,7 @@ py -3 -m pip install .
 copy config.example.json config.json
 ```
 
-The router has no dependencies outside the Python standard library (3.10+). The in-repo backends that drive a desktop program need a Windows Python with `pywinauto` and `pywin32` (`py -3 -m pip install pywinauto pywin32`). CODESYS and Beckhoff need no extra Python packages; Beckhoff requires its installed public engineering SDK and standard libraries, detailed in [its setup guide](backends/beckhoff/). The shared IEC codec is installed with the root package; source-only backend launches can instead put this checkout root on `PYTHONPATH`.
+The router has no dependencies outside the Python standard library (3.10+). The in-repo backends that drive a desktop program need a Windows Python with `pywinauto` and `pywin32` (`py -3 -m pip install pywinauto pywin32`). CODESYS and Beckhoff need no extra Python packages; Beckhoff requires its installed public engineering SDK and standard libraries, detailed in [its setup guide](backends/beckhoff/).
 
 Edit `config.json`, or set the variables it refers to:
 

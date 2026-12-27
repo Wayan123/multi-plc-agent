@@ -28,7 +28,7 @@ The tested installation provides:
 - Registered `TcXaeShell.DTE.17.0` and the installed standard PLC/project templates.
 - Resolved `Tc2_Standard` 3.4.7.0, `Tc2_System` 3.10.2.0, `Tc3_Module` 3.4.7.0 and `Tc3_GlobalTypes` 1.0.0.0. Their minimal package IDs are `TwinCAT.XAE.PLC.Lib.Tc2_Standard`, `TwinCAT.XAE.PLC.Lib.Tc2_System` and `TwinCAT.XAE.PLC.Lib.Tc3_Module`; the unqualified rollup `TwinCAT.XAE.PLC.Lib` is not a valid substitute.
 - Microsoft .NET Framework C# compiler, Windows SDK `TlbImp.exe`, and the VS2022 public `EnvDTE`/`EnvDTE80`/`Microsoft.VisualStudio.Interop` assemblies.
-- Python 3.10+ and the root `multi-plc-agent` package, or the checkout root on `PYTHONPATH`. No extra Python package is required by this backend.
+- Python 3.10+ and this checkout. No extra Python package is required by this backend.
 
 Nothing is installed automatically. Check local package ownership before installing dependencies. `--sdk`, `--public-assemblies`, `--compiler` and `--tlbimp` select already installed SDK components; defaults match the verified workstation. Missing components cause an actionable error, never a fabricated compiler success. Other versions/editions are unverified.
 
@@ -36,12 +36,11 @@ The original C# worker is compiled once per server process against those public 
 
 ## Start through the router
 
-The `twincat` entry in [`config.example.json`](../../config.example.json) uses vendor `beckhoff`, prefix `beckhoff_`, and the checkout root on `PYTHONPATH`. Enable only the backends you intend to use. The existing `delta_` WPLSoft tools are unchanged; DIADesigner SV3 remains a separate unverified target.
+The `twincat` entry in [`config.example.json`](../../config.example.json) uses vendor `beckhoff` and prefix `beckhoff_`. Enable only the backends you intend to use. The existing `delta_` WPLSoft tools are unchanged; DIADesigner SV3 remains a separate unverified target.
 
 Standalone from the checkout root, in PowerShell:
 
 ```powershell
-$env:PYTHONPATH = (Get-Location).Path
 python -m backends.beckhoff.beckhoff_mcp --allow-write --workspace "D:\PLC-Examples\Beckhoff"
 ```
 
