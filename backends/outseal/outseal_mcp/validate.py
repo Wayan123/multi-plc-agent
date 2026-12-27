@@ -33,8 +33,9 @@ ARITY: dict[str, int] = {
 OUTPUT_KINDS = {"OUT", "OUTN", "OUTL", "OUTU", "TON", "TOF", "RTO", "CTU", "CTD", "RST", "ADD", "SUB",
                 "MUL", "DIV", "NEG", "SET", "SPWM", "FOR", "FOF"}
 BIT_KINDS = {"NO", "NC", "OUT", "OUTN", "OUTL", "OUTU", "FOR", "FOF"}
-WRITERS = {"OUT", "OUTN", "OUTL", "OUTU", "TON", "TOF", "RTO", "CTU", "CTD"}
-LATCH = {"OUTL", "OUTU"}
+# These change a bit only when triggered and otherwise hold it, so several may share one bit.
+HOLDING = {"OUTL", "OUTU", "FOR", "FOF"}
+WRITERS = HOLDING | {"OUT", "OUTN", "TON", "TOF", "RTO", "CTU", "CTD"}
 
 SUFFIXES = {"T": {"EN", "TT", "DN"}, "C": {"CU", "CD", "DN", "OV", "UN"}, "P": {"EN", "ST", "ON", "OFF"}}
 WORD_SUFFIXES = {"T": {"PRE", "ACC"}, "C": {"PRE", "ACC"}}
@@ -151,8 +152,8 @@ def _check_duplicates(rungs: list[Rung], diagram: str) -> list[Finding]:
         for kind, addr in _writers(r.elements):
             earlier = seen.setdefault(addr, [])
             for first, at in earlier:
-                # Latch/unlatch pairs and one up/down counter share a device on purpose.
-                if not {first, kind} <= LATCH and {first, kind} != {"CTU", "CTD"}:
+                # Holding outputs and one up/down counter share a device on purpose.
+                if not {first, kind} <= HOLDING and {first, kind} != {"CTU", "CTD"}:
                     out.append(Finding("error", f"{diagram} rung {i}",
                                        f"duplicate coil: {addr} is already written by {first} in {diagram} rung {at} "
                                        "(counted from 0); a later one overrides an earlier one, so write it once"))

@@ -57,7 +57,8 @@ INSTRUCTIONS = (
     "{kind: TON, args: [T.1, <time base ms: 1000|100|10|1>, <preset>]} so [T.1, 1000, 3] is 3 s. "
     "Counter: {kind: CTU, args: [C.1, <preset>, <3rd field, use 0>]}. A rung ends with an output "
     "(OUT, OUTL/OUTU latch/unlatch, TON, CTU, RST, ...) or a branch whose legs each end with one. "
-    "Write each output, bit and timer once per diagram; only OUTL/OUTU, or CTU with CTD, may share a device. "
+    "Write each output, bit and timer once per diagram; only OUTL/OUTU/FOR/FOF, or CTU with CTD, "
+    "may share a device. FOR/FOF flip a bit on the rising/falling edge of the rung. "
     "Call outseal_validate before outseal_write_project, then outseal_compile to run Outseal "
     "Studio's Test. outseal_compile reports compiler errors; it does not upload to a PLC."
 )
