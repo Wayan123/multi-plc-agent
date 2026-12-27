@@ -112,13 +112,13 @@ def test_tools_are_prefixed_and_routed_to_their_backend(config):
     make, backend = config
     router = _router(load_config(make({
         "gx": backend("mitsubishi", ["create_project", "list_projects"]),
-        "tia": backend("siemens", ["Connect", "CompileSoftware"]),
+        "tia": backend("siemens", ["Connect", "SaveProject"]),
     })))
     try:
         names = {tool["name"] for tool in router.list_tools()["tools"]}
-        assert {"mitsubishi_create_project", "siemens_CompileSoftware", LIST_TOOL} <= names
-        result = router.call_tool({"name": "siemens_CompileSoftware", "arguments": {"softwarePath": "PLC_1"}})
-        assert _payload(result) == {"called": "CompileSoftware", "args": {"softwarePath": "PLC_1"}}
+        assert {"mitsubishi_create_project", "siemens_SaveProject", LIST_TOOL} <= names
+        result = router.call_tool({"name": "siemens_SaveProject", "arguments": {"softwarePath": "PLC_1"}})
+        assert _payload(result) == {"called": "SaveProject", "args": {"softwarePath": "PLC_1"}}
     finally:
         router.stop()
 

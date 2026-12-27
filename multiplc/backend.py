@@ -4,6 +4,7 @@ from __future__ import annotations
 import collections
 import json
 import os
+import re
 import subprocess
 import threading
 from dataclasses import dataclass, field
@@ -273,6 +274,20 @@ class Backend:
             text = line.decode("utf-8", "replace").rstrip()
             if text:
                 self._stderr.append(text)
+
+
+def local_path(path: str) -> str:
+    """Path of a backend's file as the router can open it (Windows backend, router in WSL)."""
+    if os.name == "posix" and (drive := re.match(r"([A-Za-z]):[\\/]", path)):
+        return f"/mnt/{drive[1].lower()}/" + path[3:].replace("\\", "/")
+    return path
+
+
+def backend_path(spec: BackendSpec, path: str) -> str:
+    """Path of a router's file as the backend can open it."""
+    if os.name == "posix" and spec.command.lower().endswith(".exe"):
+        return subprocess.run(["wslpath", "-w", path], capture_output=True, text=True, check=True).stdout.strip()
+    return path
 
 
 class BackendRPCError(BackendError):

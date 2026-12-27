@@ -110,7 +110,7 @@ def check_project(backend: Backend) -> list[str]:
         raise BackendError(f"unexpected reply: {type(error).__name__}: {error}") from error
 
 
-def refusal(backend: Backend, tool: str) -> dict[str, Any] | None:
+def refusal(backend: Backend, tool: str, arguments: dict[str, Any]) -> dict[str, Any] | None:
     if tool != COMMIT_TOOL:
         return None
     try:
@@ -122,5 +122,5 @@ def refusal(backend: Backend, tool: str) -> dict[str, Any] | None:
     return None
 
 
-def annotate(backend: Backend, tool: str, result: dict[str, Any]) -> dict[str, Any]:
+def annotate(backend: Backend, tool: str, arguments: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
     return result

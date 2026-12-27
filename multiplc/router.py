@@ -7,13 +7,13 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, TextIO
 
-from . import __version__, mitsubishi_coils, omron_coils
+from . import __version__, mitsubishi_coils, omron_coils, siemens_coils
 from .backend import Backend, BackendError, BackendRPCError, BackendSpec, PendingReply
 
 PROTOCOL_VERSION = "2025-06-18"
 LIST_TOOL = "list_plc_backends"
 # External backends that accept duplicate coils; the router checks for them.
-COIL_CHECKS = {"mitsubishi": mitsubishi_coils, "omron": omron_coils}
+COIL_CHECKS = {"mitsubishi": mitsubishi_coils, "omron": omron_coils, "siemens": siemens_coils}
 
 INSTRUCTIONS = (
     "multi-plc-agent routes to one MCP server per PLC engineering tool. Tool names start with the "
@@ -131,10 +131,10 @@ class Router:
             check = COIL_CHECKS.get(backend.spec.vendor)
             if check and original in check.EDIT_TOOLS:
                 with self._edits[backend.spec.name]:
-                    if refusal := check.refusal(backend, original):
+                    if refusal := check.refusal(backend, original, arguments):
                         return _text_result(refusal, is_error=True)
                     result = backend.request("tools/call", {"name": original, "arguments": arguments}, reply=reply)
-                    return check.annotate(backend, original, result)
+                    return check.annotate(backend, original, arguments, result)
             return backend.request("tools/call", {"name": original, "arguments": arguments}, reply=reply)
         except BackendRPCError:
             raise
