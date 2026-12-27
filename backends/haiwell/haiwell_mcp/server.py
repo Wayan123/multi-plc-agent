@@ -43,6 +43,7 @@ INSTRUCTIONS = (
     "Haiwell addresses: inputs X0.., outputs Y0.., internal relays M0.., timers T0.., counters C0... "
     "Rung elements: contacts {kind: NO|NC, args: [addr], note?}, parallel {branch: [[contact], [contact, ...], ...]} "
     "then exactly one output: OUT [coil], SET [bit], RST [target], TON [Tn, ticks], CTU [Cn, preset]. "
+    "Write each address from one rung only: a second OUT, TON or CTU, or OUT mixed with SET/RST, is rejected. "
     "Pass the same method to validate and write_ladder. method=hwb: new path only, no new_project, "
     "AT16S0T/P, two branch levels, 16 IL operations per rung, TON time_base 10ms/100ms/1s (default 1s). "
     "Saves, reopens, compares and compiles. Default keys: existing copy, overwrite=true, single-contact "
@@ -58,7 +59,7 @@ def _tools() -> list[dict[str, Any]]:
          "inputSchema": schema({})},
         {"name": "new_project", "description": "Create a .gpc project from a template (one empty LD block MainLD). Refuses to overwrite.",
          "inputSchema": schema({"path": {"type": "string"}, "template": {"type": "string"}}, ["path"])},
-        {"name": "validate", "description": "Check rungs for the selected writing method and return expected IL. Writes nothing.",
+        {"name": "validate", "description": "Check rungs for the selected writing method, including duplicate coils, and return expected IL. Writes nothing.",
          "inputSchema": schema(LADDER_PROPS, ["rungs"])},
         {"name": "write_ladder", "description": "hwb: create a new .gpc only after saved IL and compile checks. keys: replace the first block of an existing .gpc with overwrite=true; keep .bak.",
          "inputSchema": schema({**LADDER_PROPS, "path": {"type": "string"},

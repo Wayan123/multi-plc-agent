@@ -110,6 +110,7 @@ def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None,
         return [Finding("error", None, "no rungs")]
     if block and len(rungs) > 128:
         return [Finding("error", None, "hwb supports at most 128 rungs")]
+    writers: dict[str, tuple[str, int]] = {}  # address -> first OUT/SET/RST/TON/CTU and its rung
     for i, rung in enumerate(rungs):
         if not isinstance(rung, dict) or not isinstance(rung.get("elements"), list):
             err(i, "rung must be {comment?, elements: [...]}")
@@ -147,6 +148,12 @@ def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None,
         note(i, output)
         if block and len(out) == before and len(expected_il([rung])) > 16:
             err(i, "hwb supports at most 16 IL instructions per rung, including branch joins")
+        if kind == "RST" and addr[0] in "TC":
+            continue  # resetting a timer or counter is not a second coil
+        first, at = writers.setdefault(addr, (kind, i))
+        if at != i and not {first, kind} <= {"SET", "RST"}:
+            err(i, f"duplicate coil: {addr} is already written by {first} in rung {at} (counted from 0); "
+                   "a later rung overrides an earlier one, so write it once")
     if aliases is not None and not isinstance(aliases, dict):
         err(None, "aliases must be an address-to-comment object")
     else:
