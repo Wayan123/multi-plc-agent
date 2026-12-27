@@ -49,6 +49,11 @@ A box is checked only after the tool was run on real software: program written, 
 - [ ] ABB Automation Builder
 - [ ] B&R Automation Studio
 
+[Planned HMI integrations](docs/superpowers/plans/2026-12-10-hmi-labview-plc.md) use the Omron CP2E six-lamp trainer for read-only monitoring. Neither is a PLC programming backend.
+
+- [ ] **Haiwell Cloud SCADA Develop**: build and reopen the screen in the native editor, then test the lamp sequence in offline simulation. Serial PLC access is on hold.
+- [ ] **NI LabVIEW as a PLC HMI**: create a VI that replays the six lamp states offline and flags stale or missing data. On hold until the LabVIEW development environment is available.
+
 ### Details
 
 | Vendor | Software | Backend | How it writes | Verified on |

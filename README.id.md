@@ -48,6 +48,11 @@ Kotak dicentang hanya setelah software benar-benar dijalankan: program ditulis, 
 - [ ] ABB Automation Builder
 - [ ] B&R Automation Studio
 
+[Rencana integrasi HMI](docs/superpowers/plans/2026-12-10-hmi-labview-plc.md) berfokus pada pemantauan enam lampu trainer Omron CP2E tanpa menulis ke PLC. Keduanya bukan backend pemrograman PLC.
+
+- [ ] **Haiwell Cloud SCADA Develop**: buat dan buka ulang layar di editor Haiwell, lalu uji urutan lampu lewat simulasi offline. Koneksi serial ke PLC masih ditunda.
+- [ ] **NI LabVIEW sebagai HMI PLC**: buat VI untuk memutar ulang urutan enam lampu secara offline dan menandai data yang kedaluwarsa atau tidak tersedia. Pengerjaan ditunda hingga lingkungan pengembangan LabVIEW tersedia.
+
 ### Rincian
 
 | Vendor | Software | Backend | Cara menulis | Diverifikasi di |
