@@ -16,6 +16,9 @@ dist/
 *.m4v
 media-for-gdrive/
 
+# Local research notes and drafts
+/outputs/
+
 # Local engineering output and backups
 *.bak
 *.project
