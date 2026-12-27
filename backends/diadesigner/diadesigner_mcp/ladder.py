@@ -70,6 +70,19 @@ def plan(rungs: list) -> tuple[list, list[str]]:
     return networks, expected + ['END']
 
 
+def reject_duplicate_coils(rungs: list) -> None:
+    """Refuse new logic that plan() accepts; projects saved earlier must stay readable."""
+    writers = {}
+    for n, rung in enumerate(rungs, 1):
+        kind, addr = rung['elements'][-1]['kind'], rung['elements'][-1]['args'][0]
+        if kind == 'RST' and addr[0] == 'C':
+            continue  # resetting a counter is not a second coil
+        first, at = writers.setdefault(addr, (kind, n))
+        if at != n and not {first, kind} <= {'SET', 'RST'}:
+            raise ValueError(f'Duplicate coil in network {n}: {addr} is already written by {first} in network {at} '
+                             '(counted from 1); a later network overrides an earlier one, so write it once')
+
+
 def verify(text: str, expected: list[str]) -> list[str]:
     actual = [' '.join(line.split()) for line in text.splitlines() if line.strip()]
     for n, (got, want) in enumerate(zip_longest(actual, expected), 1):

@@ -117,6 +117,34 @@ def test_validate_rejects(program, variables, rungs, fragment):
     assert any(fragment in m for m in messages), messages
 
 
+def last(kind, *args):
+    return {"elements": [c("StartPB"), {"kind": kind, "args": list(args)}]}
+
+
+@pytest.mark.parametrize("first, second", [
+    (last("OUT", "Run"), last("OUT", "Run")),
+    (last("OUT", "Run"), last("SET", "Run")),
+    (last("RST", "Run"), last("OUT", "Run")),
+    (last("TON", "T1", "T#3s"), last("TON", "t1", "T#5s")),
+    (last("CTU", "C1", "5", "CountReset"), last("TON", "C1", "T#5s")),
+])
+def test_duplicate_coil_names_both_rungs(first, second):
+    findings = validate("P", VARS, [first, last("OUT", "Motor"), second])
+    kind, name = first["elements"][-1]["kind"], second["elements"][-1]["args"][0]
+    assert [f.rung for f in findings] == [2]
+    assert f"{name} is already written by {kind} in rung 0" in findings[0].message
+
+
+def test_set_reset_pairs_are_not_duplicate_coils():
+    assert validate("P", VARS, [last("SET", "Run"), last("SET", "Run"), last("RST", "Run"), last("OUT", "Motor")]) == []
+
+
+def test_duplicate_coil_never_reaches_the_editor():
+    result = server.Server(None, None, allow_write=True).call(
+        "write_program", {"program": "P", "variables": VARS, "rungs": [last("OUT", "Run")] * 2})
+    assert result["written"] is False and result["findings"][0]["rung"] == 1
+
+
 def test_server_gates_writes_and_verifies_logic():
     off = server.Server(None, None, allow_write=False)
     with pytest.raises(PermissionError):

@@ -48,7 +48,9 @@ INSTRUCTIONS = (
     "CODESYS LD uses named IEC variables. Declare every BOOL in variables (optionally with an address such as "
     "%IX0.0 or %QX0.0). Rung elements: contacts {kind: NO|NC, args: [name]}, parallel {branch: [[...],[...]]} "
     "(nesting allowed), then one output: OUT/SET/RST [bool], TON/TOF/TP [instance, T#3S], CTU [instance, PV, "
-    "reset_bool]. Instances are declared automatically; contacts read them as <instance>.Q. Call codesys_validate, "
+    "reset_bool]. Instances are declared automatically; contacts read them as <instance>.Q. Write each variable, "
+    "address or instance from one rung only: a second OUT, timer or CTU, or OUT mixed with SET/RST, is rejected. "
+    "Call codesys_validate, "
     "then codesys_write_ladder (new .project, build, export back and compare), then codesys_build for a re-check. "
     "Nothing is downloaded to a PLC."
 )
@@ -59,7 +61,7 @@ def _tools() -> list[dict[str, Any]]:
         return {"type": "object", "properties": props, "required": list(required), "additionalProperties": False}
     return [
         {"name": "list_devices", "description": "Devices write_ladder can create a project for.", "inputSchema": schema({})},
-        {"name": "validate", "description": "Check variables and rungs (identifiers, types, addresses, outputs) and return the PLCopen XML and expected logic. Writes nothing.",
+        {"name": "validate", "description": "Check variables and rungs (identifiers, types, addresses, outputs, duplicate coils) and return the PLCopen XML and expected logic. Writes nothing.",
          "inputSchema": schema(LADDER_PROPS, ["rungs"])},
         {"name": "write_ladder", "description": "Create a CODESYS .project with the LD program, build it headless and verify the exported logic. An existing file is kept as <file>.bak only when overwrite=true.",
          "inputSchema": schema({**LADDER_PROPS, "path": {"type": "string"}, "device": {"type": "string", "enum": sorted(DEVICES), "default": "control_win_x64"},

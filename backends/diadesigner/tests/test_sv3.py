@@ -76,6 +76,34 @@ def test_reject_wrong_or_partial_vendor_logic(bad):
         verify(bad, expected)
 
 
+def network(kind, *args):
+    return {'elements': [contact('X0'), {'kind': kind, 'args': list(args)}]}
+
+
+@pytest.mark.parametrize('first, second', [
+    (network('OUT', 'Y0'), network('OUT', 'Y0')),
+    (network('OUT', 'M5'), network('SET', 'M5')),
+    (network('RST', 'Y1'), network('OUT', 'Y1')),
+    (network('TMR', 'T0', 'K30'), network('TMRH', 'T0', 'K50')),
+    (network('CNT', 'C0', 'K5'), network('CNT', 'C0', 'K5')),
+])
+def test_duplicate_coil_is_refused_before_the_desktop(tmp_path, first, second):
+    rungs = [first, network('OUT', 'Y7'), second]
+    kind, addr = first['elements'][-1]['kind'], first['elements'][-1]['args'][0]
+    server = Server(tmp_path, None, None, True)
+    for name, args in (('validate', {}), ('write_ladder', {'path': 'demo', 'hands_off': True})):
+        with pytest.raises(ValueError, match=f'network 3: {addr} is already written by {kind} in network 1'):
+            server.call(name, {**args, 'rungs': rungs})
+    assert not list(tmp_path.iterdir())
+    plan(rungs)  # compile and read_program still accept a project saved earlier
+
+
+def test_set_reset_and_counter_resets_are_not_duplicate_coils(tmp_path):
+    rungs = [network('SET', 'M0'), network('SET', 'M0'), network('RST', 'M0'), network('RST', 'C0'),
+             network('CNT', 'C0', 'K5'), network('RST', 'C0'), network('OUT', 'Y0'), network('OUT', 'M1')]
+    assert Server(tmp_path, None, None, False).call('validate', {'rungs': rungs})['ok']
+
+
 def test_server_rejects_target_or_unattended_ui(tmp_path):
     server = Server(tmp_path, None, None, False)
     with pytest.raises(ValueError, match='DVP28SV3'):

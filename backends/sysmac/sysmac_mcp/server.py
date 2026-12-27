@@ -38,7 +38,8 @@ INSTRUCTIONS = (
     "Sysmac Studio ladder uses named variables. Declare every BOOL in variables (program-local). Rung elements: "
     "contacts {kind: NO|NC, args: [name]}, parallel {branch: [[...],[...]]} (nesting allowed), then one output: "
     "OUT/SET/RST [bool], TON/TOF/TP [instance, T#3s], CTU [instance, PV, reset_bool]. Instances are declared "
-    "automatically; contacts read them as <instance>.Q. Call sysmac_validate, then sysmac_write_program (imports "
+    "automatically; contacts read them as <instance>.Q. Write each variable or instance from one rung only: a second "
+    "OUT, timer or CTU, or OUT mixed with SET/RST, is rejected. Call sysmac_validate, then sysmac_write_program (imports "
     "into a new session-owned project, assigns PrimaryTask and verifies after reopen), sysmac_build to "
     "re-check, sysmac_read_program for read-back. Map variables to I/O ports in Sysmac Studio's I/O Map yourself; "
     "nothing is transferred to a Controller. Uses the desktop: one call at a time."
@@ -51,7 +52,7 @@ def _tools() -> list[dict[str, Any]]:
     return [
         {"name": "list_devices", "description": "Controller models write_program can create a new project for.",
          "inputSchema": schema({})},
-        {"name": "validate", "description": "Check variables and rungs and return the IEC 61131-10 XML and expected logic. Writes nothing.",
+        {"name": "validate", "description": "Check variables and rungs, including duplicate coils, and return the IEC 61131-10 XML and expected logic. Writes nothing.",
          "inputSchema": schema(LADDER_PROPS, ["rungs"])},
         {"name": "write_program", "description": "Start with Sysmac closed. Import LD into a new or same-session project, assign PrimaryTask (Run), build and verify after reopen. Replacing an existing POU requires overwrite and creates a backup.",
          "inputSchema": schema({**LADDER_PROPS, "device": {"type": "string", "enum": DEVICES, "default": "NX1P2-1040DT"},

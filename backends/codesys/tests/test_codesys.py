@@ -88,6 +88,43 @@ def test_validate_rejects(variables, rungs, fragment):
     assert any(fragment in m for m in messages), messages
 
 
+def last(kind, *args):
+    return {"elements": [c("Start"), {"kind": kind, "args": list(args)}]}
+
+
+@pytest.mark.parametrize("first, second", [
+    (last("OUT", "Run"), last("OUT", "Run")),
+    (last("OUT", "Run"), last("SET", "Run")),
+    (last("RST", "Run"), last("OUT", "Run")),
+    (last("TON", "T1", "T#3S"), last("TON", "t1", "T#5S")),
+    (last("CTU", "C1", "5", "Reset"), last("TON", "C1", "T#5S")),
+])
+def test_duplicate_coil_names_both_rungs(first, second):
+    findings = validate("PLC_PRG", VARS, [first, last("OUT", "Motor"), second])
+    kind, name = first["elements"][-1]["kind"], second["elements"][-1]["args"][0]
+    assert [f.rung for f in findings] == [2]
+    assert f"{name} is already written by {kind} in rung 0" in findings[0].message
+
+
+def test_two_names_on_one_address_are_one_coil():
+    variables = VARS + [{"name": n, "type": "BOOL", "address": a}
+                        for n, a in (("Lamp", "%QX0.0"), ("Horn", "%QX0.0"), ("Fan", "%QX0.1"))]
+    assert validate("PLC_PRG", variables, [last("OUT", "Lamp"), last("OUT", "Fan")]) == []
+    findings = validate("PLC_PRG", variables, [last("OUT", "Lamp"), last("OUT", "Horn")])
+    assert "Horn (same address as Lamp) is already written by OUT in rung 0" in findings[0].message
+
+
+def test_set_reset_pairs_are_not_duplicate_coils():
+    assert validate("PLC_PRG", VARS, [last("SET", "Run"), last("SET", "Run"), last("RST", "Run"),
+                                      last("OUT", "Motor")]) == []
+
+
+def test_duplicate_coil_is_never_written(tmp_path):
+    result = server.Server("missing.exe", "p", True).call(
+        "write_ladder", {"path": str(tmp_path / "a.project"), "variables": VARS, "rungs": [last("OUT", "Run")] * 2})
+    assert result["written"] is False and not list(tmp_path.iterdir())
+
+
 def test_write_requires_flag_suffix_and_valid_input(tmp_path):
     with pytest.raises(PermissionError):
         server.Server("missing.exe", "p", False).call("write_ladder", {"path": str(tmp_path / "a.project"), "rungs": [SEAL]})

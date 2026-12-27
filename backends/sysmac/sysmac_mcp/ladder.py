@@ -102,6 +102,7 @@ def validate(program: str, variables: list[dict[str, Any]], rungs: list[dict[str
         m = MEMBER.match(ref)
         return m.group(1) in fbs if m else declared.get(ref) == "BOOL"
 
+    writers: dict[str, tuple[str, int]] = {}  # lower-case name -> first output kind and its rung
     for i, rung in enumerate(rungs):
         if not isinstance(rung, dict) or not isinstance(rung.get("elements"), list):
             err(i, "rung must be {comment?, elements: [...]}")
@@ -147,6 +148,10 @@ def validate(program: str, variables: list[dict[str, Any]], rungs: list[dict[str
                 err(i, f"CTU preset must be an integer 1..32767, got {args[1]!r}")
             if not is_bool(args[2]):
                 err(i, f"CTU reset {args[2]!r} must be a declared BOOL or <instance>.Q")
+        first, at = writers.setdefault(args[0].lower(), (kind, i))
+        if at != i and not {first, kind} <= {"SET", "RST"}:
+            err(i, f"duplicate coil: {args[0]} is already written by {first} in rung {at} (counted from 0); "
+                   "a later rung overrides an earlier one, so write it once")
     return out
 
 

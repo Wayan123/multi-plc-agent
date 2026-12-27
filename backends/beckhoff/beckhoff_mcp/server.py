@@ -30,7 +30,8 @@ PLATFORMS = {DEFAULT_TARGET: "TwinCAT RT (x64)", "cx7000": "TwinCAT OS (ARMV7-M)
 INSTRUCTIONS = (
     "Offline TwinCAT: rt-x64 by default, or target=cx7000 for ARMV7-M. Optional cx7028 maps digital "
     "BOOL variables on revision 0121 without hardware access. Reopen uses the saved profile. "
-    "Declare named IEC variables; "
+    "Declare named IEC variables; write each variable, address or instance from one rung only (a second OUT, "
+    "timer or CTU, or OUT mixed with SET/RST, is rejected); "
     "MAIN is called by PlcTask at 10 ms. Validate rung JSON, then write_ladder to a fresh solution "
     "inside the configured workspace. write_ladder builds, closes/reopens and independently compares "
     "vendor-exported LD, declarations and task binding. build and export_pou reopen in fresh owned "
@@ -70,7 +71,7 @@ def tools() -> list[dict]:
     path = {"path": {"type": "string", "description": "Solution .sln in a project subdirectory of the configured workspace."}}
     return [
         {"name": "list_targets", "description": "Supported offline compiler profiles, not an inventory of installed software or devices.", "inputSchema": _schema({})},
-        {"name": "validate", "description": "Validate MAIN rung JSON and return its expected semantics without filesystem writes.", "inputSchema": _schema(ladder, ["rungs"])},
+        {"name": "validate", "description": "Validate MAIN rung JSON, including duplicate coils, and return its expected semantics without filesystem writes.", "inputSchema": _schema(ladder, ["rungs"])},
         {"name": "write_ladder", "description": "Create an owned native solution, author LD, save/reopen, build and verify actual vendor readback. Explicit overwrite preserves the entire prior owned project in a sibling .bak directory.",
          "inputSchema": _schema({**path, **ladder, "overwrite": {"type": "boolean", "default": False}}, ["path", "rungs"])},
         {"name": "build", "description": "Reopen an owned solution in a fresh host and run the real native compiler. Report actual counts separately from failed-project count.", "inputSchema": _schema({**path, "target": target}, ["path"])},
