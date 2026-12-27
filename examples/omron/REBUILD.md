@@ -81,6 +81,8 @@ Run it with a Windows interpreter that can run the router; the backend configura
 
 Actual sequence: initialize router → discover backend → read empty project → add sections/rungs through Omron tools → validate → commit CXT/CXP → read back all instructions → check CPU. The loader does not treat MCP validation as a native compile.
 
+The router checks for duplicate coils when `omron_commit_project` is called and saves nothing if it finds one or cannot read every rung. The refusal lists both rungs, counted from 0. Correct them with `omron_replace_rung` and commit again. `omron_validate_project` does not report duplicate coils.
+
 After the build, open the new CXP in CX-Programmer, select the correct PLC and **PLC → Compile All PLC Programs**; record the model, version/check option and complete output. Going online or downloading is not required for this step. Compare read-back with the source; keep the receipt locally without exposing private paths. Regenerating the manifest and consumer pins is an explicit step after new evidence is approved, not an automatic fix when a check fails.
 
 File/New initially failed because of the CX-Server working project. Testing succeeded using an original text seed with a CPU profile supported by installation metadata, then opened/compiled in the editor. No clock/installation changes were made and no CP1E template was disguised as CP1H/CP2E. The seed text-format version name is not evidence of the compiler version; compiler evidence is recorded separately.
