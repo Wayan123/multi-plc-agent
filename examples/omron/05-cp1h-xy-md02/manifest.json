@@ -46,7 +46,7 @@
     }
   ],
   "files": {
-    "README.md": "6bd5bb3c91da9e7a78b604a94823f16c112667a17ae49efa7c9567a64b37a3d3",
+    "README.md": "3200e0d348d402bc3e9f70027444303c92818333888184b997de40055d1e683f",
     "cp1h-x40dt-d.il": "045b0e8fe8131a985c9975d7582f4c09df3b1b15e6e461ebae185e5c4271dd82",
     "cp1h-x40dt-d.json": "97150a3ed80ae69a500d58e5b88f81ef77edd5974a1f239ba873baa397222169",
     "cp1h-xa40dt-d.il": "045b0e8fe8131a985c9975d7582f4c09df3b1b15e6e461ebae185e5c4271dd82",
@@ -58,7 +58,7 @@
     "mcp/CP1H_XA40DT_D_05.cxt": "73bb7bdc03ce3d91576231cf464756a28f062377a37aaa598fcf8845e3d8706f",
     "mcp/CP1H_XA40DT_D_05.verification.json": "358f783aa48dd37cca5c034da05a9c7b60277087d06dad1d2e896c1a1f5b6d99",
     "prompt.md": "83f713ee476391e32a59de945dface62d3fdc653d11000692ea43ad029945415",
-    "signals.csv": "4bd9ad003769db541787b0ff1d70f39ee3240855f0e40f199564fa1fbbf08bf4",
+    "signals.csv": "4c9237b448854b6f3a978373c9f0ad79e7ddc713e8786cf23de603d1cbf8e5a7",
     "verification.json": "571cb4a001b6a45fcfd1690e09287a2856596d0a7b838bfca5a2b2af5b43df06"
   },
   "verification": {
