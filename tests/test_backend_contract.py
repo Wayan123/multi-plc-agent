@@ -25,7 +25,8 @@ def rpc(vendor: str, messages: list[dict], *args: str) -> list[dict]:
     proc = subprocess.run([sys.executable, "-m", f"{vendor}_mcp", *args],
                           input="".join(json.dumps(m) + "\n" for m in messages).encode(),
                           cwd=ROOT / "backends" / vendor, capture_output=True, timeout=60,
-                          env={**os.environ, "PYTHONPATH": str(ROOT) + os.pathsep + os.environ.get("PYTHONPATH", "")})
+                          # Configs written for v0.5.0 set no PYTHONPATH; a backend must find the shared code itself.
+                          env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"})
     assert proc.returncode == 0, proc.stderr.decode(errors="replace")[-2000:]
     return [json.loads(line) for line in proc.stdout.decode("utf-8").splitlines() if line.strip()]
 
