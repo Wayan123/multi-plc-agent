@@ -73,6 +73,43 @@ def test_validate_rejects(rung, fragment):
     assert any(fragment in m for m in messages), messages
 
 
+def out(kind, *args):
+    return {"elements": [c("X0"), {"kind": kind, "args": list(args)}]}
+
+
+@pytest.mark.parametrize("method", ["keys", "hwb"])
+@pytest.mark.parametrize("first, second, address", [
+    (out("OUT", "Y0"), out("OUT", "Y0"), "Y0"),
+    (out("OUT", "M5"), out("SET", "M5"), "M5"),
+    (out("RST", "Y1"), out("OUT", "Y1"), "Y1"),
+    (out("TON", "T0", "3"), out("TON", "T0", "5"), "T0"),
+    (out("CTU", "C0", "5"), out("CTU", "C0", "5"), "C0"),
+])
+def test_duplicate_coil_names_both_rungs(first, second, address, method):
+    findings = validate([first, out("OUT", "Y7"), second], method=method)
+    assert [(f.level, f.rung) for f in findings] == [("error", 2)]
+    assert f"{address} is already written by {first['elements'][-1]['kind']} in rung 0" in findings[0].message
+
+
+@pytest.mark.parametrize("method", ["keys", "hwb"])
+def test_set_reset_and_timer_counter_resets_are_not_duplicate_coils(method):
+    assert validate([out("SET", "M0"), out("SET", "M0"), out("RST", "M0"), out("RST", "M0"),
+                     out("TON", "T0", "3"), out("RST", "T0"), out("RST", "C0"), out("CTU", "C0", "5"),
+                     out("OUT", "Y0"), out("OUT", "M1")], method=method) == []
+
+
+def test_duplicate_coil_is_never_written(tmp_path):
+    s = server.Server(None, None, True, tmp_path)
+    path = Path(s.call("new_project", {"path": str(tmp_path / "a.gpc")})["path"])
+    original = path.read_bytes()
+    rungs = [out("OUT", "Y0"), out("OUT", "Y0")]
+    checked = s.call("validate", {"rungs": rungs})
+    assert checked["ok"] is False and checked["expected_il"] is None
+    assert s.call("write_ladder", {"path": str(path), "rungs": rungs, "overwrite": True})["written"] is False
+    assert s.call("write_ladder", {"path": "b.gpc", "method": "hwb", "rungs": rungs})["written"] is False
+    assert path.read_bytes() == original and list(tmp_path.iterdir()) == [path]
+
+
 def test_plan_adds_branch_before_output_and_comments_once():
     steps = [s.get("k", s) for s in plan([SEAL_IN, {"elements": [c("M0"), {"kind": "OUT", "args": ["Y0"]}]}],
                                          {"M0": "Run (req)"})["steps"]]
