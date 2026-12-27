@@ -92,6 +92,37 @@ def test_rung_must_end_in_output_or_output_branch():
     assert not [f for f in validate(branch_out) if f.level == "error"]
 
 
+def _errors(*rungs, initial=()):
+    project = codec.Project("x", "Nano V5", [R([E("NO", ["S.1"]), *r]) for r in rungs],
+                            [R([E("NO", ["S.1"]), *r]) for r in initial])
+    return [(f.where, f.message) for f in validate(project) if f.level == "error"]
+
+
+@pytest.mark.parametrize("first, second, addr", [
+    (E("OUT", ["R.1"]), E("OUT", ["R.1"]), "R.1"),
+    (E("OUT", ["R.1"]), E("OUTN", ["R.01"]), "R.1"),
+    (E("OUTL", ["B.2"]), E("OUT", ["B.2"]), "B.2"),
+    (E("TON", ["T.1", "1000", "3"]), E("TOF", ["T.1", "1000", "3"]), "T.1"),
+    (E("CTU", ["C.1", "5", "0"]), E("CTU", ["C.1", "5", "0"]), "C.1"),
+])
+def test_duplicate_coil_is_an_error(first, second, addr):
+    message = f"{addr} is already written by {first.kind} in Main rung 0"
+    [(where, text)] = _errors([first], [E("OUT", ["R.3"])], [second])
+    assert where == "Main rung 2" and message in text
+
+
+def test_duplicate_coil_inside_output_branch():
+    branch = E("Branch", legs=[[E("OUT", ["R.1"])], [E("NO", ["S.2"]), E("OUT", ["R.2"])]])
+    [(where, text)] = _errors([branch], [E("OUT", ["R.2"])])
+    assert where == "Main rung 1" and "R.2 is already written by OUT in Main rung 0" in text
+
+
+def test_latches_up_down_counters_and_startup_rungs_may_share_a_device():
+    assert _errors([E("OUTL", ["B.1"])], [E("OUTU", ["B.1"])], [E("OUTU", ["B.1"])],
+                   [E("CTU", ["C.1", "5", "0"])], [E("CTD", ["C.1", "5", "0"])], [E("RST", ["C.1"])],
+                   [E("OUT", ["R.1"])], initial=[[E("OUT", ["R.1"])]]) == []
+
+
 def test_write_tool_refuses_invalid_and_existing_files(tmp_path):
     server = Server(gui_python=None, outseal_exe=None, allow_write=True)
     target = tmp_path / "c.plc"

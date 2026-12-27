@@ -57,6 +57,7 @@ INSTRUCTIONS = (
     "{kind: TON, args: [T.1, <time base ms: 1000|100|10|1>, <preset>]} so [T.1, 1000, 3] is 3 s. "
     "Counter: {kind: CTU, args: [C.1, <preset>, <3rd field, use 0>]}. A rung ends with an output "
     "(OUT, OUTL/OUTU latch/unlatch, TON, CTU, RST, ...) or a branch whose legs each end with one. "
+    "Write each output, bit and timer once per diagram; only OUTL/OUTU, or CTU with CTD, may share a device. "
     "Call outseal_validate before outseal_write_project, then outseal_compile to run Outseal "
     "Studio's Test. outseal_compile reports compiler errors; it does not upload to a PLC."
 )
@@ -70,7 +71,7 @@ def _tools() -> list[dict[str, Any]]:
          "inputSchema": schema({})},
         {"name": "instructions", "description": "Supported instruction names and their argument counts.",
          "inputSchema": schema({})},
-        {"name": "validate", "description": "Check a project description (names, argument counts, address syntax and board I/O ranges) without writing anything.",
+        {"name": "validate", "description": "Check a project description (names, argument counts, address syntax, board I/O ranges and duplicate coils) without writing anything.",
          "inputSchema": schema(PROJECT_PROPS, ["name", "board", "main"])},
         {"name": "write_project", "description": "Validate, then write an Outseal Studio .plc file. Refuses on validation errors. Existing files are backed up to <file>.bak unless overwrite is false (then it refuses).",
          "inputSchema": schema({**PROJECT_PROPS, "path": {"type": "string", "description": "Target .plc path"},
