@@ -102,6 +102,9 @@ def _errors(*rungs, initial=()):
     (E("OUT", ["R.1"]), E("OUT", ["R.1"]), "R.1"),
     (E("OUT", ["R.1"]), E("OUTN", ["R.01"]), "R.1"),
     (E("OUTL", ["B.2"]), E("OUT", ["B.2"]), "B.2"),
+    (E("FOR", ["B.2"]), E("OUT", ["B.2"]), "B.2"),
+    (E("OUT", ["R.1"]), E("FOF", ["R.1"]), "R.1"),
+    (E("OUTN", ["R.1"]), E("FOR", ["R.1"]), "R.1"),
     (E("TON", ["T.1", "1000", "3"]), E("TOF", ["T.1", "1000", "3"]), "T.1"),
     (E("CTU", ["C.1", "5", "0"]), E("CTU", ["C.1", "5", "0"]), "C.1"),
 ])
@@ -121,6 +124,12 @@ def test_latches_up_down_counters_and_startup_rungs_may_share_a_device():
     assert _errors([E("OUTL", ["B.1"])], [E("OUTU", ["B.1"])], [E("OUTU", ["B.1"])],
                    [E("CTU", ["C.1", "5", "0"])], [E("CTD", ["C.1", "5", "0"])], [E("RST", ["C.1"])],
                    [E("OUT", ["R.1"])], initial=[[E("OUT", ["R.1"])]]) == []
+
+
+def test_flips_may_share_a_bit_with_flips_and_latches():
+    # FOR/FOF change the bit only on an edge and otherwise leave it alone.
+    assert _errors([E("FOR", ["R.1"])], [E("FOR", ["R.1"])], [E("FOF", ["R.1"])],
+                   [E("OUTL", ["R.1"])], [E("OUTU", ["R.1"])]) == []
 
 
 def test_write_tool_refuses_invalid_and_existing_files(tmp_path):
