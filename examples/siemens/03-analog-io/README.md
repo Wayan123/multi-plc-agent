@@ -11,7 +11,7 @@ Four raw INT input words are copied every scan, with separate nominal-range flag
 Analog.scl contains the original state DB and SCL data/scaling cycle; Main.s7dcl is the genuine LAD OB1 call. This is an LAD/SCL hybrid, not a claim that the arithmetic was manually entered as LD.
 
 - [specification.json](specification.json): original case contract.
-- [signals.csv](signals.csv): read-only inspection/HMI contract, not live HMI integration or permission to write.
+- [signals.csv](signals.csv): read-only inspection/HMI contract, not live HMI integration or permission to write. The scale columns show the raw words as a percentage of the nominal ±27648. They do not give volts or mA, because the channel type is not set here.
 - [native-readback/Main.s7dcl](native-readback/Main.s7dcl): actual vendor export proving OB1's call after reopening.
 - [native-evidence.json](native-evidence.json): sanitized actual imports, compiler and saved readback results.
 - [source-files.json](source-files.json): SHA-256 pins.

@@ -4,6 +4,9 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- Add scale columns to the signal lists of the analog examples for Siemens and CP1H, and of the XY-MD02 examples. A display can then show °C, %RH, V, mA or percent. In rows with a scale, `unit` is now the unit after scaling; before, it described the raw value, such as `0.1 degC`. The ladder programs did not change.
+
 ## [0.6.0] - 2026-12-27
 
 Two new engineering tools (TwinCAT and DIADesigner), stricter ladder checks and native examples for every vendor. "Verified" below means that the vendor's editor compiled the project and the saved logic was read back. It does not mean a simulator or PLC ran it, unless the entry says so.
