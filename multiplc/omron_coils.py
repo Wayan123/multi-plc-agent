@@ -16,7 +16,7 @@ COMMIT_TOOL = "commit_project"
 # Tools that change what commit_project would save.
 EDIT_TOOLS = frozenset({"replace_rung", "insert_rung", "delete_rung", "set_symbol",
                         "add_section", "rename_section", COMMIT_TOOL})
-COMMIT_NOTE = " multi-plc-agent checks every rung first and refuses to save duplicate coils."
+NOTES = {COMMIT_TOOL: " multi-plc-agent checks every rung first and refuses to save duplicate coils."}
 
 _LATCHES = {"SET", "RSET", "KEEP"}
 _BIT_OUTPUTS = _LATCHES | {"OUT", "OUTNOT", "DIFU", "DIFD"}
@@ -108,3 +108,19 @@ def check_project(backend: Backend) -> list[str]:
         return duplicate_coils(rungs, symbols)
     except (AttributeError, IndexError, KeyError, TypeError, ValueError) as error:
         raise BackendError(f"unexpected reply: {type(error).__name__}: {error}") from error
+
+
+def refusal(backend: Backend, tool: str) -> dict[str, Any] | None:
+    if tool != COMMIT_TOOL:
+        return None
+    try:
+        errors = check_project(backend)
+    except BackendError as error:
+        return {"error": f"not saved: the duplicate-coil check could not read the project: {error}", "saved": False}
+    if errors:
+        return {"error": f"not saved: {len(errors)} duplicate coil(s)", "errors": errors, "saved": False}
+    return None
+
+
+def annotate(backend: Backend, tool: str, result: dict[str, Any]) -> dict[str, Any]:
+    return result

@@ -7,11 +7,13 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, TextIO
 
-from . import __version__, omron_coils
+from . import __version__, mitsubishi_coils, omron_coils
 from .backend import Backend, BackendError, BackendRPCError, BackendSpec, PendingReply
 
 PROTOCOL_VERSION = "2025-06-18"
 LIST_TOOL = "list_plc_backends"
+# External backends that accept duplicate coils; the router checks for them.
+COIL_CHECKS = {"mitsubishi": mitsubishi_coils, "omron": omron_coils}
 
 INSTRUCTIONS = (
     "multi-plc-agent routes to one MCP server per PLC engineering tool. Tool names start with the "
@@ -29,7 +31,7 @@ class Router:
         self._routes: dict[str, tuple[Backend, str]] = {}
         self._tools: list[dict[str, Any]] = []
         # Keeps an edit from landing between the duplicate-coil check and the save.
-        self._omron_edits = {b.spec.name: threading.Lock() for b in self.backends if b.spec.vendor == "omron"}
+        self._edits = {b.spec.name: threading.Lock() for b in self.backends if b.spec.vendor in COIL_CHECKS}
 
     # -- lifecycle -------------------------------------------------------
     def start(self, client_info: dict[str, Any]) -> None:
@@ -79,8 +81,8 @@ class Router:
             exposed = dict(tool)
             exposed["name"] = name
             exposed["description"] = f"[{backend.spec.vendor} · {backend.spec.software or backend.spec.name}] " + str(tool.get("description", ""))
-            if backend.spec.vendor == "omron" and tool["name"] == omron_coils.COMMIT_TOOL:
-                exposed["description"] += omron_coils.COMMIT_NOTE
+            if backend.spec.vendor in COIL_CHECKS:
+                exposed["description"] += COIL_CHECKS[backend.spec.vendor].NOTES.get(tool["name"], "")
             tools.append(exposed)
         self._routes, self._tools = routes, tools
 
@@ -126,27 +128,19 @@ class Router:
                     or any(normalized == tool.casefold() for tool in backend.spec.proxy_tools)):
                 return _text_result({"error": f"{inner!r} is not exposed through multi-plc-agent"}, is_error=True)
         try:
-            if backend.spec.vendor == "omron" and original in omron_coils.EDIT_TOOLS:
-                with self._omron_edits[backend.spec.name]:
-                    if original == omron_coils.COMMIT_TOOL and (refusal := _omron_refusal(backend)):
+            check = COIL_CHECKS.get(backend.spec.vendor)
+            if check and original in check.EDIT_TOOLS:
+                with self._edits[backend.spec.name]:
+                    if refusal := check.refusal(backend, original):
                         return _text_result(refusal, is_error=True)
-                    return backend.request("tools/call", {"name": original, "arguments": arguments}, reply=reply)
+                    result = backend.request("tools/call", {"name": original, "arguments": arguments}, reply=reply)
+                    return check.annotate(backend, original, result)
             return backend.request("tools/call", {"name": original, "arguments": arguments}, reply=reply)
         except BackendRPCError:
             raise
         except BackendError as error:
             return _text_result({"error": str(error), "backend": backend.spec.name,
                                  "stderr_tail": backend.stderr_tail()[-5:]}, is_error=True)
-
-
-def _omron_refusal(backend: Backend) -> dict[str, Any] | None:
-    try:
-        errors = omron_coils.check_project(backend)
-    except BackendError as error:
-        return {"error": f"not saved: the duplicate-coil check could not read the project: {error}", "saved": False}
-    if errors:
-        return {"error": f"not saved: {len(errors)} duplicate coil(s)", "errors": errors, "saved": False}
-    return None
 
 
 def _text_result(payload: Any, is_error: bool = False) -> dict[str, Any]:
