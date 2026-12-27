@@ -9,14 +9,15 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .ladder import plan, verify
+from .ladder import plan, reject_duplicate_coils, verify
 from .project import OWNER, PROJECT, copy_source, create_folder, fingerprint, folder, owned, plain
 
 MODEL = 'DVP28SV3'
 VERSION = '1.15.0.334'
 RULES = ('Octal X0..X17/Y0..Y13, decimal M0..8191/T0..511/C0..511. One to six NO/NC positions, '
          'including branches of two or three single contacts, then OUT/SET Y or M, CNT C, TMR/TMRH T '
-         'or RST C/Y/M. Use {kind,args}, {branch:[[contact],[contact]]}, '
+         'or RST C/Y/M. Write each address from one network only: a second OUT, TMR/TMRH or CNT, or OUT '
+         'mixed with SET/RST, is rejected. Use {kind,args}, {branch:[[contact],[contact]]}, '
          'K1..K32767 presets. Comments are request metadata only. Native jobs require an idle '
          'dedicated foreground desktop until completion; never retry a timed-out write automatically.')
 
@@ -61,6 +62,7 @@ class Server:
         creating = name == 'new_template'
         if writing or name == 'validate':
             networks, expected = plan(args.get('rungs'))
+            reject_duplicate_coils(args['rungs'])
             if name == 'validate':
                 return {'ok': True, 'model': MODEL, 'expected_il': expected, 'compiled': False}
         if args.get('hands_off') is not True:

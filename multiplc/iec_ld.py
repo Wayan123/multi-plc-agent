@@ -80,6 +80,7 @@ def validate(pou: str, variables: list[dict[str, Any]], rungs: list[dict[str, An
     if not IDENT.match(pou or "") or pou.upper() in KEYWORDS:
         err(None, f"POU name {pou!r} is not a valid IEC identifier")
     declared: dict[str, str] = {}
+    addresses: dict[str, str] = {}
     for v in variables:
         name, vtype = v.get("name", ""), str(v.get("type", "BOOL")).upper()
         if not IDENT.match(name) or name.upper() in KEYWORDS:
@@ -94,6 +95,8 @@ def validate(pou: str, variables: list[dict[str, Any]], rungs: list[dict[str, An
         if v.get("comment") is not None and not _one_line(v["comment"]):
             err(None, f"variable {name!r}: comment must be one line without '*)'")
         declared[name] = vtype
+        if v.get("address"):
+            addresses[name] = str(v["address"])
     if not rungs:
         err(None, "no rungs")
         return out
@@ -121,6 +124,7 @@ def validate(pou: str, variables: list[dict[str, Any]], rungs: list[dict[str, An
         if len(args) != 1 or not is_bool(str(args[0])):
             err(i, f"{where}: contact needs one declared BOOL variable or <timer/counter>.Q (got {args!r})")
 
+    writers: dict[str, tuple[str, int, str]] = {}  # address or name -> first output kind, its rung and its name
     for i, rung in enumerate(rungs):
         if not isinstance(rung, dict) or not isinstance(rung.get("elements"), list):
             err(i, "rung must be {comment?, elements: [...]}")
@@ -170,6 +174,12 @@ def validate(pou: str, variables: list[dict[str, Any]], rungs: list[dict[str, An
                 err(i, f"CTU preset must be an integer 1..32767, got {args[1]!r}")
             if not is_bool(args[2]):
                 err(i, f"CTU reset {args[2]!r} must be a declared BOOL variable or <timer/counter>.Q")
+        # IEC names are case-insensitive, and two variables can be mapped to one address.
+        first, at, name = writers.setdefault(addresses.get(args[0]) or args[0].lower(), (kind, i, args[0]))
+        if at != i and not {first, kind} <= {"SET", "RST"}:
+            shown = args[0] if name.lower() == args[0].lower() else f"{args[0]} (same address as {name})"
+            err(i, f"duplicate coil: {shown} is already written by {first} in rung {at} (counted from 0); "
+                   "a later rung overrides an earlier one, so write it once")
     return out
 
 

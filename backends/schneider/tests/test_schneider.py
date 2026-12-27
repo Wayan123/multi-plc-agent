@@ -111,10 +111,54 @@ def test_validate_rejects(rung, fragment):
 
 def test_validate_rejects_reused_blocks_and_bad_symbols():
     timer = {"elements": [c("%I0.0"), {"kind": "TON", "args": ["%TM0", "3"]}]}
-    assert any("already used" in f.message for f in codec.validate([timer, timer]))
+    assert any("%TM0 is already written by TON in rung 0" in f.message for f in codec.validate([timer, timer]))
     assert any("letters" in f.message for f in codec.validate([timer], {"%I0.0": "1BAD"}))
     assert any("used for both" in f.message for f in codec.validate([timer], {"%I0.0": "A", "%I0.1": "a"}))
     assert any("must be %I0.x" in f.message for f in codec.validate([timer], {"%S0": "X"}))
+
+
+def last(*outputs):
+    return {"elements": [c("%I0.0"), *outputs]}
+
+
+def block(kind, *args):
+    return {"kind": kind, "args": list(args)}
+
+
+@pytest.mark.parametrize("first, second, device", [
+    (out("%Q0.0"), out("%Q0.0"), "%Q0.0"),
+    (out("%Q0.0"), out("%Q0.0", "OUTN"), "%Q0.0"),
+    (out("%M5"), out("%M05"), "%M5"),
+    (out("%M5"), out("%M5", "SET"), "%M5"),
+    (out("%M5", "RST"), out("%M5"), "%M5"),
+    (block("TON", "%TM1", "3"), block("TOF", "%TM01", "5"), "%TM1"),
+    (block("CTU", "%C1", "3"), block("CTD", "%C1", "5", "%M9"), "%C1"),
+])
+def test_duplicate_coil_names_both_rungs(first, second, device):
+    findings = codec.validate([last(first), last(out("%Q0.7")), last(second)])
+    assert [f.rung for f in findings] == [2]
+    assert f"{device} is already written by {first['kind']} in rung 0" in findings[0].message
+
+
+def test_duplicate_coil_inside_one_rung():
+    assert [f.rung for f in codec.validate([last(out("%Q0.0"), out("%Q0.1"), out("%Q0.0", "SET"))])] == [0]
+
+
+def test_set_reset_and_repeated_words_are_not_duplicate_coils():
+    assert not codec.validate([last(out("%M0", "SET")), last(out("%M0", "SET")), last(out("%M0", "RST")),
+                               last(out("%M1", "SET"), out("%M1", "RST")), last(out("%Q0.0"), out("%M2")),
+                               last(block("MOVE", "%MW0", 1)), last(block("MOVE", "%MW0", 2))])
+
+
+def test_duplicate_coil_is_never_written(tmp_path):
+    server = Server(None, None, True)
+    path = tmp_path / "a.smbp"
+    server.call("new_project", {"path": str(path)})
+    original = path.read_bytes()
+    rungs = [last(out("%Q0.0")), last(out("%Q0.0"))]
+    assert server.call("validate", {"rungs": rungs})["ok"] is False
+    assert server.call("write_program", {"path": str(path), "rungs": rungs})["written"] is False
+    assert path.read_bytes() == original and list(tmp_path.iterdir()) == [path]
 
 
 def test_limits_come_from_the_project():

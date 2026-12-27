@@ -199,8 +199,19 @@ def validate(rungs: list[dict[str, Any]], symbols: dict[str, str] | None = None,
         for n, leg in enumerate(legs):
             check_series(i, leg, f"branch leg {n + 1}")
 
-    seen_timers: dict[str, int] = {}
-    seen_counters: dict[str, int] = {}
+    writers: dict[str, tuple[str, int]] = {}  # address -> first output kind and its rung
+
+    def claim(i: int, kind: str, addr: Any) -> None:
+        # A rung may end in several outputs, so a repeat inside one rung counts too.
+        device = re.sub(r"\d+", lambda m: str(int(m[0])), str(addr))  # %M01 is %M1
+        if device not in writers:
+            writers[device] = kind, i
+            return
+        first, at = writers[device]
+        if not {first, kind} <= {"SET", "RST"}:
+            err(i, f"duplicate coil: {device} is already written by {first} in rung {at} (counted from 0); "
+                   "a later write overrides an earlier one, so write it once")
+
     if not isinstance(rungs, list) or not rungs:
         err(None, "rungs must be a non-empty list")
         return findings
@@ -230,6 +241,7 @@ def validate(rungs: list[dict[str, Any]], symbols: dict[str, str] | None = None,
             if kind in COILS:
                 if args := check_args(i, o, 1, 1):
                     check_bit(i, args[0], writable=True)
+                    claim(i, kind, args[0])
             elif kind in OPERATIONS:
                 arity = 2 if kind == "MOVE" else 3
                 if not (args := check_args(i, o, arity, arity)):
@@ -253,10 +265,8 @@ def validate(rungs: list[dict[str, Any]], symbols: dict[str, str] | None = None,
                 m = TIMER.match(str(args[0]))
                 if not m or int(m[1]) >= limits.timers:
                     err(i, f"{kind} needs a timer like %TM0..%TM{limits.timers - 1}, got {args[0]!r}")
-                elif args[0] in seen_timers:
-                    err(i, f"{args[0]} is already used by rung {seen_timers[args[0]]}")
                 else:
-                    seen_timers[args[0]] = i
+                    claim(i, kind, args[0])
                 if _number(args[1], 1, 65535) is None:
                     err(i, f"timer preset must be an integer 1..65535, got {args[1]!r}")
                 if len(args) == 3 and args[2] not in TIME_BASES:
@@ -267,10 +277,8 @@ def validate(rungs: list[dict[str, Any]], symbols: dict[str, str] | None = None,
                 m = COUNTER.match(str(args[0]))
                 if not m or int(m[1]) >= limits.counters:
                     err(i, f"{kind} needs a counter like %C0..%C{limits.counters - 1}, got {args[0]!r}")
-                elif args[0] in seen_counters:
-                    err(i, f"{args[0]} is already used by rung {seen_counters[args[0]]}")
                 else:
-                    seen_counters[args[0]] = i
+                    claim(i, kind, args[0])
                 if _number(args[1], 0, 9999) is None:
                     err(i, f"counter preset must be an integer 0..9999, got {args[1]!r}")
                 if len(args) == 3:
