@@ -48,6 +48,7 @@ INSTRUCTIONS = (
     "{branch: [[...], [...]]}, then one output OUT/SET/RST, TMR/CNT [device, Kpreset], MOV [src, Ddest] "
     "or ADD/SUB/MUL/DIV [src1, src2, Ddest]. Sources: K-32768..K32767 or D0..999, D2000..4999 "
     "(ES2: ..9999). MUL/DIV write two registers. Guard DIV register divisors with series NE [divisor,K0]. "
+    "Write each device from one rung only: a second OUT, TMR or CNT, or OUT mixed with SET/RST, is rejected. "
     "Use {kind, args, note?}. Rung comment is a segment; aliases and notes are device comments. "
     "Call delta_validate with model, then delta_new_project with matching template, delta_write_ladder, "
     "delta_compile and delta_read_il. Use a dedicated idle desktop. No PLC connection."
@@ -62,7 +63,7 @@ def _tools() -> list[dict[str, Any]]:
          "inputSchema": schema({})},
         {"name": "new_project", "description": "Create an empty .dvp from a template (saved from WPLSoft 2.52). Refuses to overwrite.",
          "inputSchema": schema({"path": {"type": "string"}, "template": {"type": "string", "enum": ["SS2", "ES2"]}}, ["path"])},
-        {"name": "validate", "description": "Check rungs (structure, ES2/SS2 device ranges, presets) and return the IL they compile to. Writes nothing.",
+        {"name": "validate", "description": "Check rungs (structure, ES2/SS2 device ranges, presets, duplicate coils) and return the IL they compile to. Writes nothing.",
          "inputSchema": schema(LADDER_PROPS, ["rungs"])},
         {"name": "write_ladder", "description": "Stage and verify a native WPLSoft save including segment and device comments. A populated project requires overwrite=true and is rebuilt from its model template. Keeps a backup.",
          "inputSchema": schema({**LADDER_PROPS, "path": {"type": "string"}, "overwrite": {"type": "boolean"}}, ["path", "rungs"])},
