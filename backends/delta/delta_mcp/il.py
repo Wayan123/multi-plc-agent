@@ -196,6 +196,7 @@ def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None,
         return [Finding("error", None, "no rungs; expected a non-empty list")]
     if aliases is not None and not isinstance(aliases, dict):
         return [Finding("error", None, "aliases must be an object")]
+    writers: dict[tuple[str, int], tuple[str, int]] = {}  # device -> first OUT/SET/RST/TMR/CNT and its rung
     for i, rung in enumerate(rungs):
         if not isinstance(rung, dict) or not isinstance(rung.get("elements"), list):
             err(i, "rung must be {comment?, elements: [...]}")
@@ -252,6 +253,12 @@ def validate(rungs: list[dict[str, Any]], aliases: dict[str, str] | None = None,
             m = PRESET.match(args[1])
             if not m or not 1 <= int(m.group(1)) <= 32767:
                 err(i, f"{kind} preset must be K1..K32767, got {args[1]!r}")
+        if kind == "RST" and dev[0] in "TC":
+            continue  # resetting a timer or counter is not a second coil
+        first, at = writers.setdefault(dev, (kind, i))
+        if at != i and not {first, kind} <= {"SET", "RST"}:
+            err(i, f"duplicate coil: {_canon(args[0])} is already written by {first} in rung {at} (counted from 0); "
+                   "a later rung overrides an earlier one, so write it once")
     for addr, text in (aliases or {}).items():
         try:
             if addr.startswith("D"):

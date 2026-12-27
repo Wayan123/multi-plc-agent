@@ -110,6 +110,42 @@ def test_validate_rejects(rung, fragment):
     assert any(fragment in m for m in messages), messages
 
 
+def out(kind, *args):
+    return {"elements": [c("X0"), {"kind": kind, "args": list(args)}]}
+
+
+@pytest.mark.parametrize("first, second, device", [
+    (out("OUT", "Y0"), out("OUT", "Y0"), "Y0"),
+    (out("OUT", "Y10"), out("OUT", "Y010"), "Y10"),
+    (out("OUT", "M5"), out("SET", "M5"), "M5"),
+    (out("RST", "Y1"), out("OUT", "Y1"), "Y1"),
+    (out("TMR", "T0", "K30"), out("TMR", "T0", "K50"), "T0"),
+    (out("CNT", "C0", "K5"), out("CNT", "C0", "K5"), "C0"),
+])
+def test_duplicate_coil_names_both_rungs(first, second, device):
+    findings = validate([first, out("OUT", "Y7"), second])
+    assert [(f.level, f.rung) for f in findings] == [("error", 2)]
+    assert f"{device} is already written by {first['elements'][-1]['kind']} in rung 0" in findings[0].message
+
+
+def test_set_reset_and_timer_counter_resets_are_not_duplicate_coils():
+    assert validate([out("SET", "M0"), out("SET", "M0"), out("RST", "M0"), out("RST", "M0"),
+                     out("TMR", "T0", "K30"), out("RST", "T0"), out("RST", "C0"), out("CNT", "C0", "K5"),
+                     out("MOV", "K1", "D0"), out("MOV", "K2", "D0"), out("OUT", "Y0"), out("OUT", "M1")]) == []
+
+
+def test_duplicate_coil_is_never_written(tmp_path):
+    s = server.Server(None, None, True)
+    path = tmp_path / "a.dvp"
+    s.call("new_project", {"path": str(path)})
+    original = path.read_bytes()
+    rungs = [*CONVEYOR[:-1], {"elements": [c("C0"), {"kind": "OUT", "args": ["Y0"]}]}]
+    checked = s.call("validate", {"rungs": rungs})
+    assert checked["ok"] is False and checked["expected_il"] is None and checked["findings"][0]["rung"] == 6
+    assert s.call("write_ladder", {"path": str(path), "rungs": rungs})["written"] is False
+    assert path.read_bytes() == original
+
+
 def test_patch_template_round_trip():
     data = TEMPLATE.read_bytes()
     assert dvp.read_il(data) == []
