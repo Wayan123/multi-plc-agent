@@ -6,6 +6,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ### Added
 - Add scale columns to the signal lists of the analog examples for Siemens and CP1H, and of the XY-MD02 examples. A display can then show °C, %RH, V, mA or percent. In rows with a scale, `unit` is now the unit after scaling; before, it described the raw value, such as `0.1 degC`. The ladder programs did not change.
+- Add the column `valid_signal` to Omron examples 03 to 06. It names the bit that must be on before a display shows the value, so a failed 4–20 mA channel is not shown as 4 mA.
 
 ## [0.6.0] - 2026-12-27
 
