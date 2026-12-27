@@ -10,12 +10,11 @@ Only the selected program is checked. Block, range and index-modified writes
 from __future__ import annotations
 
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any
 
-from .backend import Backend, BackendError
+from .backend import Backend, BackendError, local_path
 
 IMPORT_TOOL = "import_current_program_to_gxworks2"
 ARTIFACTS_TOOL = "get_project_artifacts"
@@ -80,15 +79,13 @@ def check_project(backend: Backend) -> tuple[str, list[str]] | None:
         path = next((row["path"] for row in data["artifacts"] if row["id"] == "ir" and row["available"]), None)
         if path is None:
             return None
-        if os.name == "posix" and (drive := re.match(r"([A-Za-z]):\\", path)):  # Windows backend, router in WSL
-            path = f"/mnt/{drive[1].lower()}/" + path[3:].replace("\\", "/")
-        program = json.loads(Path(path).read_text(encoding="utf-8"))
+        program = json.loads(Path(local_path(path)).read_text(encoding="utf-8"))
         return data["version_id"], duplicate_coils(program["networks"])
     except (AttributeError, IndexError, KeyError, OSError, TypeError, ValueError) as error:
         raise BackendError(f"unexpected reply: {type(error).__name__}: {error}") from error
 
 
-def refusal(backend: Backend, tool: str) -> dict[str, Any] | None:
+def refusal(backend: Backend, tool: str, arguments: dict[str, Any]) -> dict[str, Any] | None:
     if tool != IMPORT_TOOL:
         return None
     try:
@@ -102,7 +99,7 @@ def refusal(backend: Backend, tool: str) -> dict[str, Any] | None:
     return None
 
 
-def annotate(backend: Backend, tool: str, result: dict[str, Any]) -> dict[str, Any]:
+def annotate(backend: Backend, tool: str, arguments: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
     """Add the duplicate coils of the version named in a reply."""
     if tool not in REPORT_TOOLS or result.get("isError"):
         return result
