@@ -4,10 +4,22 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-28
+
+The signal lists of the analog examples now tell a display how to show each value. The router, the backends and the ladder programs did not change.
+
+### Before you upgrade
+- **Check your own programs that read the lists of [Omron 03 to 06](examples/omron/).** In rows with a scale, `unit` is now the unit after scaling. Before, it described the raw value, such as `count` or `0.1 degC`. A program that ignores the new columns can show 3000 V instead of 5 V.
+- With [multi-hmi-agent](https://github.com/Wayan123/multi-hmi-agent), use 0.2.0 or later and build the signal pages again. Its alarms need 0.3.0.
+
+The new columns are at the end of each list. The columns before them did not move.
+
 ### Added
-- Add scale columns to the signal lists of the analog examples for Siemens and CP1H, and of the XY-MD02 examples. A display can then show °C, %RH, V, mA or percent. In rows with a scale, `unit` is now the unit after scaling; before, it described the raw value, such as `0.1 degC`. The ladder programs did not change.
-- Add the column `valid_signal` to Omron examples 03 to 06. It names the bit that must be on before a display shows the value, so a failed 4–20 mA channel is not shown as 4 mA.
-- Add the column `alarm` to Omron examples 03 and 04. `off` marks values that repeat another one, so the [alarms of multi-hmi-agent](https://github.com/Wayan123/multi-hmi-agent/blob/main/examples/nodered/multi-plc/README.md#alarms-for-signals) report a failed channel once.
+- **Scale columns** for [Siemens 03](examples/siemens/03-analog-io/) and [04](examples/siemens/04-analog-scaling/), CP1H 03 and 04, and XY-MD02 05 and 06: `factor`, or `raw_min`, `raw_max`, `value_min` and `value_max`. A display can then show °C, %RH, V, mA or percent. The Siemens lists also get a `unit` column. They use percent, because those examples do not fix the channel type.
+- **`valid_signal`** for Omron 03 to 06: the bit that must be on before a display shows the value. A failed 4–20 mA channel is then not shown as 4 mA.
+- **`alarm`** for Omron 03 and 04: `off` marks a value that repeats another one, so the [alarms of multi-hmi-agent](https://github.com/Wayan123/multi-hmi-agent/blob/main/examples/nodered/multi-plc/README.md#alarms-for-signals) report a failed channel once.
+
+The scales come from the documentation of each example. They were checked by calculation and with simulated values, not with an analog module or sensor.
 
 ## [0.6.0] - 2026-12-27
 
@@ -101,7 +113,8 @@ Two new engineering tools (TwinCAT and DIADesigner), stricter ladder checks and 
 ### Added
 - Router that exposes GX Works2, TIA Portal and CX-Programmer MCP servers as one server, withholds online/download tools by default, and reports backend status through `list_plc_backends`.
 
-[Unreleased]: https://github.com/Wayan123/multi-plc-agent/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Wayan123/multi-plc-agent/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/Wayan123/multi-plc-agent/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Wayan123/multi-plc-agent/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Wayan123/multi-plc-agent/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Wayan123/multi-plc-agent/compare/v0.3.0...v0.4.0
